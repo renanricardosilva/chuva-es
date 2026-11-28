@@ -41,7 +41,7 @@ O painel compara o ano atual (ou um ano escolhido) com a série histórica, por 
 - [ ] Vejo o acumulado do ano comparado à média histórica, em percentual
 - [ ] Vejo a fonte e a data da última atualização dos dados
 
-**4. Acompanhamento das últimas 24 horas**
+**4. Acompanhamento das últimas 24 horas** *(suspensa: depende de acesso à API do INMET; ver a [revisão da ADR 0002](docs/decisoes/0002-acesso-aos-dados.md#revisão-28112026))*
 > **Como** gestor da SEAMA, **quero** ver a chuva hora a hora das últimas 24 horas nas estações do ES, **para** subsidiar a articulação da resposta do Estado, junto à Defesa Civil, em episódios de chuva intensa que possam evoluir para situações de emergência ou calamidade.
 
 - [ ] Posso escolher uma estação e ver a chuva de cada hora das últimas 24 h, com o total acumulado
@@ -121,7 +121,7 @@ psql -U postgres -d ambiental_es -f sql/04_views.sql
 - [x] Etapa 1 — Entendimento dos dados (estação Vitória - A612)
 - [x] Etapa 2 — Extração e transformação (ETL) *— série de 2006 a out/2026, nos dois formatos de arquivo do INMET*
 - [x] Etapa 3 — Modelagem e banco de dados
-- [ ] Etapa 4 — Robô diário de verificação e atualização
+- [ ] Etapa 4 — Robô diário de verificação e atualização *— suspensa: a API do INMET exige um Acordo de Cooperação Técnica, que não será buscado nesta gestão ([ADR 0002](docs/decisoes/0002-acesso-aos-dados.md#revisão-28112026))*
 - [ ] Etapa 5 — Mapas no QGIS
 - [ ] Etapa 6 — Do QGIS ao código (PostGIS)
 - [ ] Etapa 7 — Painel no Power BI *— página 1 pronta (história de usuário 2); histórias 1, 3 e 4 a seguir*

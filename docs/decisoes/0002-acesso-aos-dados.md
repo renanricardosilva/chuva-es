@@ -1,7 +1,7 @@
 # 0002 — Acesso aos dados: portal para o histórico, API para os dados recentes
 
 - **Data:** 2026-11-14
-- **Status:** aceita
+- **Status:** aceita; revista em 2026-11-28 (ver [Revisão](#revisão-28112026))
 - **Relação:** complementa a [ADR 0001](0001-fonte-de-dados.md); baseada no [levantamento dos canais do INMET](../levantamento-canais-inmet.md) (#10)
 
 ## Contexto
@@ -35,3 +35,29 @@ As necessidades do produto são diferentes: as histórias 1 a 3 (comparação co
 - O painel deve informar a data da última atualização dos dados, como já preveem as histórias de usuário.
 - Riscos registrados: documentação oficial da API indisponível; token sem prazo; dados brutos, sem validação pelo INMET; atualização manual sujeita a interrupções.
 - Esta decisão deve ser revista quando o token for concedido, ou se for negado.
+
+## Revisão (28/11/2026)
+
+### O que mudou
+
+Em 16/11/2026, o INMET respondeu por e-mail ao pedido do token (#12): por ora, o acesso às APIs é voltado a instituições públicas ou privadas interessadas em cooperação técnica com o Instituto, no âmbito de um **Acordo de Cooperação Técnica (ACT)**, a ser iniciado por ofício formal da SEAMA manifestando o interesse. A resposta indicou o portal e o BDMEP como os canais de acesso público aos dados.
+
+### Decisão
+
+O ACT **não será buscado nesta gestão** (decisão de 22/11/2026, no planejamento da Sprint 4). Um ACT é um instrumento institucional, que depende de tramitação formal entre os dois órgãos e de interesse recíproco, e não cabe no horizonte atual do projeto.
+
+Efeitos sobre a decisão original:
+
+1. **Histórico pelo portal (item 1):** mantido, sem mudança.
+2. **Dados recentes pela API (item 2):** suspenso. Sem o token, não há canal autorizado para a coleta automatizada de dados com cerca de 1 h de atraso.
+3. **Consulta manual à Tabela de Dados das Estações (item 3):** mantida apenas para consultas pontuais, sem automação.
+
+### Consequências
+
+- A **história de usuário 4** (últimas 24 horas) e a **Etapa 4** (robô diário) saem do horizonte próximo e voltam ao backlog, sem data.
+- O produto se concentra nas histórias 1 a 3, que dependem só da série histórica do portal.
+- Caminhos para retomar:
+  - um ACT numa gestão futura;
+  - verificar se algum órgão do Estado já tem cooperação com o INMET que possa abranger este uso;
+  - outras fontes de dados recentes (por exemplo, Cemaden e ANA), o que exige um levantamento próprio e a revisão da [ADR 0001](0001-fonte-de-dados.md).
+- O e-mail do INMET não é versionado no repositório, porque contém dados pessoais; ele fica arquivado na SEAMA.
