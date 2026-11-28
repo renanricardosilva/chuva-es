@@ -8,7 +8,7 @@
 
 ## Por que este projeto
 
-As chuvas no Espírito Santo apresentam regionalidades ao longo do território, variando muito entre litoral, região serrana e norte do estado, mas a rede de monitoramento automáticas do INMET tem apenas 11 estações em solo capixaba. Transformar esses registros em informação por região apoia decisões sobre estiagem, eventos extremos e gestão ambiental — como as que envolvem a SEAMA e sua Gerência de Gestão e Qualidade Ambiental.
+As chuvas no Espírito Santo apresentam regionalidades ao longo do território, variando muito entre litoral, região serrana e norte do estado, mas a rede de estações automáticas do INMET tem apenas 11 estações em operação em solo capixaba. Transformar esses registros em informação por região apoia decisões sobre estiagem, eventos extremos e gestão ambiental — como as que envolvem a SEAMA e sua Gerência de Gestão e Qualidade Ambiental.
 
 ## Visão do produto
 
@@ -50,8 +50,8 @@ O painel compara o ano atual (ou um ano escolhido) com a série histórica, por 
 
 ### Limites declarados
 
-- A rede de estações automáticas do INMET no ES é esparsa (11 estações), por isso chuvas muito localizadas podem não ser registradas.
-- Com cerca de 18 anos de dados automáticos, o painel mostra **variabilidade**, mas não permite afirmar **tendências climáticas**, que exigem séries de 30 anos ou mais.
+- A rede de estações automáticas do INMET no ES é esparsa (11 estações em operação; 13 com as duas desativadas, que entram na série histórica), por isso chuvas muito localizadas podem não ser registradas.
+- Com cerca de 20 anos de dados automáticos, o painel mostra **variabilidade**, mas não permite afirmar **tendências climáticas**, que exigem séries de 30 anos ou mais.
 
 ## O que o projeto entrega
 
@@ -73,7 +73,15 @@ Banco PostgreSQL/PostGIS (`ambiental_es`) num modelo dimensional (esquema estrel
 | `dim_microrregiao` e `dim_macrorregiao` | regionalização oficial do ES (Lei Estadual 9.768/2011) |
 | `dim_fonte` | instituições que fornecem os dados |
 
-Conteúdo atual: medições de chuva e temperatura de **2019 a 31/10/2026** (cerca de 1,7 milhão de linhas).
+Conteúdo atual: medições de chuva e temperatura de **2006 a 31/10/2026** (3.578.640 linhas).
+
+Para o painel, as medições horárias são agregadas em *views* (`sql/04_views.sql`), conforme as regras da [ADR 0004](docs/decisoes/0004-convencoes-de-agregacao.md) e da [ADR 0005](docs/decisoes/0005-media-estadual.md):
+
+| View | O que mostra |
+|---|---|
+| `vw_chuva_mensal_estacao` | chuva de cada mês por estação, no horário de Vitória, com a completude e a classe do mês (válido, baixa confiança ou excluído) |
+| `vw_climatologia_mensal_estacao` | chuva média de cada mês do ano por estação (mínimo de 5 anos válidos) |
+| `vw_climatologia_mensal_regiao` | chuva média de cada mês do ano por estado, macro e microrregião, com o número de estações e de anos usados |
 
 - **Modelo e decisões:** [ADR 0003](docs/decisoes/0003-modelo-de-dados.md) e [diagrama do modelo](docs/modelo-dados.md)
 - **Validação:** o banco reproduz o notebook de exploração ([resultados](docs/validacao-a612.md))
@@ -99,7 +107,7 @@ python -m etl.load_measurements
 psql -U postgres -d ambiental_es -f sql/04_views.sql
 ```
 
-**A ordem importa:** o `load_stations` cadastra a fonte INMET, de que o `03_estacoes_fora_do_catalogo.sql` precisa; o `load_municipalities` liga ao seu município todas as estações já cadastradas; e o `load_measurements` precisa das estações e das variáveis. Todos os passos são idempotentes: podem ser executados de novo sem duplicar dados. A carga das medições leva cerca de 2 minutos. A receita foi testada em 21/11/2026, num banco descartável criado do zero, e produziu o mesmo conteúdo do banco principal.
+**A ordem importa:** o `load_stations` cadastra a fonte INMET, de que o `03_estacoes_fora_do_catalogo.sql` precisa; o `load_municipalities` liga ao seu município todas as estações já cadastradas; e o `load_measurements` precisa das estações e das variáveis. Todos os passos são idempotentes: podem ser executados de novo sem duplicar dados. A carga das medições leva de 4 a 5 minutos. A receita foi testada pela última vez em 28/11/2026, num banco descartável criado do zero, e produziu o mesmo conteúdo do banco principal, inclusive as *views*.
 
 ## Fonte dos dados
 
@@ -111,20 +119,22 @@ psql -U postgres -d ambiental_es -f sql/04_views.sql
 
 - [x] Etapa 0 — Fundação: repositório, documentação e sonda do INMET
 - [x] Etapa 1 — Entendimento dos dados (estação Vitória - A612)
-- [x] Etapa 2 — Extração e transformação (ETL) *— dados de 2019 a out/2026 carregados; a série de 2006 a 2018, em formato antigo, será incluída na #29*
+- [x] Etapa 2 — Extração e transformação (ETL) *— série de 2006 a out/2026, nos dois formatos de arquivo do INMET*
 - [x] Etapa 3 — Modelagem e banco de dados
 - [ ] Etapa 4 — Robô diário de verificação e atualização
 - [ ] Etapa 5 — Mapas no QGIS
 - [ ] Etapa 6 — Do QGIS ao código (PostGIS)
-- [ ] Etapa 7 — Painel no Power BI
+- [ ] Etapa 7 — Painel no Power BI *— página 1 pronta (história de usuário 2); histórias 1, 3 e 4 a seguir*
 - [ ] Etapa 8 — Validação e aplicação
 
 ## Status
 
-🚧 Em construção — Etapas 2 e 3 concluídas: os dados do INMET estão num banco PostgreSQL/PostGIS, ligados aos municípios e às regiões do ES.
+🚧 Em construção — os dados do INMET de 2006 a out/2026 estão num banco PostgreSQL/PostGIS, ligados aos municípios e às regiões do ES, e a **primeira página do painel no Power BI** está pronta: em que meses chove mais e menos, no estado e em cada região (história de usuário 2).
 
 - **Destaques:**
-  - [Banco de dados](#banco-de-dados): 13 estações, 78 municípios e cerca de 1,7 milhão de medições horárias de chuva e temperatura (2019 a out/2026);
+  - [painel no Power BI](powerbi/) (print no topo): chuva média de cada mês, meses mais chuvosos e mais secos e comparação da chuva anual entre as regiões, com a média do estado como referência;
+  - [Banco de dados](#banco-de-dados): 13 estações, 78 municípios e cerca de 3,6 milhões de medições horárias de chuva e temperatura, com *views* para o consumo do painel;
+  - [decisões registradas](docs/decisoes/) em ADRs, da escolha da fonte de dados às convenções de agregação e à média estadual;
   - [validação do banco](docs/validacao-a612.md): o banco reproduz o notebook de exploração;
   - [exploração dos dados de Vitória, 2021–2025](notebooks/01-exploracao-vitoria.ipynb): leitura dos arquivos do INMET, análise de completude, investigação das falhas da estação e primeiras análises da chuva.
-- **Próximos passos:** carregar a série histórica de 2006 a 2018 e criar *views* SQL para o consumo dos dados pelo Power BI.
+- **Próximos passos:** história de usuário 1 (chuva do ano comparada com a média histórica), que exige a chuva mensal de cada região ano a ano.
