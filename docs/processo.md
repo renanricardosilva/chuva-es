@@ -48,4 +48,4 @@ Decisões de arquitetura e de método são registradas como ADRs em `docs/deciso
 | 1      | 08 a 10/11/2026 | –                 | – (antes do planning poker)                      |
 | 2      | 11 a 14/11/2026 | –                 | ≈ 26 (estimado depois)                           |
 | 3      | 15 a 21/11/2026 | 36 + 13 (desafio) | 36 (todo o compromisso; desafio não iniciado)    |
-| 4      | 22 a 28/11/2026 | 34 + 8 (desafio)  | 34 (todo o compromisso; desafio não iniciado)    |
+| 4      | 22 a 28/11/2026 | 34 + 8 (desafio)  | 34 + 1 de desafio (todo o compromisso)           |

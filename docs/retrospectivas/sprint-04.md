@@ -13,6 +13,7 @@
 - **Página 1 do painel** (#43): segmentadores de escala e região, cartões, chuva média mensal, rankings dos 3 meses mais chuvosos e mais secos e participação das estações do ano, conferidos com as views.
 - **Acabamento** (#44): tema escuro, cabeçalho no padrão da futura plataforma, cartões vazios quando não há região definida, botão ⓘ com os limites dos dados e print no README. Teste com uma pessoa de fora do projeto: entendeu o mês mais chuvoso e os gráficos de referência, e hesitou no intervalo de anos (o cartão foi renomeado e explicado).
 - **Fechamento** (#45): receita do README testada de novo num banco descartável, já com a série completa e as views; README e retrospectiva atualizados.
+- **Desafio** (#46): revisão da ADR 0002, registrando a resposta do INMET (a API exige um Acordo de Cooperação Técnica) e a decisão de não buscar o ACT nesta gestão; a história 4 e a Etapa 4 ficam suspensas.
 - **Fora do planejado:** média estadual (ADR 0005: média simples das 4 macrorregiões, como nível explícito da view) e gráficos fixos de chuva anual por macro e microrregião, com a linha do estado. A chuva anual do estado (1.230,0 mm) confere exatamente com a média das 4 macrorregiões.
 
 ## As promessas da Sprint 3
@@ -23,7 +24,7 @@
 ## Velocidade
 
 - **Planejado:** 34 pontos de compromisso + 8 de desafio (revisão da ADR 0002, notebook importando o `etl.inmet` e controle de qualidade dos valores).
-- **Entregue:** 34 pontos, todo o compromisso. O desafio não foi iniciado e volta ao backlog.
+- **Entregue:** 34 pontos, todo o compromisso, e 1 ponto de desafio: a revisão da ADR 0002 (#46). Os outros dois itens de desafio não foram iniciados e voltam ao backlog.
 - A média estadual entrou no #44 por decisão de produto, sem reestimar os pontos. É a segunda sprint seguida com escopo ampliado sem reestimativa (na Sprint 3, foi a #26): a velocidade real está um pouco acima do número registrado.
 
 ## O que funcionou
@@ -47,7 +48,8 @@
 
 - **Sprint 5:** candidata natural é a história de usuário 1 (chuva do ano comparada com a média histórica), que exige a chuva mensal de cada região ano a ano e reabre a discussão sobre o preenchimento de falhas (ADR 0004, evoluções previstas).
 - **Plataforma única de painéis:** o cabeçalho "[Tema] do ES · [pergunta]" foi pensado como padrão. Fica para decidir, num ADR de identidade visual, o fundo claro × escuro (o painel florestal é claro; o de chuva, escuro) e se todo painel terá uma página "Sobre os dados".
-- **Backlog:** mapa das estações, climograma (chuva + temperatura), períodos pré-definidos na climatologia, nota sobre o PATH do `psql` no `docs/ambiente.md`, e os três itens de desafio desta sprint. A revisão da ADR 0002 (acesso à API do INMET) continua pendente.
+- **Backlog:** mapa das estações, climograma (chuva + temperatura), períodos pré-definidos na climatologia, nota sobre o PATH do `psql` no `docs/ambiente.md`, e dois itens de desafio desta sprint (notebook importando o `etl.inmet` e controle de qualidade dos valores).
+- **História 4 e Etapa 4 suspensas** (revisão da ADR 0002): o produto se concentra nas histórias 1 a 3.
 
 ## O que vou mudar na próxima sprint
 
