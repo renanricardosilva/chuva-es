@@ -21,6 +21,22 @@ Verificação: `SELECT postgis_full_version();` no banco `ambiental_es` deve ret
 
 **Saídas longas no `psql`:** o `psql` pagina os resultados longos e espera uma tecla para continuar. Para receber a saída inteira de uma vez, use a opção `-P pager=off`.
 
+**`psql` no PATH:** nesta instalação, a pasta do `psql` não está no PATH do Windows; por isso, os comandos acima usam o caminho completo. Para digitar só `psql`:
+
+- **na sessão atual** do PowerShell (vale até fechar o terminal):
+
+  ```
+  $env:Path += ";C:\Program Files\PostgreSQL\18\bin"
+  ```
+
+- **de forma permanente**, para o usuário (vale nos programas abertos depois do comando; no VS Code, é preciso fechar e reabrir o editor, porque o terminal integrado herda o PATH de quando o VS Code foi aberto):
+
+  ```
+  [Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";C:\Program Files\PostgreSQL\18\bin", "User")
+  ```
+
+  Teste num terminal novo: `psql --version` deve mostrar a versão (testado em 29/11/2026: `psql (PostgreSQL) 18.1`). O mesmo pode ser feito pela interface: *Configurações → Sistema → Sobre → Configurações avançadas do sistema → Variáveis de Ambiente*, no `Path` do usuário.
+
 ## Python
 
 1. Criar e ativar o ambiente virtual (`.venv`) e instalar as dependências: `pip install -r requirements.txt`.

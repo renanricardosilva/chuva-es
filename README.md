@@ -93,7 +93,7 @@ Pré-requisitos:
 - PostgreSQL com PostGIS, ambiente Python e arquivo `.env` configurados, conforme [docs/ambiente.md](docs/ambiente.md);
 - dados brutos em `data/raw/` (não versionados): catálogo de estações do INMET, malha municipal do IBGE e CSVs anuais do INMET. As fontes estão em [data/reference/README.md](data/reference/README.md) e em [docs/levantamento-canais-inmet.md](docs/levantamento-canais-inmet.md).
 
-Na raiz do projeto, com o ambiente virtual ativo (no Windows, use o caminho completo do `psql.exe`):
+Na raiz do projeto, com o ambiente virtual ativo (no Windows, use o caminho completo do `psql.exe` ou inclua a pasta dele no PATH, conforme o [docs/ambiente.md](docs/ambiente.md#banco-de-dados)):
 
 ```
 psql -U postgres -d postgres -c "CREATE DATABASE ambiental_es;"
