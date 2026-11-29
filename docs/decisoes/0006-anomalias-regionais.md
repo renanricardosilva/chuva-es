@@ -1,0 +1,53 @@
+# 0006 — Série regional ano a ano pelo método das anomalias
+
+- **Data:** 2026-11-29
+- **Status:** aceita
+- **Relação:** complementa a [ADR 0004](0004-convencoes-de-agregacao.md) e a [ADR 0005](0005-media-estadual.md); base das views de anomalia (#58) e da página 2 do painel (histórias de usuário 1 e 3)
+
+## Contexto
+
+As histórias 1 e 3 comparam a chuva de um ano escolhido com a média histórica, mês a mês e no acumulado do ano, por região e em percentual.
+
+Na climatologia, as duas etapas da ADR 0004 tornam a média regional robusta às falhas: cada estação entra com a sua própria média de longo prazo. No ano a ano, isso não acontece. Se a chuva de uma região num mês for a média direta das estações que funcionaram, a composição da média muda a cada falha: quando a estação mais chuvosa para, a região parece mais seca do que foi.
+
+A exploração do banco (29/11/2026, de nov/2006 a out/2026, 240 meses) mostrou o tamanho do problema:
+
+| Macrorregião | Estações | Meses com 0 válidas | Meses com 1 válida |
+|---|---|---|---|
+| Central | 2 | 7 | 136 (57%) |
+| Metropolitana | 5 | 0 | 12 |
+| Norte | 3 | 0 | 63 |
+| Sul | 3 | 5 | 6 |
+
+Na literatura, Jones e Hulme (1996)* compararam formas de combinar séries de estações numa série regional e concluíram que ela é mais bem produzida a partir de **anomalias** (ou anomalias padronizadas) do que dos valores brutos. É a base de conjuntos de dados como os do Climatic Research Unit (CRU). Cada estação é comparada consigo mesma, e a região é a média dessas comparações; por isso, a falta de uma estação muda pouco o resultado.
+
+\* JONES, P. D.; HULME, M. Calculating regional climatic time series for temperature and precipitation: methods and illustrations. *International Journal of Climatology*, v. 16, n. 4, p. 361–377, 1996.
+
+## Decisão
+
+1. **Anomalia da estação:** razão entre a chuva do mês e a climatologia da estação naquele mês do calendário (ADR 0004, item 6). Uma razão de 0,8 significa "choveu 80% do normal". Só entram os meses não excluídos (completude ≥ 75%) de estações que têm climatologia naquele mês.
+2. **Anomalia da macrorregião:** média simples das razões das estações válidas no mês, com **mínimo de 1 estação**. O número de estações usadas é registrado.
+3. **Meses de baixa confiança** (75% a 90% das horas): entram, **sinalizados**, com a contagem por região e mês.
+4. **Chuva da macrorregião em mm:** anomalia da macrorregião × climatologia regional do mês (`vw_climatologia_mensal_regiao`). Num mês com razão 1, a página 2 mostra o mesmo valor da página 1.
+5. **Estado:** média simples da chuva em mm das 4 macrorregiões (ADR 0005), só nos meses em que todas têm valor. A anomalia do estado é essa chuva dividida pela climatologia do estado.
+6. **Acumulado do ano:** soma dos meses com valor, comparada com a soma da climatologia **dos mesmos meses**. A anomalia do acumulado (%) é a razão entre os dois, menos 1. A regra vale para o ano corrente (dados até out/2026) e para os meses sem estação válida.
+7. **Período de referência:** a climatologia de toda a série disponível (2006–2026), incluindo o próprio ano avaliado. Não é a normal climatológica oficial do INMET (1991–2020).
+8. **Transparência:** por região e mês, o número de estações usadas e de meses de baixa confiança. No painel, até que data vão os dados e quantos meses entraram no acumulado.
+
+## Alternativas consideradas
+
+- **Média direta em mm das estações com dado:** a composição da média muda a cada falha (o mesmo motivo pelo qual foi descartada na climatologia, ADR 0004).
+- **Anomalia como diferença em mm:** as estações chuvosas, que variam mais em mm, dominariam a média regional; e a conversão de volta pode produzir chuva negativa num mês seco.
+- **Anomalia padronizada** (diferença dividida pelo desvio-padrão): exige um desvio-padrão confiável por estação e mês, frágil com 5 a 20 anos de dados, e é menos intuitiva para o público.
+- **Preencher as falhas antes** (inverso da distância, razão normal, ponderação regional, regressão, redes neurais): a literatura não aponta um método vencedor universal, e o desempenho depende da densidade da rede e do relevo. A escolha exige validação cruzada na própria rede, que é o experimento da #64; o resultado pode levar à revisão desta ADR.
+- **Produtos em grade** (BR-DWGD, de Xavier et al.; MERGE, do CPTEC/INPE): incorporam as próprias estações do INMET e, no caso do BR-DWGD, terminam em março de 2024. Ficam como referência para comparações futuras.
+- **Mínimo de 2 estações ou de metade da rede da região:** a Central ficaria sem valor em 143 dos 240 meses (60%), e a Norte, em 63.
+
+## Consequências
+
+- Na Central, em mais da metade dos meses, a anomalia da região é a de uma única estação. O número de estações usadas aparece no painel.
+- Nos meses secos, a climatologia é pequena e a razão fica instável (com 23 mm de média, 60 mm já dão 260%). O percentual de um mês seco isolado deve ser lido com cautela; o indicador principal é o acumulado do ano.
+- Ficam sem valor 7 meses na Central e 5 no Sul, e o estado, em até 12 meses.
+- A conversão para mm é uma estimativa: Jones e Hulme observam que a volta das anomalias às unidades originais pode alterar a série de forma não trivial.
+- Como a climatologia de referência inclui toda a série, a entrada de novos anos muda ligeiramente as anomalias dos anos anteriores.
+- **Revisão prevista:** depois do experimento de validação cruzada (#64), e se a série ganhar fontes ou estações novas.
