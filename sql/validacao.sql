@@ -137,3 +137,30 @@ FROM f_medicao AS m
 JOIN dim_estacao AS e USING (id_estacao)
 GROUP BY e.codigo, e.data_inicio_operacao
 ORDER BY e.codigo;
+
+
+-- 7. Anomalia por estação (#58): a média das razões de cada estação em cada mês do calendário deve ser exatamente 1,
+--    porque a climatologia é a média dos mesmos meses que entram na razão
+SELECT count(*)                   AS combinacoes_estacao_mes,
+       round(min(media_razao), 6) AS menor_media,
+       round(max(media_razao), 6) AS maior_media
+FROM (
+    SELECT id_estacao, mes_do_ano, avg(razao) AS media_razao
+    FROM vw_anomalia_mensal_estacao
+    GROUP BY id_estacao, mes_do_ano
+) AS por_estacao_mes;
+
+-- 8. Anomalia por estação (#58): os 5 meses mais acima e os 5 mais abaixo do normal
+(SELECT 'acima' AS lado, e.codigo, a.mes, round(a.total_mm, 1) AS total_mm,
+        round(a.climatologia_mm, 1) AS climatologia_mm, round(a.razao, 2) AS razao, a.classe
+ FROM vw_anomalia_mensal_estacao AS a
+ JOIN dim_estacao AS e USING (id_estacao)
+ ORDER BY a.razao DESC
+ LIMIT 5)
+UNION ALL
+(SELECT 'abaixo', e.codigo, a.mes, round(a.total_mm, 1),
+        round(a.climatologia_mm, 1), round(a.razao, 2), a.classe
+ FROM vw_anomalia_mensal_estacao AS a
+ JOIN dim_estacao AS e USING (id_estacao)
+ ORDER BY a.razao ASC
+ LIMIT 5);
