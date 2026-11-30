@@ -96,3 +96,23 @@ HAVING count(*) = (SELECT count(*) FROM dim_macrorregiao);
 
 COMMENT ON VIEW vw_climatologia_mensal_regiao IS
     'Chuva média de cada mês do ano por estado, macro e microrregião. Regiões: média simples das climatologias das estações da região (ADR 0004). Estado: média simples das climatologias das macrorregiões, só nos meses em que todas têm valor (ADR 0005). Inclui o número de estações, o mínimo e o máximo de anos usados e o primeiro e o último ano com dados.';
+
+
+-- Anomalia mensal por estação: razão entre a chuva do mês e a climatologia da estação naquele mês (ADR 0006)
+CREATE OR REPLACE VIEW vw_anomalia_mensal_estacao AS
+SELECT c.id_estacao,
+       c.mes,
+       extract(year FROM c.mes)::int             AS ano,
+       cl.mes_do_ano,
+       c.total_mm,
+       cl.chuva_media_mm                         AS climatologia_mm,
+       c.total_mm / NULLIF(cl.chuva_media_mm, 0) AS razao,
+       c.classe
+FROM vw_chuva_mensal_estacao AS c
+JOIN vw_climatologia_mensal_estacao AS cl
+  ON cl.id_estacao = c.id_estacao
+ AND cl.mes_do_ano = extract(month FROM c.mes)::int
+WHERE c.classe <> 'excluído';
+
+COMMENT ON VIEW vw_anomalia_mensal_estacao IS
+    'Anomalia de cada mês por estação (ADR 0006): razão entre a chuva do mês e a climatologia da estação naquele mês do calendário (1 = normal; 0,8 = 80% do normal). Só os meses não excluídos de estações com climatologia naquele mês; os de baixa confiança aparecem na coluna classe.';
