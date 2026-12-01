@@ -1,7 +1,7 @@
 # 0006 — Série regional ano a ano pelo método das anomalias
 
 - **Data:** 2026-11-29
-- **Status:** aceita
+- **Status:** aceita; complementada em 2026-12-01 pelo controle de qualidade (ver [Revisão](#revisão-01122026-controle-de-qualidade))
 - **Relação:** complementa a [ADR 0004](0004-convencoes-de-agregacao.md) e a [ADR 0005](0005-media-estadual.md); base das views de anomalia (#58) e da página 2 do painel (histórias de usuário 1 e 3)
 
 ## Contexto
@@ -51,3 +51,36 @@ Na literatura, Jones e Hulme (1996)* compararam formas de combinar séries de es
 - A conversão para mm é uma estimativa: Jones e Hulme observam que a volta das anomalias às unidades originais pode alterar a série de forma não trivial.
 - Como a climatologia de referência inclui toda a série, a entrada de novos anos muda ligeiramente as anomalias dos anos anteriores.
 - **Revisão prevista:** depois do experimento de validação cruzada (#64), e se a série ganhar fontes ou estações novas.
+
+## Revisão (01/12/2026): controle de qualidade
+
+### O que mudou
+
+A conferência dos meses extremos da anomalia por estação (#58) mostrou que a maioria dos valores muito altos ou muito baixos é real, porque as outras estações do estado no mesmo mês contam a mesma história (por exemplo, a seca de janeiro de 2015, com todas as estações entre 0 e 22% do normal). Mas mostrou também um zero falso provável: Nova Venécia (A623) em março de 2021, com 0 mm num mês em que as outras estações ficaram entre 54% e 175% do normal. Pelo item 2 da decisão, um zero assim entra na média da macrorregião e inventa uma seca regional.
+
+### Decisão
+
+1. **Consistência espacial** (#48): a razão de cada estação é comparada com a **mediana das razões das outras estações do estado** no mesmo mês, com pelo menos 5 outras. As regiões têm de 2 a 5 estações, poucas para a comparação interna, e as anomalias se mostraram coerentes na escala do estado.
+2. **Suspeito para baixo:** razão menor que 0,1 com a mediana das outras de pelo menos 0,5. **Suspeito para cima:** razão maior que 2 e maior que 4 vezes a mediana das outras.
+3. **Só são julgados os meses com climatologia da estação de pelo menos 50 mm.** Na estação seca, a razão é instável (item 1 das consequências) e a chuva é irregular no espaço (frentes frias que molham uma faixa e deixam outra seca); sem esse piso, 11 dos 15 suspeitos eram de junho a setembro, quase todos com perfil de chuva irregular, e não de defeito.
+4. **Os suspeitos ficam fora das anomalias regionais** e continuam visíveis na `vw_qc_anomalia_estacao`, para revisão. Os meses não julgados (sem vizinhas suficientes ou secos) são mantidos.
+
+A política de excluir, e não só sinalizar, segue um critério: um zero falso puxa a média da região, enquanto a ausência de uma estação é compensada pelas outras. Quando a estação suspeita é a única da região no mês, a região fica sem valor naquele mês, e o acumulado segue o item 6.
+
+### Resultado (01/12/2026)
+
+| Situação | Meses de estação |
+|---|---|
+| consistente | 1.667 |
+| não julgado: mês seco | 464 |
+| sem vizinhas suficientes (sobretudo 2006–2008) | 50 |
+| suspeito: acima das vizinhas | 3 |
+| suspeito: abaixo das vizinhas | 3 |
+
+Os 6 suspeitos: Presidente Kennedy (A622) em set/2010, jan/2011, fev/2011 e set/2017; Santa Leopoldina (A613) em jan/2018; Nova Venécia (A623) em mar/2021. As três estações já tinham registro de períodos com falhas só do pluviômetro, encontrados na carga da série histórica (#29): A622 em 2012, A613 em 2017–2018 e A623 em 2012–2016. O suspeito de Santa Leopoldina, em jan/2018, cai dentro do período de falhas conhecido da estação.
+
+### Limites
+
+- Os limiares foram calibrados olhando os próprios dados (os 7 extremos da #58 e a lista de suspeitos), com o motivo físico registrado antes; são uma escolha documentada, e não um padrão da literatura.
+- Cerca de 21% dos meses de estação ficam sem julgamento por serem secos: um zero falso na estação seca passa sem detecção. O efeito no acumulado do ano em mm é pequeno, mas a anomalia mensal da região, nesses meses, fica mais exposta.
+- A revisão manual dos suspeitos é parte do método: a lista deve ser olhada a cada nova carga de dados.
