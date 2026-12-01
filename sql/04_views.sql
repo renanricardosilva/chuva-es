@@ -116,3 +116,40 @@ WHERE c.classe <> 'excluído';
 
 COMMENT ON VIEW vw_anomalia_mensal_estacao IS
     'Anomalia de cada mês por estação (ADR 0006): razão entre a chuva do mês e a climatologia da estação naquele mês do calendário (1 = normal; 0,8 = 80% do normal). Só os meses não excluídos de estações com climatologia naquele mês; os de baixa confiança aparecem na coluna classe.';
+
+
+-- Controle de qualidade das anomalias por estação (#48): consistência espacial com as outras estações do estado no mesmo mês
+CREATE OR REPLACE VIEW vw_qc_anomalia_estacao AS
+WITH comparacao AS (
+    SELECT a.id_estacao,
+           a.mes,
+           a.razao,
+           a.climatologia_mm,
+           percentile_cont(0.5) WITHIN GROUP (ORDER BY o.razao) AS mediana_outras,
+           count(o.razao)                                       AS n_outras
+    FROM vw_anomalia_mensal_estacao AS a
+    LEFT JOIN vw_anomalia_mensal_estacao AS o
+           ON o.mes = a.mes
+          AND o.id_estacao <> a.id_estacao
+    GROUP BY a.id_estacao, a.mes, a.razao, a.climatologia_mm
+)
+SELECT id_estacao,
+       mes,
+       razao,
+       mediana_outras,
+       n_outras,
+       CASE
+           WHEN n_outras < 5                                THEN 'sem vizinhas suficientes'
+           WHEN climatologia_mm < 50                        THEN 'não julgado: mês seco'
+           WHEN razao < 0.1 AND mediana_outras >= 0.5       THEN 'suspeito: abaixo das vizinhas'
+           WHEN razao > 2 AND razao > 4 * mediana_outras    THEN 'suspeito: acima das vizinhas'
+           ELSE 'consistente'
+       END AS situacao,
+       coalesce(n_outras >= 5
+                AND climatologia_mm >= 50
+                AND ((razao < 0.1 AND mediana_outras >= 0.5)
+                     OR (razao > 2 AND razao > 4 * mediana_outras)), false) AS suspeito
+FROM comparacao;
+
+COMMENT ON VIEW vw_qc_anomalia_estacao IS
+    'Controle de qualidade das anomalias por estação (#48): compara a razão de cada estação com a mediana das razões das outras estações do estado no mesmo mês (mínimo de 5), só nos meses em que a climatologia da estação é de pelo menos 50 mm (na estação seca, a razão é instável e a chuva é irregular no espaço). Suspeito para baixo: razão < 0,1 com mediana >= 0,5. Suspeito para cima: razão > 2 e mais de 4 vezes a mediana. Os suspeitos ficam fora das anomalias regionais; os meses não julgados (sem vizinhas suficientes ou secos) são mantidos.';

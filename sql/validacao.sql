@@ -164,3 +164,28 @@ UNION ALL
  JOIN dim_estacao AS e USING (id_estacao)
  ORDER BY a.razao ASC
  LIMIT 5);
+
+
+-- 9. Controle de qualidade (#48): quantos meses de estação em cada situação
+SELECT situacao, count(*) AS meses
+FROM vw_qc_anomalia_estacao
+GROUP BY situacao
+ORDER BY meses DESC;
+
+-- 10. Controle de qualidade (#48): lista de todos os suspeitos, para revisão
+SELECT q.mes,
+       e.codigo,
+       mu.nome                     AS municipio,
+       round(a.total_mm, 1)        AS total_mm,
+       round(a.climatologia_mm, 1) AS climatologia_mm,
+       round(q.razao, 2)           AS razao,
+       round(q.mediana_outras::numeric, 2) AS mediana_outras,
+       q.n_outras,
+       q.situacao,
+       a.classe
+FROM vw_qc_anomalia_estacao AS q
+JOIN vw_anomalia_mensal_estacao AS a USING (id_estacao, mes)
+JOIN dim_estacao   AS e  USING (id_estacao)
+JOIN dim_municipio AS mu USING (id_municipio)
+WHERE q.suspeito
+ORDER BY q.mes, e.codigo;
