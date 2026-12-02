@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "e92e044663caa8a4cc1f",
+  "position": {
+    "x": 864.74313863476425,
+    "y": 418.85995777621395,
+    "z": 6,
+    "height": 204.02533427163968,
+    "width": 281.0415200562984
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Meses no acumulado"
+                }
+              },
+              "queryRef": "Medidas.Meses no acumulado",
+              "nativeQueryRef": "Meses no acumulado"
+            }
+          ]
+        }
+      }
+    },
+    "autoSelectVisualType": true,
+    "drillFilterOtherVisuals": true
+  }
+}

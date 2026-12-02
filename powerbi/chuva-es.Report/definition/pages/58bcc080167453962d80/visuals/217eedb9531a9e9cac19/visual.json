@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "217eedb9531a9e9cac19",
+  "position": {
+    "x": 583.70161857846585,
+    "y": 212.13230119634059,
+    "z": 3,
+    "height": 206.72765657987333,
+    "width": 281.0415200562984
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Chuva no ano (mm)"
+                }
+              },
+              "queryRef": "Medidas.Chuva no ano (mm)",
+              "nativeQueryRef": "Chuva no ano (mm)"
+            }
+          ]
+        }
+      }
+    },
+    "autoSelectVisualType": true,
+    "drillFilterOtherVisuals": true
+  }
+}

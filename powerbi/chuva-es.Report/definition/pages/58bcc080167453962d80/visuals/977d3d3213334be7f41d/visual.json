@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "977d3d3213334be7f41d",
+  "position": {
+    "x": 864.74313863476425,
+    "y": 212.13230119634059,
+    "z": 5,
+    "height": 206.72765657987333,
+    "width": 281.0415200562984
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Anomalia no ano"
+                }
+              },
+              "queryRef": "Medidas.Anomalia no ano",
+              "nativeQueryRef": "Anomalia no ano"
+            }
+          ]
+        }
+      }
+    },
+    "autoSelectVisualType": true,
+    "drillFilterOtherVisuals": true
+  }
+}
