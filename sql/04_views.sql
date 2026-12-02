@@ -153,3 +153,67 @@ FROM comparacao;
 
 COMMENT ON VIEW vw_qc_anomalia_estacao IS
     'Controle de qualidade das anomalias por estação (#48): compara a razão de cada estação com a mediana das razões das outras estações do estado no mesmo mês (mínimo de 5), só nos meses em que a climatologia da estação é de pelo menos 50 mm (na estação seca, a razão é instável e a chuva é irregular no espaço). Suspeito para baixo: razão < 0,1 com mediana >= 0,5. Suspeito para cima: razão > 2 e mais de 4 vezes a mediana. Os suspeitos ficam fora das anomalias regionais; os meses não julgados (sem vizinhas suficientes ou secos) são mantidos.';
+
+
+-- Anomalia mensal por região (estado e macrorregiões), com a chuva em mm e o acumulado do ano (ADR 0006)
+CREATE OR REPLACE VIEW vw_anomalia_mensal_regiao AS
+WITH estacao AS (
+    -- anomalias das estações, sem os suspeitos do controle de qualidade (#48)
+    SELECT a.id_estacao, a.mes, a.ano, a.mes_do_ano, a.razao, a.classe,
+           ma.nome AS macrorregiao
+    FROM vw_anomalia_mensal_estacao AS a
+    JOIN vw_qc_anomalia_estacao     AS q  USING (id_estacao, mes)
+    JOIN dim_estacao                AS e  USING (id_estacao)
+    JOIN dim_municipio              AS mu USING (id_municipio)
+    JOIN dim_microrregiao           AS mi USING (id_microrregiao)
+    JOIN dim_macrorregiao           AS ma USING (id_macrorregiao)
+    WHERE NOT q.suspeito
+      AND a.razao IS NOT NULL
+),
+macro AS (
+    -- média das razões das estações válidas (mínimo de 1) e conversão para mm pela climatologia regional
+    SELECT 'macrorregião'::text           AS nivel,
+           s.macrorregiao                 AS regiao,
+           s.mes, s.ano, s.mes_do_ano,
+           avg(s.razao)                   AS razao,
+           avg(s.razao) * c.chuva_media_mm AS chuva_mm,
+           c.chuva_media_mm               AS climatologia_mm,
+           count(*)                       AS n_estacoes,
+           count(*) FILTER (WHERE s.classe = 'válido, baixa confiança') AS n_baixa_confianca
+    FROM estacao AS s
+    JOIN vw_climatologia_mensal_regiao AS c
+      ON c.nivel = 'macrorregião'
+     AND c.regiao = s.macrorregiao
+     AND c.mes_do_ano = s.mes_do_ano
+    GROUP BY s.macrorregiao, s.mes, s.ano, s.mes_do_ano, c.chuva_media_mm
+),
+estado AS (
+    -- média da chuva em mm das macrorregiões, só nos meses em que todas têm valor (ADR 0005)
+    SELECT 'estado'::text                          AS nivel,
+           'Espírito Santo'::text                  AS regiao,
+           mes, ano, mes_do_ano,
+           avg(chuva_mm) / NULLIF(avg(climatologia_mm), 0) AS razao,
+           avg(chuva_mm)                           AS chuva_mm,
+           avg(climatologia_mm)                    AS climatologia_mm,
+           sum(n_estacoes)::bigint                 AS n_estacoes,
+           sum(n_baixa_confianca)::bigint          AS n_baixa_confianca
+    FROM macro
+    GROUP BY mes, ano, mes_do_ano
+    HAVING count(*) = (SELECT count(*) FROM dim_macrorregiao)
+),
+mensal AS (
+    SELECT * FROM macro
+    UNION ALL
+    SELECT * FROM estado
+)
+SELECT mensal.*,
+       sum(chuva_mm)        OVER ano_ate_o_mes AS acumulado_mm,
+       sum(climatologia_mm) OVER ano_ate_o_mes AS acumulado_medio_mm,
+       count(*)             OVER ano_ate_o_mes AS n_meses_acumulado,
+       sum(chuva_mm) OVER ano_ate_o_mes
+           / NULLIF(sum(climatologia_mm) OVER ano_ate_o_mes, 0) AS razao_acumulada
+FROM mensal
+WINDOW ano_ate_o_mes AS (PARTITION BY nivel, regiao, ano ORDER BY mes);
+
+COMMENT ON VIEW vw_anomalia_mensal_regiao IS
+    'Anomalia mensal do estado e das macrorregiões (ADR 0006): razão = média das razões das estações válidas e não suspeitas (#48), com mínimo de 1; chuva em mm = razão × climatologia regional; estado = média em mm das 4 macrorregiões, só com as 4 (ADR 0005). O acumulado do ano soma só os meses com valor e é comparado com a climatologia dos mesmos meses (razao_acumulada; 1 = normal).';
