@@ -204,8 +204,8 @@ ORDER BY nivel;
 -- 12. Anomalia regional (#58): a média das razões por região e mês do calendário fica perto de 1, mas não exatamente,
 --     porque a composição muda de um ano para outro e os suspeitos ficam de fora
 SELECT nivel,
-       round(min(media_razao), 3) AS menor_media,
-       round(max(media_razao), 3) AS maior_media
+       round(min(media_razao)::numeric, 3) AS menor_media,
+       round(max(media_razao)::numeric, 3) AS maior_media
 FROM (
     SELECT nivel, regiao, mes_do_ano, avg(razao) AS media_razao
     FROM vw_anomalia_mensal_regiao
@@ -225,18 +225,18 @@ JOIN dim_macrorregiao           AS ma USING (id_macrorregiao)
 WHERE ma.nome = 'Norte' AND a.mes = '2021-03-01'
 ORDER BY e.codigo;
 
-SELECT regiao, round(razao, 2) AS razao, round(chuva_mm, 1) AS chuva_mm,
-       round(climatologia_mm, 1) AS climatologia_mm, n_estacoes
+SELECT regiao, round(razao::numeric, 2) AS razao, round(chuva_mm::numeric, 1) AS chuva_mm,
+       round(climatologia_mm::numeric, 1) AS climatologia_mm, n_estacoes
 FROM vw_anomalia_mensal_regiao
 WHERE regiao = 'Norte' AND mes = '2021-03-01';
 
 -- 14. Anomalia regional (#58): o estado mês a mês em 2015 (seca) e em 2026 (ano incompleto, até outubro)
 SELECT mes,
-       round(chuva_mm, 1)           AS chuva_mm,
-       round(climatologia_mm, 1)    AS climatologia_mm,
-       round(acumulado_mm, 0)       AS acumulado_mm,
-       round(acumulado_medio_mm, 0) AS acumulado_medio_mm,
-       round(100 * (razao_acumulada - 1), 0) AS anomalia_acumulada_pct,
+       round(chuva_mm::numeric, 1)           AS chuva_mm,
+       round(climatologia_mm::numeric, 1)    AS climatologia_mm,
+       round(acumulado_mm::numeric, 0)       AS acumulado_mm,
+       round(acumulado_medio_mm::numeric, 0) AS acumulado_medio_mm,
+       round((100 * (razao_acumulada - 1))::numeric, 0) AS anomalia_acumulada_pct,
        n_meses_acumulado
 FROM vw_anomalia_mensal_regiao
 WHERE nivel = 'estado' AND ano IN (2015, 2026)

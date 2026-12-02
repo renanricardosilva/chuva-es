@@ -156,7 +156,11 @@ COMMENT ON VIEW vw_qc_anomalia_estacao IS
 
 
 -- Anomalia mensal por região (estado e macrorregiões), com a chuva em mm e o acumulado do ano (ADR 0006)
-CREATE OR REPLACE VIEW vw_anomalia_mensal_regiao AS
+-- As colunas calculadas saem como double precision: divisões e médias de numeric acumulam dígitos além do que o
+-- Power BI consegue ler (o tipo decimal do .NET tem cerca de 28 dígitos). Como o CREATE OR REPLACE não muda o tipo
+-- de uma coluna, a view é apagada e recriada (nenhuma outra view depende dela).
+DROP VIEW IF EXISTS vw_anomalia_mensal_regiao;
+CREATE VIEW vw_anomalia_mensal_regiao AS
 WITH estacao AS (
     -- anomalias das estações, sem os suspeitos do controle de qualidade (#48)
     SELECT a.id_estacao, a.mes, a.ano, a.mes_do_ano, a.razao, a.classe,
@@ -206,12 +210,21 @@ mensal AS (
     UNION ALL
     SELECT * FROM estado
 )
-SELECT mensal.*,
-       sum(chuva_mm)        OVER ano_ate_o_mes AS acumulado_mm,
-       sum(climatologia_mm) OVER ano_ate_o_mes AS acumulado_medio_mm,
-       count(*)             OVER ano_ate_o_mes AS n_meses_acumulado,
-       sum(chuva_mm) OVER ano_ate_o_mes
-           / NULLIF(sum(climatologia_mm) OVER ano_ate_o_mes, 0) AS razao_acumulada
+SELECT nivel,
+       regiao,
+       mes,
+       ano,
+       mes_do_ano,
+       razao::double precision           AS razao,
+       chuva_mm::double precision        AS chuva_mm,
+       climatologia_mm::double precision AS climatologia_mm,
+       n_estacoes,
+       n_baixa_confianca,
+       (sum(chuva_mm)        OVER ano_ate_o_mes)::double precision AS acumulado_mm,
+       (sum(climatologia_mm) OVER ano_ate_o_mes)::double precision AS acumulado_medio_mm,
+       count(*)              OVER ano_ate_o_mes                    AS n_meses_acumulado,
+       (sum(chuva_mm) OVER ano_ate_o_mes
+           / NULLIF(sum(climatologia_mm) OVER ano_ate_o_mes, 0))::double precision AS razao_acumulada
 FROM mensal
 WINDOW ano_ate_o_mes AS (PARTITION BY nivel, regiao, ano ORDER BY mes);
 
