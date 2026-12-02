@@ -189,3 +189,55 @@ JOIN dim_estacao   AS e  USING (id_estacao)
 JOIN dim_municipio AS mu USING (id_municipio)
 WHERE q.suspeito
 ORDER BY q.mes, e.codigo;
+
+
+-- 11. Anomalia regional (#58): linhas por nível e período coberto
+SELECT nivel,
+       count(*)               AS linhas,
+       count(DISTINCT regiao) AS regioes,
+       min(mes)               AS primeiro_mes,
+       max(mes)               AS ultimo_mes
+FROM vw_anomalia_mensal_regiao
+GROUP BY nivel
+ORDER BY nivel;
+
+-- 12. Anomalia regional (#58): a média das razões por região e mês do calendário fica perto de 1, mas não exatamente,
+--     porque a composição muda de um ano para outro e os suspeitos ficam de fora
+SELECT nivel,
+       round(min(media_razao), 3) AS menor_media,
+       round(max(media_razao), 3) AS maior_media
+FROM (
+    SELECT nivel, regiao, mes_do_ano, avg(razao) AS media_razao
+    FROM vw_anomalia_mensal_regiao
+    GROUP BY nivel, regiao, mes_do_ano
+) AS por_regiao_mes
+GROUP BY nivel
+ORDER BY nivel;
+
+-- 13. Anomalia regional (#58): conferência manual da Norte em mar/2021 (Nova Venécia suspeita)
+SELECT e.codigo, round(a.razao, 2) AS razao, q.suspeito
+FROM vw_anomalia_mensal_estacao AS a
+JOIN vw_qc_anomalia_estacao     AS q  USING (id_estacao, mes)
+JOIN dim_estacao                AS e  USING (id_estacao)
+JOIN dim_municipio              AS mu USING (id_municipio)
+JOIN dim_microrregiao           AS mi USING (id_microrregiao)
+JOIN dim_macrorregiao           AS ma USING (id_macrorregiao)
+WHERE ma.nome = 'Norte' AND a.mes = '2021-03-01'
+ORDER BY e.codigo;
+
+SELECT regiao, round(razao, 2) AS razao, round(chuva_mm, 1) AS chuva_mm,
+       round(climatologia_mm, 1) AS climatologia_mm, n_estacoes
+FROM vw_anomalia_mensal_regiao
+WHERE regiao = 'Norte' AND mes = '2021-03-01';
+
+-- 14. Anomalia regional (#58): o estado mês a mês em 2015 (seca) e em 2026 (ano incompleto, até outubro)
+SELECT mes,
+       round(chuva_mm, 1)           AS chuva_mm,
+       round(climatologia_mm, 1)    AS climatologia_mm,
+       round(acumulado_mm, 0)       AS acumulado_mm,
+       round(acumulado_medio_mm, 0) AS acumulado_medio_mm,
+       round(100 * (razao_acumulada - 1), 0) AS anomalia_acumulada_pct,
+       n_meses_acumulado
+FROM vw_anomalia_mensal_regiao
+WHERE nivel = 'estado' AND ano IN (2015, 2026)
+ORDER BY mes;
