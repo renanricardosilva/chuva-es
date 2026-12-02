@@ -1,0 +1,146 @@
+table 'Anomalia regional'
+	lineageTag: 5bfcb73f-e508-4351-87c3-0c6300576387
+
+	column nivel
+		dataType: string
+		lineageTag: 3b689453-f986-43fc-983e-e3f5bcd9610c
+		summarizeBy: none
+		sourceColumn: nivel
+
+		annotation SummarizationSetBy = Automatic
+
+	column regiao
+		dataType: string
+		lineageTag: ec523ab9-f84f-42ff-8d57-01a1588bd2cf
+		summarizeBy: none
+		sourceColumn: regiao
+
+		annotation SummarizationSetBy = Automatic
+
+	column mes
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b8ce0ff9-3326-4900-8ff7-dc00c0cdb9a3
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ano
+		dataType: int64
+		formatString: 0
+		lineageTag: 0bc1c2bf-47a2-475b-a451-e923ce46f415
+		summarizeBy: none
+		sourceColumn: ano
+
+		annotation SummarizationSetBy = User
+
+	column mes_do_ano
+		dataType: int64
+		formatString: 0
+		lineageTag: 7c73b474-42ff-41ec-ac26-bc1ca2682f8b
+		summarizeBy: none
+		sourceColumn: mes_do_ano
+
+		annotation SummarizationSetBy = Automatic
+
+	column razao
+		dataType: double
+		lineageTag: b463c352-f166-49d5-955d-699335aaeb2a
+		summarizeBy: none
+		sourceColumn: razao
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column chuva_mm
+		dataType: double
+		lineageTag: c655a17a-fde0-479b-9739-ad0984f51424
+		summarizeBy: sum
+		sourceColumn: chuva_mm
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column climatologia_mm
+		dataType: double
+		lineageTag: 02cf9512-22a5-4a36-a375-56ac0d96733d
+		summarizeBy: sum
+		sourceColumn: climatologia_mm
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column n_estacoes
+		dataType: int64
+		formatString: 0
+		lineageTag: 94610c2c-3cb5-4078-bf48-e6fbfc7807c2
+		summarizeBy: none
+		sourceColumn: n_estacoes
+
+		annotation SummarizationSetBy = User
+
+	column n_baixa_confianca
+		dataType: int64
+		formatString: 0
+		lineageTag: 7fe62b76-a861-4e56-b81c-f3f766b83a92
+		summarizeBy: none
+		sourceColumn: n_baixa_confianca
+
+		annotation SummarizationSetBy = User
+
+	column acumulado_mm
+		dataType: double
+		lineageTag: 50dff962-6c61-4101-bcf2-7c61c630bbd6
+		summarizeBy: none
+		sourceColumn: acumulado_mm
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column acumulado_medio_mm
+		dataType: double
+		lineageTag: c1b50b6d-f146-44ce-b6b7-b482f8109ea2
+		summarizeBy: none
+		sourceColumn: acumulado_medio_mm
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column n_meses_acumulado
+		dataType: int64
+		formatString: 0
+		lineageTag: e4ed01af-2661-4de7-b397-613e2156253f
+		summarizeBy: none
+		sourceColumn: n_meses_acumulado
+
+		annotation SummarizationSetBy = User
+
+	column razao_acumulada
+		dataType: double
+		lineageTag: 9f8d518f-185f-4a5d-8b19-bbb201704149
+		summarizeBy: none
+		sourceColumn: razao_acumulada
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Anomalia regional' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("localhost", "ambiental_es"),
+				  #"Navegação 1" = Origem{[Schema = "public", Item = "vw_anomalia_mensal_regiao"]}[Data]
+				in
+				  #"Navegação 1"
+
+	annotation PBI_ResultType = Table
+

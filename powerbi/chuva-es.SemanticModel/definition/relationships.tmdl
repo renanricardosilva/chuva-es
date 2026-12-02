@@ -6,3 +6,7 @@ relationship 0e5aced4-757b-700e-61ec-a8ab649360d6
 	fromColumn: 'Climatologia regional'.mes_do_ano
 	toColumn: Meses.mes_do_ano
 
+relationship 2d7d703d-69bc-256d-ba41-a217a1a55c03
+	fromColumn: 'Anomalia regional'.mes_do_ano
+	toColumn: Meses.mes_do_ano
+

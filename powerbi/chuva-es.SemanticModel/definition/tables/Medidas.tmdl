@@ -8,9 +8,8 @@ table Medidas
 			        && HASONEVALUE ( 'Climatologia regional'[regiao] ),
 			    SUM ( 'Climatologia regional'[chuva_media_mm] )
 			)
+		formatString: #,0.00
 		lineageTag: 0ec41716-d8df-4cb1-a46a-b26bf1402918
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'Chuva média anual (mm)' =
 			
@@ -109,6 +108,103 @@ table Medidas
 			)
 		formatString: 0
 		lineageTag: c4e9e8ef-7417-4eb3-b682-4a90c0958b99
+
+	measure 'Chuva no mês (mm)' =
+			
+			IF (
+			    HASONEVALUE ( 'Anomalia regional'[nivel] )
+			        && HASONEVALUE ( 'Anomalia regional'[regiao] )
+			        && HASONEVALUE ( 'Anomalia regional'[ano] ),
+			    SUM ( 'Anomalia regional'[chuva_mm] )
+			)
+		formatString: #,0
+		lineageTag: 7a8a30a5-abf3-4ae0-bafb-c9856c99d96e
+
+	measure 'Chuva média no mês (mm)' =
+			
+			IF (
+			    HASONEVALUE ( 'Anomalia regional'[nivel] )
+			        && HASONEVALUE ( 'Anomalia regional'[regiao] )
+			        && HASONEVALUE ( 'Anomalia regional'[ano] ),
+			    SUM ( 'Anomalia regional'[climatologia_mm] )
+			)
+		formatString: #,0
+		lineageTag: b3e0ce5d-828a-45f8-863a-f2f4038c047a
+
+	measure 'Chuva no ano (mm)' =
+			
+			CALCULATE ( [Chuva no mês (mm)], REMOVEFILTERS ( Meses ) )
+		formatString: #,0
+		lineageTag: f2bb0bb5-6796-4ab3-b7f8-20116d114fe6
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Chuva média no ano (mm)' =
+			
+			CALCULATE ( [Chuva média no mês (mm)], REMOVEFILTERS ( Meses ) )
+		formatString: #,0
+		lineageTag: 1e90c82b-1bec-40c1-ba23-0985ebde83b4
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Anomalia no ano' =
+			
+			VAR media = [Chuva média no ano (mm)]
+			RETURN IF ( NOT ISBLANK ( media ), DIVIDE ( [Chuva no ano (mm)], media ) - 1 )
+		lineageTag: 5e515d00-e422-438e-9c00-1a646b0a1e80
+
+		formatStringDefinition = "+0%;-0%;0%"
+
+	measure 'Anomalia no mês' =
+			
+			VAR media = [Chuva média no mês (mm)]
+			RETURN IF ( NOT ISBLANK ( media ), DIVIDE ( [Chuva no mês (mm)], media ) - 1 )
+		lineageTag: bbd7e32b-8323-4f44-8784-7a8fcb72ad9b
+
+		formatStringDefinition = "+0%;-0%;0%"
+
+	measure 'Acumulado até o mês (mm)' =
+			
+			IF (
+			    HASONEVALUE ( 'Anomalia regional'[nivel] )
+			        && HASONEVALUE ( 'Anomalia regional'[regiao] )
+			        && HASONEVALUE ( 'Anomalia regional'[ano] ),
+			    SUM ( 'Anomalia regional'[acumulado_mm] )
+			)
+		formatString: #,0
+		lineageTag: 9f17d502-e91c-42b8-ab7f-6cdc01dfb5e2
+
+	measure 'Acumulado médio até o mês (mm)' =
+			
+			IF (
+			    HASONEVALUE ( 'Anomalia regional'[nivel] )
+			        && HASONEVALUE ( 'Anomalia regional'[regiao] )
+			        && HASONEVALUE ( 'Anomalia regional'[ano] ),
+			    SUM ( 'Anomalia regional'[acumulado_medio_mm] )
+			)
+		formatString: #,0
+		lineageTag: 509fe736-ee6d-4561-af11-d6fdb310d235
+
+	measure 'Meses no acumulado' =
+			
+			IF (
+			    NOT ISBLANK ( [Chuva no ano (mm)] ),
+			    CALCULATE ( COUNTROWS ( 'Anomalia regional' ), REMOVEFILTERS ( Meses ) )
+			)
+		formatString: 0
+		lineageTag: 7cd73c41-9fca-47d6-9f28-ed2456d96801
+
+	measure 'Dados até' =
+			
+			FORMAT (
+			    CALCULATE (
+			        MAX ( 'Anomalia regional'[mes] ),
+			        REMOVEFILTERS ( 'Anomalia regional' ),
+			        REMOVEFILTERS ( Meses )
+			    ),
+			    "mmm/yyyy"
+			)
+		lineageTag: 791c5560-a75b-4115-8329-58f46c1e30fd
 
 	column apagar
 		isHidden
