@@ -227,4 +227,4 @@ powerbi/**/.pbi/cache.abf
 powerbi/**/.pbi/localSettings.json
 
 # Rascunhos de consultas SQL
-sql/rascunho.sql
+sql/rascunho*.sql

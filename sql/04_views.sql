@@ -183,7 +183,8 @@ macro AS (
            avg(s.razao) * c.chuva_media_mm AS chuva_mm,
            c.chuva_media_mm               AS climatologia_mm,
            count(*)                       AS n_estacoes,
-           count(*) FILTER (WHERE s.classe = 'válido, baixa confiança') AS n_baixa_confianca
+           count(*) FILTER (WHERE s.classe = 'válido, baixa confiança') AS n_baixa_confianca,
+           NULL::bigint                   AS n_macrorregioes
     FROM estacao AS s
     JOIN vw_climatologia_mensal_regiao AS c
       ON c.nivel = 'macrorregião'
@@ -192,18 +193,27 @@ macro AS (
     GROUP BY s.macrorregiao, s.mes, s.ano, s.mes_do_ano, c.chuva_media_mm
 ),
 estado AS (
-    -- média da chuva em mm das macrorregiões, só nos meses em que todas têm valor (ADR 0005)
-    SELECT 'estado'::text                          AS nivel,
-           'Espírito Santo'::text                  AS regiao,
-           mes, ano, mes_do_ano,
-           avg(chuva_mm) / NULLIF(avg(climatologia_mm), 0) AS razao,
-           avg(chuva_mm)                           AS chuva_mm,
-           avg(climatologia_mm)                    AS climatologia_mm,
-           sum(n_estacoes)::bigint                 AS n_estacoes,
-           sum(n_baixa_confianca)::bigint          AS n_baixa_confianca
-    FROM macro
-    GROUP BY mes, ano, mes_do_ano
-    HAVING count(*) = (SELECT count(*) FROM dim_macrorregiao)
+    -- média da chuva em mm das macrorregiões (ADR 0005). Com uma macrorregião sem valor, ela entra com a
+    -- anomalia média das outras sobre a sua climatologia (revisão de 03/12/2026 da ADR 0006); o estado exige
+    -- todas as macrorregiões menos uma. Com todas presentes, o segundo termo é zero e o cálculo é o da ADR 0005.
+    SELECT 'estado'::text         AS nivel,
+           'Espírito Santo'::text AS regiao,
+           m.mes, m.ano, m.mes_do_ano,
+           (sum(m.chuva_mm) + avg(m.razao) * (n.total * c.chuva_media_mm - sum(m.climatologia_mm)))
+               / n.total / NULLIF(c.chuva_media_mm, 0)                AS razao,
+           (sum(m.chuva_mm) + avg(m.razao) * (n.total * c.chuva_media_mm - sum(m.climatologia_mm)))
+               / n.total                                              AS chuva_mm,
+           c.chuva_media_mm                                           AS climatologia_mm,
+           sum(m.n_estacoes)::bigint                                  AS n_estacoes,
+           sum(m.n_baixa_confianca)::bigint                           AS n_baixa_confianca,
+           count(*)                                                   AS n_macrorregioes
+    FROM macro AS m
+    CROSS JOIN (SELECT count(*) AS total FROM dim_macrorregiao) AS n
+    JOIN vw_climatologia_mensal_regiao AS c
+      ON c.nivel = 'estado'
+     AND c.mes_do_ano = m.mes_do_ano
+    GROUP BY m.mes, m.ano, m.mes_do_ano, c.chuva_media_mm, n.total
+    HAVING count(*) >= n.total - 1
 ),
 mensal AS (
     SELECT * FROM macro
@@ -224,9 +234,10 @@ SELECT nivel,
        (sum(climatologia_mm) OVER ano_ate_o_mes)::double precision AS acumulado_medio_mm,
        count(*)              OVER ano_ate_o_mes                    AS n_meses_acumulado,
        (sum(chuva_mm) OVER ano_ate_o_mes
-           / NULLIF(sum(climatologia_mm) OVER ano_ate_o_mes, 0))::double precision AS razao_acumulada
+           / NULLIF(sum(climatologia_mm) OVER ano_ate_o_mes, 0))::double precision AS razao_acumulada,
+       n_macrorregioes
 FROM mensal
 WINDOW ano_ate_o_mes AS (PARTITION BY nivel, regiao, ano ORDER BY mes);
 
 COMMENT ON VIEW vw_anomalia_mensal_regiao IS
-    'Anomalia mensal do estado e das macrorregiões (ADR 0006): razão = média das razões das estações válidas e não suspeitas (#48), com mínimo de 1; chuva em mm = razão × climatologia regional; estado = média em mm das 4 macrorregiões, só com as 4 (ADR 0005). O acumulado do ano soma só os meses com valor e é comparado com a climatologia dos mesmos meses (razao_acumulada; 1 = normal).';
+    'Anomalia mensal do estado e das macrorregiões (ADR 0006): razão = média das razões das estações válidas e não suspeitas (#48), com mínimo de 1; chuva em mm = razão × climatologia regional; estado = média em mm das 4 macrorregiões (ADR 0005); com uma ausente, ela entra com a anomalia média das outras, e n_macrorregioes mostra quantas tinham valor (revisão de 03/12/2026 da ADR 0006). O acumulado do ano soma só os meses com valor e é comparado com a climatologia dos mesmos meses (razao_acumulada; 1 = normal).';

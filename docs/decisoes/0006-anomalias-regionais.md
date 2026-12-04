@@ -1,7 +1,7 @@
 # 0006 — Série regional ano a ano pelo método das anomalias
 
 - **Data:** 2026-11-29
-- **Status:** aceita; complementada em 2026-12-01 pelo controle de qualidade (ver [Revisão](#revisão-01122026-controle-de-qualidade))
+- **Status:** aceita; complementada em 2026-12-01 pelo controle de qualidade (ver [Revisão](#revisão-01122026-controle-de-qualidade)) e em 2026-12-03 pelo estado com uma macrorregião ausente (ver [Revisão](#revisão-03122026-estado-com-uma-macrorregião-ausente))
 - **Relação:** complementa a [ADR 0004](0004-convencoes-de-agregacao.md) e a [ADR 0005](0005-media-estadual.md); base das views de anomalia (#58) e da página 2 do painel (histórias de usuário 1 e 3)
 
 ## Contexto
@@ -84,3 +84,29 @@ Os 6 suspeitos: Presidente Kennedy (A622) em set/2010, jan/2011, fev/2011 e set/
 - Os limiares foram calibrados olhando os próprios dados (os 7 extremos da #58 e a lista de suspeitos), com o motivo físico registrado antes; são uma escolha documentada, e não um padrão da literatura.
 - Cerca de 21% dos meses de estação ficam sem julgamento por serem secos: um zero falso na estação seca passa sem detecção. O efeito no acumulado do ano em mm é pequeno, mas a anomalia mensal da região, nesses meses, fica mais exposta.
 - A revisão manual dos suspeitos é parte do método: a lista deve ser olhada a cada nova carga de dados.
+
+## Revisão (03/12/2026): estado com uma macrorregião ausente
+
+### O que mudou
+
+Pelo item 5 da decisão, o estado seguia a ADR 0005: média das 4 macrorregiões, só nos meses em que todas têm valor. Na série ano a ano, isso deixava o estado sem 12 meses (7 da Central e 5 do Sul, nunca dois ao mesmo tempo); 2015, por exemplo, perdia setembro e outubro. A pergunta veio do uso do painel: por que o estado some quando falta uma única região?
+
+A ADR 0005 foi escrita para a climatologia, em milímetros, em que trocar a composição da média muda o resultado. No espaço das anomalias, o argumento é outro: as anomalias são coerentes na escala do estado, a ponto de o controle de qualidade (#48) comparar cada estação com a mediana estadual.
+
+### Decisão
+
+1. O estado é calculado quando **todas as macrorregiões menos uma** têm valor.
+2. A macrorregião ausente entra com a **anomalia média das outras** aplicada à **sua própria climatologia**; a chuva do estado continua sendo a média em mm das 4 macrorregiões, como na ADR 0005.
+3. Com as 4 presentes, a conta é exatamente a da ADR 0005 (o termo de preenchimento vale zero): os meses que já existiam não mudam.
+4. A coluna `n_macrorregioes` mostra quantas macrorregiões tinham valor no mês, para a sinalização no painel.
+
+### Alternativas consideradas
+
+- **Manter a regra das 4 macrorregiões:** coerente com a ADR 0005, mas com lacunas que o leitor percebe como falha do painel, e não como limite dos dados.
+- **Média das anomalias de todas as estações do estado:** simples, mas devolve à Metropolitana (5 das 13 estações) o peso que a ADR 0005 quis evitar.
+- **Média das anomalias das macrorregiões disponíveis, convertida pela climatologia do estado:** muda ligeiramente também os meses completos, porque a média dos produtos não é o produto das médias.
+
+### Consequências
+
+- O estado passa a ter os 240 meses da série; nos 12 meses com uma macrorregião ausente, o valor é uma estimativa que supõe que a região ausente seguiu a anomalia das outras.
+- A página 1 (climatologia) não muda: lá as 4 macrorregiões estão sempre presentes.

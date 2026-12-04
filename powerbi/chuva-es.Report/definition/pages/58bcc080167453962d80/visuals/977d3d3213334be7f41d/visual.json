@@ -2,11 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "977d3d3213334be7f41d",
   "position": {
-    "x": 864.74313863476425,
-    "y": 212.13230119634059,
-    "z": 5,
-    "height": 206.72765657987333,
-    "width": 281.0415200562984
+    "x": 1127.9481641468683,
+    "y": 210.10799136069116,
+    "z": 0,
+    "height": 131.31749460043198,
+    "width": 252.95896328293739,
+    "tabOrder": 9000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -32,7 +33,55 @@
         }
       }
     },
-    "autoSelectVisualType": true,
+    "objects": {
+      "label": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "14D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
+      "outline": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
     "drillFilterOtherVisuals": true
   }
 }

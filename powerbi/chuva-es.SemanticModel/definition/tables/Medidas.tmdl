@@ -206,6 +206,17 @@ table Medidas
 			)
 		lineageTag: 791c5560-a75b-4115-8329-58f46c1e30fd
 
+	measure 'Estações por mês' =
+			
+			VAR minimo = MIN ( 'Anomalia regional'[n_estacoes] )
+			VAR maximo = MAX ( 'Anomalia regional'[n_estacoes] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( [Chuva no ano (mm)] ),
+			        IF ( minimo = maximo, FORMAT ( minimo, "0" ), minimo & " a " & maximo )
+			    )
+		lineageTag: 2f164aa8-3f4e-47a4-b2af-dea2be3207f5
+
 	column apagar
 		isHidden
 		formatString: 0
