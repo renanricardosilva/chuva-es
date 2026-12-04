@@ -4,5 +4,37 @@
   "displayName": "O ano em relação à média",
   "displayOption": "FitToPage",
   "height": 1080,
-  "width": 1920
+  "width": 1920,
+  "visualInteractions": [
+    {
+      "source": "0c9157f21d5d8e90bf28",
+      "target": "3602f683ad5e8408e25e",
+      "type": "DataFilter"
+    },
+    {
+      "source": "0c9157f21d5d8e90bf28",
+      "target": "e518bded7539e761a854",
+      "type": "DataFilter"
+    },
+    {
+      "source": "3602f683ad5e8408e25e",
+      "target": "0c9157f21d5d8e90bf28",
+      "type": "NoFilter"
+    },
+    {
+      "source": "3602f683ad5e8408e25e",
+      "target": "e518bded7539e761a854",
+      "type": "DataFilter"
+    },
+    {
+      "source": "e518bded7539e761a854",
+      "target": "3602f683ad5e8408e25e",
+      "type": "DataFilter"
+    },
+    {
+      "source": "e518bded7539e761a854",
+      "target": "0c9157f21d5d8e90bf28",
+      "type": "DataFilter"
+    }
+  ]
 }

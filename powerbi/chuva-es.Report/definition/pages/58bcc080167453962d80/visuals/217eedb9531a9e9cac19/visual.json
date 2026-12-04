@@ -2,11 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "217eedb9531a9e9cac19",
   "position": {
-    "x": 583.70161857846585,
-    "y": 212.13230119634059,
-    "z": 3,
-    "height": 206.72765657987333,
-    "width": 281.0415200562984
+    "x": 346.95464362850976,
+    "y": 210.10799136069116,
+    "z": 4000,
+    "height": 130.87058823529412,
+    "width": 250,
+    "tabOrder": 6000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -32,7 +33,71 @@
         }
       }
     },
-    "autoSelectVisualType": true,
+    "objects": {
+      "label": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "14D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
+      "outline": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
+      "value": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Medidas.Chuva no ano (mm)"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
     "drillFilterOtherVisuals": true
   }
 }

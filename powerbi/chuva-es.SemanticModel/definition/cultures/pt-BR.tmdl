@@ -1132,7 +1132,7 @@ cultureInfo pt-BR
 			        }
 			      ]
 			    },
-			    "medida.anos_por_estação": {
+			    "medida.tempo_de_coleta_das_estações_anos": {
 			      "Definition": {
 			        "Binding": {
 			          "ConceptualEntity": "Medidas",
@@ -1142,8 +1142,14 @@ cultureInfo pt-BR
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "anos por estação": {
+			          "tempo de coleta das estações (anos)": {
 			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "tempo de coleta das estações": {
+			            "State": "Generated",
+			            "Weight": 0.75
 			          }
 			        }
 			      ]
@@ -1245,9 +1251,804 @@ cultureInfo pt-BR
 			          }
 			        }
 			      ]
+			    },
+			    "medida.chuva_anual_do_estado": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas",
+			          "ConceptualProperty": "Chuva anual do estado (mm)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "chuva anual do estado": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "chuva anual do estado (mm)": {
+			            "State": "Generated"
+			          }
+			        }
+			      ],
+			      "Units": [
+			        "millimeter",
+			        "mm"
+			      ]
+			    },
+			    "medida.chuva_no_mês": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas",
+			          "ConceptualProperty": "Chuva no mês (mm)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "chuva no mês": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "chuva no mês (mm)": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "chuva number mê": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.591
+			          }
+			        },
+			        {
+			          "Chuva do mês": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ],
+			      "Units": [
+			        "millimeter",
+			        "mm"
+			      ]
+			    },
+			    "medida.chuva_média_no_mês": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas",
+			          "ConceptualProperty": "Chuva média no mês (mm)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "chuva média no mês": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "chuva média no mês (mm)": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "chuva média number mê": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.599
+			          }
+			        },
+			        {
+			          "Média do mês": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ],
+			      "Units": [
+			        "millimeter",
+			        "mm"
+			      ]
+			    },
+			    "medida.chuva_no_ano": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas",
+			          "ConceptualProperty": "Chuva no ano (mm)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "chuva no ano": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "chuva no ano (mm)": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "chuva number ano": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.591
+			          }
+			        }
+			      ],
+			      "Units": [
+			        "millimeter",
+			        "mm"
+			      ]
+			    },
+			    "medida.chuva_média_no_ano": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas",
+			          "ConceptualProperty": "Chuva média no ano (mm)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "chuva média no ano": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "chuva média no ano (mm)": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "chuva média number ano": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.599
+			          }
+			        }
+			      ],
+			      "Units": [
+			        "millimeter",
+			        "mm"
+			      ]
+			    },
+			    "medida.anomalia_no_ano": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas",
+			          "ConceptualProperty": "Anomalia no ano"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "anomalia no ano": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "anomalia number ano": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.591
+			          }
+			        }
+			      ]
+			    },
+			    "medida.anomalia_no_mês": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas",
+			          "ConceptualProperty": "Anomalia no mês"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "anomalia no mês": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "anomalia number mê": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.591
+			          }
+			        }
+			      ]
+			    },
+			    "medida.acumulado_até_o_mês": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas",
+			          "ConceptualProperty": "Acumulado até o mês (mm)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "acumulado até o mês": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "acumulado até o mês (mm)": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "Acumulado do ano": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ],
+			      "Units": [
+			        "millimeter",
+			        "mm"
+			      ]
+			    },
+			    "medida.acumulado_médio_até_o_mês": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas",
+			          "ConceptualProperty": "Acumulado médio até o mês (mm)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "acumulado médio até o mês": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "acumulado médio até o mês (mm)": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "Acumulado médio": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ],
+			      "Units": [
+			        "millimeter",
+			        "mm"
+			      ]
+			    },
+			    "medida.meses_no_acumulado": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas",
+			          "ConceptualProperty": "Meses no acumulado"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "meses no acumulado": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "mese number acumulado": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.591
+			          }
+			        }
+			      ]
+			    },
+			    "medida.dados_até": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas",
+			          "ConceptualProperty": "Dados até"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "dados até": {
+			            "State": "Generated"
+			          }
+			        }
+			      ]
+			    },
+			    "medida.estações_por_mês": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas",
+			          "ConceptualProperty": "Estações por mês"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "estações por mês": {
+			            "State": "Generated"
+			          }
+			        }
+			      ]
+			    },
+			    "medida.entity__anomalia_no_ano_FormatString": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas",
+			          "ConceptualProperty": "_Anomalia no ano FormatString"
+			        }
+			      },
+			      "State": "Generated",
+			      "Visibility": {
+			        "Value": "Hidden"
+			      },
+			      "Terms": [
+			        {
+			          "_anomalia no ano FormatString": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "_anomalia number ano formatstring": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.605
+			          }
+			        }
+			      ]
+			    },
+			    "medida.entity__anomalia_no_mês_FormatString": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Medidas",
+			          "ConceptualProperty": "_Anomalia no mês FormatString"
+			        }
+			      },
+			      "State": "Generated",
+			      "Visibility": {
+			        "Value": "Hidden"
+			      },
+			      "Terms": [
+			        {
+			          "_anomalia no mês FormatString": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "_anomalia number mê formatstring": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.605
+			          }
+			        }
+			      ]
+			    },
+			    "anomalia_regional": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Anomalia regional"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "anomalia regional": {
+			            "State": "Generated"
+			          }
+			        }
+			      ]
+			    },
+			    "anomalia_regional.nivel": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Anomalia regional",
+			          "ConceptualProperty": "nivel"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "nivel": {
+			            "State": "Generated"
+			          }
+			        }
+			      ]
+			    },
+			    "anomalia_regional.regiao": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Anomalia regional",
+			          "ConceptualProperty": "regiao"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "regiao": {
+			            "State": "Generated"
+			          }
+			        }
+			      ]
+			    },
+			    "anomalia_regional.me": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Anomalia regional",
+			          "ConceptualProperty": "mes"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "me": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "date": {
+			            "State": "Generated",
+			            "Weight": 0.7
+			          }
+			        }
+			      ],
+			      "SemanticType": "Time"
+			    },
+			    "anomalia_regional.ano": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Anomalia regional",
+			          "ConceptualProperty": "ano"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "ano": {
+			            "State": "Generated"
+			          }
+			        }
+			      ]
+			    },
+			    "anomalia_regional.mes_do_ano": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Anomalia regional",
+			          "ConceptualProperty": "mes_do_ano"
+			        }
+			      },
+			      "State": "Generated",
+			      "Visibility": {
+			        "Value": "Hidden"
+			      },
+			      "Terms": [
+			        {
+			          "mes do ano": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "me do ano": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.78
+			          }
+			        },
+			        {
+			          "mes_do_ano": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        }
+			      ]
+			    },
+			    "anomalia_regional.razao": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Anomalia regional",
+			          "ConceptualProperty": "razao"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "razao": {
+			            "State": "Generated"
+			          }
+			        }
+			      ]
+			    },
+			    "anomalia_regional.chuva_mm": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Anomalia regional",
+			          "ConceptualProperty": "chuva_mm"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "chuva mm": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "chuva_mm": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        }
+			      ]
+			    },
+			    "anomalia_regional.climatologia_mm": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Anomalia regional",
+			          "ConceptualProperty": "climatologia_mm"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "climatologia mm": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "climatologia_mm": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        }
+			      ]
+			    },
+			    "anomalia_regional.n_estacoe": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Anomalia regional",
+			          "ConceptualProperty": "n_estacoes"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "n estacoe": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "n_estacoes": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        }
+			      ]
+			    },
+			    "anomalia_regional.n_baixa_confianca": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Anomalia regional",
+			          "ConceptualProperty": "n_baixa_confianca"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "n baixa confianca": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "n_baixa_confianca": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        }
+			      ]
+			    },
+			    "anomalia_regional.acumulado_mm": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Anomalia regional",
+			          "ConceptualProperty": "acumulado_mm"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "acumulado mm": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "acumulado_mm": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        }
+			      ]
+			    },
+			    "anomalia_regional.acumulado_medio_mm": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Anomalia regional",
+			          "ConceptualProperty": "acumulado_medio_mm"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "acumulado medio mm": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "acumulado_medio_mm": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        }
+			      ]
+			    },
+			    "anomalia_regional.n_meses_acumulado": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Anomalia regional",
+			          "ConceptualProperty": "n_meses_acumulado"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "n meses acumulado": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "n mese acumulado": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.78
+			          }
+			        },
+			        {
+			          "n_meses_acumulado": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        }
+			      ]
+			    },
+			    "anomalia_regional.razao_acumulada": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Anomalia regional",
+			          "ConceptualProperty": "razao_acumulada"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "razao acumulada": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "razao_acumulada": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        }
+			      ]
 			    }
 			  },
 			  "Relationships": {
+			    "anomalia_regional_has_mese": {
+			      "Binding": {
+			        "ConceptualEntity": "Anomalia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "anomalia_regional": {
+			          "Target": {
+			            "Entity": "anomalia_regional"
+			          }
+			        },
+			        "mese": {
+			          "Target": {
+			            "Entity": "mese"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "anomalia_regional"
+			            },
+			            "Object": {
+			              "Role": "mese"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "anomalia_regionals_have_meses"
+			        },
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "mese"
+			            },
+			            "Object": {
+			              "Role": "anomalia_regional"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "meses_have_anomalia_regionals"
+			        }
+			      ]
+			    },
 			    "climatologia_regional_has_mese": {
 			      "Binding": {
 			        "ConceptualEntity": "Climatologia regional"
@@ -1337,6 +2138,831 @@ cultureInfo pt-BR
 			          "State": "Generated",
 			          "Weight": 0.99,
 			          "ID": "estações_have_chuva_mensal_estação"
+			        }
+			      ]
+			    },
+			    "anomalia_regional_has_razao_acumulada": {
+			      "Binding": {
+			        "ConceptualEntity": "Anomalia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "anomalia_regional": {
+			          "Target": {
+			            "Entity": "anomalia_regional"
+			          }
+			        },
+			        "anomalia_regional.razao_acumulada": {
+			          "Target": {
+			            "Entity": "anomalia_regional.razao_acumulada"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "anomalia_regional"
+			            },
+			            "Object": {
+			              "Role": "anomalia_regional.razao_acumulada"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "anomalia_regionals_have_razao_acumuladas"
+			        }
+			      ]
+			    },
+			    "anomalia_regional_has_n_meses_acumulado": {
+			      "Binding": {
+			        "ConceptualEntity": "Anomalia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "anomalia_regional": {
+			          "Target": {
+			            "Entity": "anomalia_regional"
+			          }
+			        },
+			        "anomalia_regional.n_meses_acumulado": {
+			          "Target": {
+			            "Entity": "anomalia_regional.n_meses_acumulado"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "anomalia_regional"
+			            },
+			            "Object": {
+			              "Role": "anomalia_regional.n_meses_acumulado"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "anomalia_regionals_have_n_meses_acumulados"
+			        }
+			      ]
+			    },
+			    "anomalia_regional_has_acumulado_medio_mm": {
+			      "Binding": {
+			        "ConceptualEntity": "Anomalia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "anomalia_regional": {
+			          "Target": {
+			            "Entity": "anomalia_regional"
+			          }
+			        },
+			        "anomalia_regional.acumulado_medio_mm": {
+			          "Target": {
+			            "Entity": "anomalia_regional.acumulado_medio_mm"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "anomalia_regional"
+			            },
+			            "Object": {
+			              "Role": "anomalia_regional.acumulado_medio_mm"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "anomalia_regionals_have_acumulado_medio_mms"
+			        }
+			      ]
+			    },
+			    "anomalia_regional_has_acumulado_mm": {
+			      "Binding": {
+			        "ConceptualEntity": "Anomalia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "anomalia_regional": {
+			          "Target": {
+			            "Entity": "anomalia_regional"
+			          }
+			        },
+			        "anomalia_regional.acumulado_mm": {
+			          "Target": {
+			            "Entity": "anomalia_regional.acumulado_mm"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "anomalia_regional"
+			            },
+			            "Object": {
+			              "Role": "anomalia_regional.acumulado_mm"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "anomalia_regionals_have_acumulado_mms"
+			        }
+			      ]
+			    },
+			    "anomalia_regional_has_n_baixa_confianca": {
+			      "Binding": {
+			        "ConceptualEntity": "Anomalia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "anomalia_regional": {
+			          "Target": {
+			            "Entity": "anomalia_regional"
+			          }
+			        },
+			        "anomalia_regional.n_baixa_confianca": {
+			          "Target": {
+			            "Entity": "anomalia_regional.n_baixa_confianca"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "anomalia_regional"
+			            },
+			            "Object": {
+			              "Role": "anomalia_regional.n_baixa_confianca"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "anomalia_regionals_have_n_baixa_confiancas"
+			        }
+			      ]
+			    },
+			    "anomalia_regional_has_n_estacoe": {
+			      "Binding": {
+			        "ConceptualEntity": "Anomalia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "anomalia_regional": {
+			          "Target": {
+			            "Entity": "anomalia_regional"
+			          }
+			        },
+			        "anomalia_regional.n_estacoe": {
+			          "Target": {
+			            "Entity": "anomalia_regional.n_estacoe"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "anomalia_regional"
+			            },
+			            "Object": {
+			              "Role": "anomalia_regional.n_estacoe"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "anomalia_regionals_have_n_estacoes"
+			        }
+			      ]
+			    },
+			    "anomalia_regional_has_climatologia_mm": {
+			      "Binding": {
+			        "ConceptualEntity": "Anomalia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "anomalia_regional": {
+			          "Target": {
+			            "Entity": "anomalia_regional"
+			          }
+			        },
+			        "anomalia_regional.climatologia_mm": {
+			          "Target": {
+			            "Entity": "anomalia_regional.climatologia_mm"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "anomalia_regional"
+			            },
+			            "Object": {
+			              "Role": "anomalia_regional.climatologia_mm"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "anomalia_regionals_have_climatologia_mms"
+			        }
+			      ]
+			    },
+			    "anomalia_regional_has_chuva_mm": {
+			      "Binding": {
+			        "ConceptualEntity": "Anomalia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "anomalia_regional": {
+			          "Target": {
+			            "Entity": "anomalia_regional"
+			          }
+			        },
+			        "anomalia_regional.chuva_mm": {
+			          "Target": {
+			            "Entity": "anomalia_regional.chuva_mm"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "anomalia_regional"
+			            },
+			            "Object": {
+			              "Role": "anomalia_regional.chuva_mm"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "anomalia_regionals_have_chuva_mms"
+			        }
+			      ]
+			    },
+			    "anomalia_regional_has_razao": {
+			      "Binding": {
+			        "ConceptualEntity": "Anomalia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "anomalia_regional": {
+			          "Target": {
+			            "Entity": "anomalia_regional"
+			          }
+			        },
+			        "anomalia_regional.razao": {
+			          "Target": {
+			            "Entity": "anomalia_regional.razao"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "anomalia_regional"
+			            },
+			            "Object": {
+			              "Role": "anomalia_regional.razao"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "anomalia_regionals_have_razaos"
+			        }
+			      ]
+			    },
+			    "anomalia_regional_has_ano": {
+			      "Binding": {
+			        "ConceptualEntity": "Anomalia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "anomalia_regional": {
+			          "Target": {
+			            "Entity": "anomalia_regional"
+			          }
+			        },
+			        "anomalia_regional.ano": {
+			          "Target": {
+			            "Entity": "anomalia_regional.ano"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "anomalia_regional"
+			            },
+			            "Object": {
+			              "Role": "anomalia_regional.ano"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "anomalia_regionals_have_anos"
+			        }
+			      ]
+			    },
+			    "anomalia_regional_has_me": {
+			      "Binding": {
+			        "ConceptualEntity": "Anomalia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "anomalia_regional": {
+			          "Target": {
+			            "Entity": "anomalia_regional"
+			          }
+			        },
+			        "anomalia_regional.me": {
+			          "Target": {
+			            "Entity": "anomalia_regional.me"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "anomalia_regional"
+			            },
+			            "Object": {
+			              "Role": "anomalia_regional.me"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "anomalia_regionals_have_me"
+			        }
+			      ]
+			    },
+			    "anomalia_regional_has_regiao": {
+			      "Binding": {
+			        "ConceptualEntity": "Anomalia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "anomalia_regional": {
+			          "Target": {
+			            "Entity": "anomalia_regional"
+			          }
+			        },
+			        "anomalia_regional.regiao": {
+			          "Target": {
+			            "Entity": "anomalia_regional.regiao"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "anomalia_regional"
+			            },
+			            "Object": {
+			              "Role": "anomalia_regional.regiao"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "anomalia_regionals_have_regiaos"
+			        }
+			      ]
+			    },
+			    "anomalia_regional_has_nivel": {
+			      "Binding": {
+			        "ConceptualEntity": "Anomalia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "anomalia_regional": {
+			          "Target": {
+			            "Entity": "anomalia_regional"
+			          }
+			        },
+			        "anomalia_regional.nivel": {
+			          "Target": {
+			            "Entity": "anomalia_regional.nivel"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "anomalia_regional"
+			            },
+			            "Object": {
+			              "Role": "anomalia_regional.nivel"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "anomalia_regionals_have_nivels"
+			        }
+			      ]
+			    },
+			    "anomalia_regional_has_medida_estações_por_mês": {
+			      "Binding": {
+			        "ConceptualEntity": "Anomalia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "anomalia_regional": {
+			          "Target": {
+			            "Entity": "anomalia_regional"
+			          }
+			        },
+			        "medida.estações_por_mês": {
+			          "Target": {
+			            "Entity": "medida.estações_por_mês"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "anomalia_regional"
+			            },
+			            "Object": {
+			              "Role": "medida.estações_por_mês"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "anomalia_regionals_have_estações_por_mês"
+			        }
+			      ]
+			    },
+			    "anomalia_regional_has_medida_dados_até": {
+			      "Binding": {
+			        "ConceptualEntity": "Anomalia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "anomalia_regional": {
+			          "Target": {
+			            "Entity": "anomalia_regional"
+			          }
+			        },
+			        "medida.dados_até": {
+			          "Target": {
+			            "Entity": "medida.dados_até"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "anomalia_regional"
+			            },
+			            "Object": {
+			              "Role": "medida.dados_até"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "anomalia_regionals_have_dados_até"
+			        }
+			      ]
+			    },
+			    "anomalia_regional_has_medida_meses_no_acumulado": {
+			      "Binding": {
+			        "ConceptualEntity": "Anomalia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "anomalia_regional": {
+			          "Target": {
+			            "Entity": "anomalia_regional"
+			          }
+			        },
+			        "medida.meses_no_acumulado": {
+			          "Target": {
+			            "Entity": "medida.meses_no_acumulado"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "anomalia_regional"
+			            },
+			            "Object": {
+			              "Role": "medida.meses_no_acumulado"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "anomalia_regionals_have_meses_no_acumulado"
+			        }
+			      ]
+			    },
+			    "anomalia_regional_has_medida_acumulado_médio_até_o_mês": {
+			      "Binding": {
+			        "ConceptualEntity": "Anomalia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "anomalia_regional": {
+			          "Target": {
+			            "Entity": "anomalia_regional"
+			          }
+			        },
+			        "medida.acumulado_médio_até_o_mês": {
+			          "Target": {
+			            "Entity": "medida.acumulado_médio_até_o_mês"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "anomalia_regional"
+			            },
+			            "Object": {
+			              "Role": "medida.acumulado_médio_até_o_mês"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "anomalia_regionals_have_acumulado_médio_até_o_mês"
+			        }
+			      ]
+			    },
+			    "anomalia_regional_has_medida_acumulado_até_o_mês": {
+			      "Binding": {
+			        "ConceptualEntity": "Anomalia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "anomalia_regional": {
+			          "Target": {
+			            "Entity": "anomalia_regional"
+			          }
+			        },
+			        "medida.acumulado_até_o_mês": {
+			          "Target": {
+			            "Entity": "medida.acumulado_até_o_mês"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "anomalia_regional"
+			            },
+			            "Object": {
+			              "Role": "medida.acumulado_até_o_mês"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "anomalia_regionals_have_acumulado_até_o_mês"
+			        }
+			      ]
+			    },
+			    "anomalia_regional_has_medida_anomalia_no_mês": {
+			      "Binding": {
+			        "ConceptualEntity": "Anomalia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "anomalia_regional": {
+			          "Target": {
+			            "Entity": "anomalia_regional"
+			          }
+			        },
+			        "medida.anomalia_no_mês": {
+			          "Target": {
+			            "Entity": "medida.anomalia_no_mês"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "anomalia_regional"
+			            },
+			            "Object": {
+			              "Role": "medida.anomalia_no_mês"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "anomalia_regionals_have_anomalia_no_mês"
+			        }
+			      ]
+			    },
+			    "anomalia_regional_has_medida_anomalia_no_ano": {
+			      "Binding": {
+			        "ConceptualEntity": "Anomalia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "anomalia_regional": {
+			          "Target": {
+			            "Entity": "anomalia_regional"
+			          }
+			        },
+			        "medida.anomalia_no_ano": {
+			          "Target": {
+			            "Entity": "medida.anomalia_no_ano"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "anomalia_regional"
+			            },
+			            "Object": {
+			              "Role": "medida.anomalia_no_ano"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "anomalia_regionals_have_anomalia_no_ano"
+			        }
+			      ]
+			    },
+			    "anomalia_regional_has_medida_chuva_média_no_ano": {
+			      "Binding": {
+			        "ConceptualEntity": "Anomalia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "anomalia_regional": {
+			          "Target": {
+			            "Entity": "anomalia_regional"
+			          }
+			        },
+			        "medida.chuva_média_no_ano": {
+			          "Target": {
+			            "Entity": "medida.chuva_média_no_ano"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "anomalia_regional"
+			            },
+			            "Object": {
+			              "Role": "medida.chuva_média_no_ano"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "anomalia_regionals_have_chuva_média_no_ano"
+			        }
+			      ]
+			    },
+			    "anomalia_regional_has_medida_chuva_no_ano": {
+			      "Binding": {
+			        "ConceptualEntity": "Anomalia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "anomalia_regional": {
+			          "Target": {
+			            "Entity": "anomalia_regional"
+			          }
+			        },
+			        "medida.chuva_no_ano": {
+			          "Target": {
+			            "Entity": "medida.chuva_no_ano"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "anomalia_regional"
+			            },
+			            "Object": {
+			              "Role": "medida.chuva_no_ano"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "anomalia_regionals_have_chuva_no_ano"
+			        }
+			      ]
+			    },
+			    "anomalia_regional_has_medida_chuva_média_no_mês": {
+			      "Binding": {
+			        "ConceptualEntity": "Anomalia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "anomalia_regional": {
+			          "Target": {
+			            "Entity": "anomalia_regional"
+			          }
+			        },
+			        "medida.chuva_média_no_mês": {
+			          "Target": {
+			            "Entity": "medida.chuva_média_no_mês"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "anomalia_regional"
+			            },
+			            "Object": {
+			              "Role": "medida.chuva_média_no_mês"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "anomalia_regionals_have_chuva_média_no_mês"
+			        }
+			      ]
+			    },
+			    "anomalia_regional_has_medida_chuva_no_mês": {
+			      "Binding": {
+			        "ConceptualEntity": "Anomalia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "anomalia_regional": {
+			          "Target": {
+			            "Entity": "anomalia_regional"
+			          }
+			        },
+			        "medida.chuva_no_mês": {
+			          "Target": {
+			            "Entity": "medida.chuva_no_mês"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "anomalia_regional"
+			            },
+			            "Object": {
+			              "Role": "medida.chuva_no_mês"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "anomalia_regionals_have_chuva_no_mês"
+			        }
+			      ]
+			    },
+			    "climatologia_regional_has_medida_chuva_anual_do_estado": {
+			      "Binding": {
+			        "ConceptualEntity": "Climatologia regional"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "climatologia_regional": {
+			          "Target": {
+			            "Entity": "climatologia_regional"
+			          }
+			        },
+			        "medida.chuva_anual_do_estado": {
+			          "Target": {
+			            "Entity": "medida.chuva_anual_do_estado"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "climatologia_regional"
+			            },
+			            "Object": {
+			              "Role": "medida.chuva_anual_do_estado"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "climatologia_regionals_have_chuva_anual_do_estado"
 			        }
 			      ]
 			    },
@@ -1439,7 +3065,7 @@ cultureInfo pt-BR
 			        }
 			      ]
 			    },
-			    "climatologia_regional_has_medida_anos_por_estação": {
+			    "climatologia_regional_has_medida_tempo_de_coleta_das_estações_anos": {
 			      "Binding": {
 			        "ConceptualEntity": "Climatologia regional"
 			      },
@@ -1450,9 +3076,9 @@ cultureInfo pt-BR
 			            "Entity": "climatologia_regional"
 			          }
 			        },
-			        "medida.anos_por_estação": {
+			        "medida.tempo_de_coleta_das_estações_anos": {
 			          "Target": {
-			            "Entity": "medida.anos_por_estação"
+			            "Entity": "medida.tempo_de_coleta_das_estações_anos"
 			          }
 			        }
 			      },
@@ -1463,12 +3089,12 @@ cultureInfo pt-BR
 			              "Role": "climatologia_regional"
 			            },
 			            "Object": {
-			              "Role": "medida.anos_por_estação"
+			              "Role": "medida.tempo_de_coleta_das_estações_anos"
 			            }
 			          },
 			          "State": "Generated",
 			          "Weight": 0.99,
-			          "ID": "climatologia_regionals_have_anos_por_estação"
+			          "ID": "climatologia_regionals_have_tempo_de_coleta_das_estações_anos"
 			        }
 			      ]
 			    },
