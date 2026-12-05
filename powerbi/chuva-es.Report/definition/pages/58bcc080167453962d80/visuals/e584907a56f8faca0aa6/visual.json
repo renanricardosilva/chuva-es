@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "e584907a56f8faca0aa6",
   "position": {
-    "x": 346.87058823529412,
-    "y": 350.68235294117642,
+    "x": 276.50067294751011,
+    "y": 350.14804845222073,
     "z": 10000,
-    "height": 359.57647058823528,
-    "width": 1556.4705882352939,
+    "height": 360.48452220726784,
+    "width": 1626.7025572005384,
     "tabOrder": 4000
   },
   "visual": {
@@ -222,8 +222,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Mês a mês: a chuva do ano e a média de cada mês (mm)'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Título mês a mês"
                 }
               }
             }

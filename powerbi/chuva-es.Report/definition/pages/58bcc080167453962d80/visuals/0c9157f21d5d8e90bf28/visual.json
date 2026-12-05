@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "0c9157f21d5d8e90bf28",
   "position": {
-    "x": 16.517647058823528,
-    "y": 350.68235294117642,
+    "x": 16.796769851951549,
+    "y": 350.14804845222073,
     "z": 1000,
-    "height": 268.09411764705879,
-    "width": 318.91764705882349,
+    "height": 268.74831763122478,
+    "width": 249.36742934051145,
     "tabOrder": 0
   },
   "visual": {
@@ -54,7 +54,7 @@
             "orientation": {
               "expr": {
                 "Literal": {
-                  "Value": "1D"
+                  "Value": "0D"
                 }
               }
             },
@@ -88,7 +88,7 @@
                           [
                             {
                               "Literal": {
-                                "Value": "'macrorregião'"
+                                "Value": "'estado'"
                               }
                             }
                           ]

@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "d7435eec6a977bda30e3",
   "position": {
-    "x": 346.95464362850976,
-    "y": 725.70194384449246,
+    "x": 276.50067294751011,
+    "y": 726.13728129205924,
     "z": 11000,
-    "height": 333.13174946004324,
-    "width": 1556.4578833693306,
+    "height": 332.05921938088829,
+    "width": 1626.7025572005384,
     "tabOrder": 5000
   },
   "visual": {
@@ -197,8 +197,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'No acumulado: o ano está acima ou abaixo da média? (mm)'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Título acumulado"
                 }
               }
             }

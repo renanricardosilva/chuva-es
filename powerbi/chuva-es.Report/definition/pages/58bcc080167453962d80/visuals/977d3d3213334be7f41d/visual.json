@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "977d3d3213334be7f41d",
   "position": {
-    "x": 1127.9481641468683,
-    "y": 210.10799136069116,
+    "x": 1095.6662180349933,
+    "y": 205.43741588156124,
     "z": 0,
-    "height": 131.31749460043198,
-    "width": 252.95896328293739,
+    "height": 131.79004037685061,
+    "width": 264.87213997308208,
     "tabOrder": 9000
   },
   "visual": {
@@ -57,6 +57,31 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
+      "value": [
+        {
+          "properties": {
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Medidas"
+                        }
+                      },
+                      "Property": "Cor da anomalia"
+                    }
+                  }
                 }
               }
             }

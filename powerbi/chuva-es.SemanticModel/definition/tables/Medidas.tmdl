@@ -8,7 +8,7 @@ table Medidas
 			        && HASONEVALUE ( 'Climatologia regional'[regiao] ),
 			    SUM ( 'Climatologia regional'[chuva_media_mm] )
 			)
-		formatString: #,0.00
+		formatString: #,0.0
 		lineageTag: 0ec41716-d8df-4cb1-a46a-b26bf1402918
 
 	measure 'Chuva média anual (mm)' =
@@ -216,6 +216,43 @@ table Medidas
 			        IF ( minimo = maximo, FORMAT ( minimo, "0" ), minimo & " a " & maximo )
 			    )
 		lineageTag: 2f164aa8-3f4e-47a4-b2af-dea2be3207f5
+
+	measure 'Título mês a mês' =
+			
+			VAR ano = SELECTEDVALUE ( 'Anomalia regional'[ano] )
+			VAR regiao = SELECTEDVALUE ( 'Anomalia regional'[regiao] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( ano ) && NOT ISBLANK ( regiao ),
+			        "Mês a mês, " & ano & " · " & regiao & ": a chuva de cada mês e a média (mm)",
+			        "Mês a mês: a chuva de cada mês e a média (mm)"
+			    )
+		lineageTag: 8c9b110a-1567-4b63-abc1-db255fbfb5d2
+
+	measure 'Título acumulado' =
+			
+			VAR ano = SELECTEDVALUE ( 'Anomalia regional'[ano] )
+			VAR regiao = SELECTEDVALUE ( 'Anomalia regional'[regiao] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( ano ) && NOT ISBLANK ( regiao ),
+			        "No acumulado, " & ano & " · " & regiao & ": acima ou abaixo da média? (mm)",
+			        "No acumulado: acima ou abaixo da média? (mm)"
+			    )
+		lineageTag: ed2ec21d-0462-4a2c-88bd-800cee2e9123
+
+	measure 'Cor da anomalia' =
+			
+			VAR a = [Anomalia no ano]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( a ), "#E8F1FA",
+			        a <= -0.1, "#E0A23A",
+			        a >= 0.1, "#4FA3F7",
+			        "#E8F1FA"
+			    )
+		lineageTag: f1f06d61-0de8-4f72-905d-dc300c2acd8c
 
 	column apagar
 		isHidden
