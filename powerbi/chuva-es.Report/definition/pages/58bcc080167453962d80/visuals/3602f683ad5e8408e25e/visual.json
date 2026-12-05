@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "3602f683ad5e8408e25e",
   "position": {
-    "x": 16.587473002159829,
-    "y": 634.47084233261342,
+    "x": 16.796769851951549,
+    "y": 634.40107671601618,
     "z": 3000,
-    "height": 424.36285097192228,
-    "width": 319.30885529157672,
+    "height": 423.79542395693136,
+    "width": 249.36742934051145,
     "tabOrder": 2000
   },
   "visual": {
@@ -54,7 +54,7 @@
             "orientation": {
               "expr": {
                 "Literal": {
-                  "Value": "1D"
+                  "Value": "0D"
                 }
               }
             },
@@ -88,7 +88,7 @@
                           [
                             {
                               "Literal": {
-                                "Value": "'Metropolitana'"
+                                "Value": "'Espírito Santo'"
                               }
                             }
                           ]

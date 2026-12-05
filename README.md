@@ -6,6 +6,10 @@
 
 *Página 1 do painel no Power BI (história de usuário 2), aberta na média do estado.*
 
+![Painel de chuva do ES: chuva de cada mês de 2026 e acumulado do ano comparados com a média do período, com a anomalia de +19%](docs/img/painel-pagina-2.png)
+
+*Página 2 (histórias de usuário 1 e 3): cada ano comparado com a média do período, aberta em 2026 no estado.*
+
 ## Por que este projeto
 
 As chuvas no Espírito Santo apresentam regionalidades ao longo do território, variando muito entre litoral, região serrana e norte do estado, mas a rede de estações automáticas do INMET tem apenas 11 estações em operação em solo capixaba. Transformar esses registros em informação por região apoia decisões sobre estiagem, eventos extremos e gestão ambiental — como as que envolvem a SEAMA e sua Gerência de Gestão e Qualidade Ambiental.
