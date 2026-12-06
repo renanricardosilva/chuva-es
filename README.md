@@ -28,10 +28,10 @@ O painel compara o ano atual (ou um ano escolhido) com a série histórica, por 
 **1. Comparação com a série histórica**
 > **Como** gestor da SEAMA, **quero** comparar a chuva acumulada do ano atual com a média histórica da macrorregião que eu escolher, **para** identificar se a região está mais seca ou mais chuvosa que o normal e embasar decisões sobre estiagem ou eventos extremos.
 
-- [ ] Posso escolher uma macrorregião e um ano
-- [ ] Vejo a chuva acumulada mês a mês, ao lado da média do período de referência
-- [ ] Vejo, em destaque, quanto o acumulado está acima ou abaixo da média (%)
-- [ ] O painel informa até que data os dados vão
+- [x] Posso escolher uma macrorregião e um ano
+- [x] Vejo a chuva acumulada mês a mês, ao lado da média do período de referência
+- [x] Vejo, em destaque, quanto o acumulado está acima ou abaixo da média (%)
+- [x] O painel informa até que data os dados vão
 
 **2. Período chuvoso e seco**
 > **Como** morador ou turista, **quero** ver em quais meses mais chove na região, **para** planejar atividades no período mais adequado (plantio, obras, viagens).
@@ -42,8 +42,8 @@ O painel compara o ano atual (ou um ano escolhido) com a série histórica, por 
 **3. Informação para a imprensa**
 > **Como** jornalista, **quero** saber se a chuva deste ano está acima ou abaixo do normal na região, **para** informar a população com dados oficiais quando houver estiagem ou excesso de chuva.
 
-- [ ] Vejo o acumulado do ano comparado à média histórica, em percentual
-- [ ] Vejo a fonte e a data da última atualização dos dados
+- [x] Vejo o acumulado do ano comparado à média histórica, em percentual
+- [x] Vejo a fonte e a data da última atualização dos dados
 
 **4. Acompanhamento das últimas 24 horas** *(suspensa: depende de acesso à API do INMET; ver a [revisão da ADR 0002](docs/decisoes/0002-acesso-aos-dados.md#revisão-28112026))*
 > **Como** gestor da SEAMA, **quero** ver a chuva hora a hora das últimas 24 horas nas estações do ES, **para** subsidiar a articulação da resposta do Estado, junto à Defesa Civil, em episódios de chuva intensa que possam evoluir para situações de emergência ou calamidade.
@@ -79,13 +79,16 @@ Banco PostgreSQL/PostGIS (`ambiental_es`) num modelo dimensional (esquema estrel
 
 Conteúdo atual: medições de chuva e temperatura de **2006 a 31/10/2026** (3.578.640 linhas).
 
-Para o painel, as medições horárias são agregadas em *views* (`sql/04_views.sql`), conforme as regras da [ADR 0004](docs/decisoes/0004-convencoes-de-agregacao.md) e da [ADR 0005](docs/decisoes/0005-media-estadual.md):
+Para o painel, as medições horárias são agregadas em *views* (`sql/04_views.sql`), conforme as regras das ADRs [0004](docs/decisoes/0004-convencoes-de-agregacao.md), [0005](docs/decisoes/0005-media-estadual.md) e [0006](docs/decisoes/0006-anomalias-regionais.md):
 
 | View | O que mostra |
 |---|---|
 | `vw_chuva_mensal_estacao` | chuva de cada mês por estação, no horário de Vitória, com a completude e a classe do mês (válido, baixa confiança ou excluído) |
 | `vw_climatologia_mensal_estacao` | chuva média de cada mês do ano por estação (mínimo de 5 anos válidos) |
 | `vw_climatologia_mensal_regiao` | chuva média de cada mês do ano por estado, macro e microrregião, com o número de estações e de anos usados |
+| `vw_anomalia_mensal_estacao` | anomalia de cada mês por estação: a chuva do mês dividida pela média daquele mês na estação |
+| `vw_qc_anomalia_estacao` | controle de qualidade: compara a anomalia de cada estação com a mediana das outras estações do estado no mesmo mês e marca os suspeitos |
+| `vw_anomalia_mensal_regiao` | anomalia e chuva de cada mês por estado e macrorregião, sem os suspeitos, com o acumulado do ano comparado com a média dos mesmos meses |
 
 - **Modelo e decisões:** [ADR 0003](docs/decisoes/0003-modelo-de-dados.md) e [diagrama do modelo](docs/modelo-dados.md)
 - **Validação:** o banco reproduz o notebook de exploração ([resultados](docs/validacao-a612.md))
@@ -111,7 +114,7 @@ python -m etl.load_measurements
 psql -U postgres -d ambiental_es -f sql/04_views.sql
 ```
 
-**A ordem importa:** o `load_stations` cadastra a fonte INMET, de que o `03_estacoes_fora_do_catalogo.sql` precisa; o `load_municipalities` liga ao seu município todas as estações já cadastradas; e o `load_measurements` precisa das estações e das variáveis. Todos os passos são idempotentes: podem ser executados de novo sem duplicar dados. A carga das medições leva de 4 a 5 minutos. A receita foi testada pela última vez em 28/11/2026, num banco descartável criado do zero, e produziu o mesmo conteúdo do banco principal, inclusive as *views*.
+**A ordem importa:** o `load_stations` cadastra a fonte INMET, de que o `03_estacoes_fora_do_catalogo.sql` precisa; o `load_municipalities` liga ao seu município todas as estações já cadastradas; e o `load_measurements` precisa das estações e das variáveis. Todos os passos são idempotentes: podem ser executados de novo sem duplicar dados. A carga das medições leva de 4 a 5 minutos. Rode os comandos um de cada vez, conferindo a saída de cada um: um erro no começo (uma senha digitada errada, por exemplo) faz os passos seguintes falharem em cascata. A receita foi testada pela última vez em 05/12/2026, num banco descartável criado do zero, e produziu o mesmo conteúdo do banco principal, inclusive as *views* de anomalia e o controle de qualidade.
 
 ## Fonte dos dados
 
@@ -128,17 +131,18 @@ psql -U postgres -d ambiental_es -f sql/04_views.sql
 - [ ] Etapa 4 — Robô diário de verificação e atualização *— suspensa: a API do INMET exige um Acordo de Cooperação Técnica, que não será buscado nesta gestão ([ADR 0002](docs/decisoes/0002-acesso-aos-dados.md#revisão-28112026))*
 - [ ] Etapa 5 — Mapas no QGIS
 - [ ] Etapa 6 — Do QGIS ao código (PostGIS)
-- [ ] Etapa 7 — Painel no Power BI *— página 1 pronta (história de usuário 2); histórias 1, 3 e 4 a seguir*
+- [ ] Etapa 7 — Painel no Power BI *— páginas 1 e 2 prontas (histórias de usuário 1, 2 e 3); a história 4 está suspensa (ADR 0002)*
 - [ ] Etapa 8 — Validação e aplicação
 
 ## Status
 
-🚧 Em construção — os dados do INMET de 2006 a out/2026 estão num banco PostgreSQL/PostGIS, ligados aos municípios e às regiões do ES, e a **primeira página do painel no Power BI** está pronta: em que meses chove mais e menos, no estado e em cada região (história de usuário 2).
+🚧 Em construção — os dados do INMET de 2006 a out/2026 estão num banco PostgreSQL/PostGIS, ligados aos municípios e às regiões do ES, e o **painel no Power BI** tem duas páginas: em que meses chove mais e menos, no estado e em cada região (história de usuário 2), e como cada ano se compara com a média do período, mês a mês e no acumulado (histórias 1 e 3).
 
 - **Destaques:**
-  - [painel no Power BI](powerbi/) (print no topo): chuva média de cada mês, meses mais chuvosos e mais secos e comparação da chuva anual entre as regiões, com a média do estado como referência;
+  - [painel no Power BI](powerbi/) (prints no topo): chuva média de cada mês, meses mais chuvosos e mais secos e comparação entre as regiões, na página 1; chuva de cada ano contra a média, com a anomalia em destaque, na página 2;
+  - [método das anomalias](docs/decisoes/0006-anomalias-regionais.md) para a série regional ano a ano, com controle de qualidade por consistência espacial;
   - [Banco de dados](#banco-de-dados): 13 estações, 78 municípios e cerca de 3,6 milhões de medições horárias de chuva e temperatura, com *views* para o consumo do painel;
   - [decisões registradas](docs/decisoes/) em ADRs, da escolha da fonte de dados às convenções de agregação e à média estadual;
   - [validação do banco](docs/validacao-a612.md): o banco reproduz o notebook de exploração;
   - [exploração dos dados de Vitória, 2021–2025](notebooks/01-exploracao-vitoria.ipynb): leitura dos arquivos do INMET, análise de completude, investigação das falhas da estação e primeiras análises da chuva.
-- **Próximos passos:** história de usuário 1 (chuva do ano comparada com a média histórica), que exige a chuva mensal de cada região ano a ano.
+- **Próximos passos:** definidos no planejamento da Sprint 6. Candidatos no backlog: o experimento de validação cruzada dos métodos de preenchimento de falhas, a identidade visual da plataforma de painéis (fundo claro ou escuro), o mapa das estações e o climograma (chuva e temperatura).
