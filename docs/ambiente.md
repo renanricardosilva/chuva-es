@@ -60,6 +60,50 @@ Verificação: `SELECT postgis_full_version();` no banco `ambiental_es` deve ret
 
 O `.gitignore` exclui `powerbi/**/.pbi/cache.abf` (cópia local dos dados importados) e `powerbi/**/.pbi/localSettings.json` (configurações da máquina). Os dados vêm sempre do banco, na atualização.
 
+## QGIS
+
+- **QGIS 3.44.12** (Solothurn).
+- O projeto está salvo como `qgis/chuva-es.qgs`, em XML (texto), que o Git consegue comparar; o formato padrão `.qgz` é um zip. O arquivo `qgis/chuva-es_attachments.zip`, criado ao lado, faz parte do projeto: guarda o banco de estilos do projeto (`styles.db`) e é versionado junto.
+- As camadas são as views de `sql/05_views_espaciais.sql`. Como view não tem chave primária declarada, o **ID da feição** é escolhido ao adicionar a camada (Ctrl+L → PostgreSQL): `id_macrorregiao`, `id_microrregiao` e `id_estacao`.
+- O SRC do projeto é **SIRGAS 2000 / UTM zona 24S (EPSG:31984)**, em metros. Os dados ficam em EPSG:4674 (graus) no banco, e o QGIS reprojeta na hora de desenhar.
+
+### Conexão com o banco, sem senha no projeto
+
+O projeto guarda só o nome de um serviço (`service='chuva_es'`). O endereço do banco e a senha ficam em dois arquivos no perfil do Windows, fora do repositório. O `psql` lê os mesmos arquivos e, com eles, para de pedir a senha.
+
+1. Criar a pasta:
+
+   ```
+   New-Item -ItemType Directory -Force "$env:APPDATA\postgresql"
+   ```
+
+2. Criar `%APPDATA%\postgresql\pgpass.conf` com uma linha, no formato `servidor:porta:banco:usuário:senha`:
+
+   ```
+   localhost:5432:ambiental_es:postgres:SUA_SENHA
+   ```
+
+3. Criar `%APPDATA%\postgresql\pg_service.conf`:
+
+   ```
+   [chuva_es]
+   host=localhost
+   port=5432
+   dbname=ambiental_es
+   user=postgres
+   ```
+
+4. Indicar ao Windows onde está o arquivo de serviços (vale para os programas abertos depois; no VS Code, é preciso fechar e reabrir o editor):
+
+   ```
+   [Environment]::SetEnvironmentVariable("PGSERVICEFILE", "$env:APPDATA\postgresql\pg_service.conf", "User")
+   ```
+
+5. Testar num terminal novo: `psql "service=chuva_es" -c "SELECT count(*) FROM vw_estacao_mapa;"` deve mostrar 13 sem pedir senha (testado em 07/12/2026).
+6. No QGIS: **Navegador → PostgreSQL → Nova conexão**, com **Nome** e **Serviço** `chuva_es`, **Host, Porta e Banco de dados em branco** e **Sem autenticação**.
+
+O `.qgs` registra quem salvou e quando (`saveUser`, `saveUserFull`, `saveDateTime`); não são credenciais.
+
 ## Melhorias futuras
 
 - Criar um usuário próprio do projeto, com permissões limitadas, em vez de usar o usuário administrador `postgres`.
