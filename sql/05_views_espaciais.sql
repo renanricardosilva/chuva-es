@@ -27,6 +27,15 @@ recorte AS (
     WHERE ST_XMin(p.geom) < -39
     GROUP BY l.id_microrregiao
 ),
+-- Estações operantes hoje, segundo o catálogo do INMET (situacao = 'Operante'); ver o mapa da rede (ADR 0007)
+operantes AS (
+    SELECT mu.id_microrregiao,
+           count(*) AS n_estacoes_operantes
+    FROM dim_estacao   AS e
+    JOIN dim_municipio AS mu USING (id_municipio)
+    WHERE e.situacao = 'Operante'
+    GROUP BY mu.id_microrregiao
+),
 clima AS (
     SELECT regiao,
            sum(chuva_media_mm)::double precision AS chuva_anual_mm,
@@ -40,15 +49,17 @@ SELECT l.id_microrregiao,
        l.macrorregiao,
        l.n_municipios,
        c.chuva_anual_mm,
-       c.n_estacoes,
+       coalesce(c.n_estacoes, 0) AS n_estacoes,
        (ST_Area(r.geom::geography) / 1e6)::double precision AS area_km2,
-       r.geom
+       r.geom,
+       coalesce(o.n_estacoes_operantes, 0) AS n_estacoes_operantes
 FROM limites AS l
 JOIN recorte AS r ON r.id_microrregiao = l.id_microrregiao
+LEFT JOIN operantes AS o ON o.id_microrregiao = l.id_microrregiao
 LEFT JOIN clima AS c ON c.regiao = l.nome;
 
 COMMENT ON VIEW vw_microrregiao_mapa IS
-    'Microrregiões do ES com o limite dissolvido dos municípios (SIRGAS 2000), a chuva média anual (soma da climatologia mensal da região, ADR 0004), o número de estações e a área em km² do que está desenhado. A geometria e a área não incluem as ilhas oceânicas de Trindade e Martim Vaz (ADR 0007). Sem estação, a chuva fica vazia (Central Sul).';
+    'Microrregiões do ES com o limite dissolvido dos municípios (SIRGAS 2000), a chuva média anual (soma da climatologia mensal da região, ADR 0004), o número de estações e a área em km² do que está desenhado. A geometria e a área não incluem as ilhas oceânicas de Trindade e Martim Vaz (ADR 0007). Sem estação, a chuva fica vazia (Central Sul). n_estacoes_operantes conta as estações operantes hoje no catálogo do INMET (zero é zero, e não ausência de dado).';
 
 -- Macrorregiões: a mesma ideia, um nível acima
 CREATE OR REPLACE VIEW vw_macrorregiao_mapa AS
@@ -72,6 +83,16 @@ recorte AS (
     WHERE ST_XMin(p.geom) < -39
     GROUP BY l.id_macrorregiao
 ),
+-- Estações operantes hoje, segundo o catálogo do INMET (situacao = 'Operante'); ver o mapa da rede (ADR 0007)
+operantes AS (
+    SELECT mi.id_macrorregiao,
+           count(*) AS n_estacoes_operantes
+    FROM dim_estacao      AS e
+    JOIN dim_municipio    AS mu USING (id_municipio)
+    JOIN dim_microrregiao AS mi USING (id_microrregiao)
+    WHERE e.situacao = 'Operante'
+    GROUP BY mi.id_macrorregiao
+),
 clima AS (
     SELECT regiao,
            sum(chuva_media_mm)::double precision AS chuva_anual_mm,
@@ -84,15 +105,17 @@ SELECT l.id_macrorregiao,
        l.nome,
        l.n_municipios,
        c.chuva_anual_mm,
-       c.n_estacoes,
+       coalesce(c.n_estacoes, 0) AS n_estacoes,
        (ST_Area(r.geom::geography) / 1e6)::double precision AS area_km2,
-       r.geom
+       r.geom,
+       coalesce(o.n_estacoes_operantes, 0) AS n_estacoes_operantes
 FROM limites AS l
 JOIN recorte AS r ON r.id_macrorregiao = l.id_macrorregiao
+LEFT JOIN operantes AS o ON o.id_macrorregiao = l.id_macrorregiao
 LEFT JOIN clima AS c ON c.regiao = l.nome;
 
 COMMENT ON VIEW vw_macrorregiao_mapa IS
-    'Macrorregiões do ES com o limite dissolvido dos municípios (SIRGAS 2000), a chuva média anual, o número de estações e a área em km² do que está desenhado. A geometria e a área não incluem as ilhas oceânicas de Trindade e Martim Vaz (ADR 0007).';
+    'Macrorregiões do ES com o limite dissolvido dos municípios (SIRGAS 2000), a chuva média anual, o número de estações e a área em km² do que está desenhado. A geometria e a área não incluem as ilhas oceânicas de Trindade e Martim Vaz (ADR 0007). n_estacoes_operantes conta as estações operantes hoje no catálogo do INMET.';
 
 -- Estações: o ponto, a localização administrativa, a chuva média anual e os anos de dados
 CREATE OR REPLACE VIEW vw_estacao_mapa AS
