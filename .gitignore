@@ -228,3 +228,6 @@ powerbi/**/.pbi/localSettings.json
 
 # Rascunhos de consultas SQL
 sql/rascunho*.sql
+
+# QGIS: cópia de segurança que o QGIS grava ao salvar o projeto (o .qgd, com as posições dos rótulos, é versionado)
+qgis/*.qgs~

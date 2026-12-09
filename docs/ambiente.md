@@ -64,6 +64,7 @@ O `.gitignore` exclui `powerbi/**/.pbi/cache.abf` (cópia local dos dados import
 
 - **QGIS 3.44.12** (Solothurn).
 - O projeto está salvo como `qgis/chuva-es.qgs`, em XML (texto), que o Git consegue comparar; o formato padrão `.qgz` é um zip. O arquivo `qgis/chuva-es_attachments.zip`, criado ao lado, faz parte do projeto: guarda o banco de estilos do projeto (`styles.db`) e é versionado junto.
+- As posições dos rótulos movidos à mão (ferramenta *Mover rótulo*) ficam no **armazenamento auxiliar**, `qgis/chuva-es.qgd`, um arquivo SQLite ligado às camadas pela chave de cada view (`id_microrregiao`). Ele também é versionado; sem ele, os rótulos voltam às posições automáticas. A cópia de segurança `qgis/chuva-es.qgs~`, que o QGIS grava a cada salvamento, fica fora do Git.
 - As camadas são as views de `sql/05_views_espaciais.sql`. Como view não tem chave primária declarada, o **ID da feição** é escolhido ao adicionar a camada (Ctrl+L → PostgreSQL): `id_macrorregiao`, `id_microrregiao` e `id_estacao`.
 - O SRC do projeto é **SIRGAS 2000 / UTM zona 24S (EPSG:31984)**, em metros. Os dados ficam em EPSG:4674 (graus) no banco, e o QGIS reprojeta na hora de desenhar.
 
