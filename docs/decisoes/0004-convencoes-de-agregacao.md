@@ -1,7 +1,7 @@
 # 0004 — Convenções de agregação das medições
 
 - **Data:** 2026-11-22
-- **Status:** aceita
+- **Status:** aceita; complementada em 2026-12-10 pela validação cruzada dos métodos de preenchimento (ver [Revisão](#revisão-10122026-validação-cruzada-dos-métodos-de-preenchimento))
 - **Relação:** complementa a [ADR 0003](0003-modelo-de-dados.md); baseada nos achados da [validação do banco](../validacao-a612.md); implementada nas views de `sql/04_views.sql` (#30)
 
 ## Contexto
@@ -57,3 +57,42 @@ Três achados anteriores pesam na decisão:
   - produtos que combinam satélite e estações (por exemplo, o MERGE, do CPTEC/INPE) para uma estimativa contínua da chuva no território;
   - critério de completude diária, quando houver uso para totais diários (como o acompanhamento das últimas 24 horas);
   - reavaliação do mínimo de 5 para 10 anos com a série completa.
+
+## Revisão (10/12/2026): validação cruzada dos métodos de preenchimento
+
+### O que mudou
+
+Entre as evoluções previstas estava o preenchimento de falhas pelas estações vizinhas, com validação cruzada. O experimento da #64 ([`notebooks/02-validacao-cruzada-preenchimento.ipynb`](../../notebooks/02-validacao-cruzada-preenchimento.ipynb)) comparou quatro métodos: cada mês válido e não suspeito de cada estação foi escondido e estimado pelas outras estações com dado naquele mês (2.171 testes, de 2006 a out/2026). A média da estação testada foi recalculada sem o mês escondido, para que o método não usasse a resposta (vazamento).
+
+### Resultado
+
+| Método | RMSE (mm) | MAE (mm) | Viés (mm) | Ganho sobre a climatologia |
+|---|---|---|---|---|
+| Climatologia (a média da estação no mês) | 87,5 | 61,1 | 0,0 | — |
+| IDW (inverso do quadrado da distância) | 55,6 | 37,8 | +2,3 | 36% |
+| Razão normal (estações da mesma macrorregião) | 61,5 | 41,0 | −2,0 | 30% |
+| Ponderação regional (as 3 estações mais próximas) | 56,0 | 37,1 | −1,0 | 36% |
+
+- **Os períodos se invertem:** no chuvoso (outubro a março), o IDW vence (ganho de 40%, contra 37% da ponderação regional); no seco (abril a setembro), a ponderação regional vence (29%, contra 22% do IDW).
+- **O IDW tem viés regional:** superestima a Central em 10 mm e a Norte em 6 mm por mês, as macrorregiões mais secas. As razões ficam entre −3 e 0 mm em todas as macrorregiões.
+- A climatologia não tem viés, mas tem o maior erro: ela não acompanha os anos que fogem do normal, como 2015.
+
+### Decisão
+
+1. Quando o preenchimento de falhas for implementado, o método será a **ponderação regional**: a média da estação naquele mês do calendário multiplicada pela anomalia média (chuva ÷ média do mês) das 3 estações mais próximas com dado no mês.
+2. Os meses preenchidos serão sinalizados e nunca substituirão um valor medido.
+3. Por ora, nada muda nas views: as regras de completude e de climatologia desta ADR continuam valendo.
+
+### Alternativas consideradas
+
+- **IDW:** tem o menor RMSE geral, por 0,5 mm, mas o viés regional torna as regiões secas sistematicamente mais chuvosas, que é o erro mais perigoso para o monitoramento de estiagem.
+- **Regra por período** (IDW no chuvoso, ponderação regional no seco): RMSE de cerca de 54 mm, um ganho de cerca de 1,4 mm, medido com os mesmos dados usados para escolher a regra (portanto otimista) e com uma regra a mais para manter.
+- **Um método por região:** as diferenças entre os métodos em cada região são pequenas, e escolher o melhor de cada uma olhando os mesmos testes arrisca premiar a sorte da amostra.
+- **Aprendizado de máquina:** em teste na #89, com a mesma estrutura de validação e um ano inteiro deixado de fora a cada rodada.
+
+### Limites
+
+- Cada teste esconde **uma** estação por vez; falhas reais costumam atingir várias estações no mesmo período (2020, por exemplo), e o erro nesses casos seria maior.
+- O experimento é **mensal**; os resultados não valem automaticamente para totais diários.
+- A rede tem 13 estações, de 24 a 313 km de distância entre si, e as de série curta (Ecoporanga, 67 testes) têm métricas menos confiáveis.
+- O empate entre o IDW e a ponderação regional não passou por um teste de significância.
