@@ -1,7 +1,7 @@
 # 0006 — Série regional ano a ano pelo método das anomalias
 
 - **Data:** 2026-11-29
-- **Status:** aceita; complementada em 2026-12-01 pelo controle de qualidade (ver [Revisão](#revisão-01122026-controle-de-qualidade)) e em 2026-12-03 pelo estado com uma macrorregião ausente (ver [Revisão](#revisão-03122026-estado-com-uma-macrorregião-ausente))
+- **Status:** aceita; complementada em 2026-12-01 pelo controle de qualidade (ver [Revisão](#revisão-01122026-controle-de-qualidade)), em 2026-12-03 pelo estado com uma macrorregião ausente (ver [Revisão](#revisão-03122026-estado-com-uma-macrorregião-ausente)) e em 2026-12-10 pela validação cruzada (ver [Revisão](#revisão-10122026-o-que-a-validação-cruzada-diz-sobre-a-média-pela-macrorregião))
 - **Relação:** complementa a [ADR 0004](0004-convencoes-de-agregacao.md) e a [ADR 0005](0005-media-estadual.md); base das views de anomalia (#58) e da página 2 do painel (histórias de usuário 1 e 3)
 
 ## Contexto
@@ -110,3 +110,19 @@ A ADR 0005 foi escrita para a climatologia, em milímetros, em que trocar a comp
 
 - O estado passa a ter os 240 meses da série; nos 12 meses com uma macrorregião ausente, o valor é uma estimativa que supõe que a região ausente seguiu a anomalia das outras.
 - A página 1 (climatologia) não muda: lá as 4 macrorregiões estão sempre presentes.
+
+## Revisão (10/12/2026): o que a validação cruzada diz sobre a média pela macrorregião
+
+### O que mudou
+
+O experimento da #64 testou, na escala de uma estação, o método desta ADR: estimar a chuva de uma estação pela anomalia média das estações da mesma macrorregião (a "razão normal"). Ele ficou em terceiro lugar entre os métodos que usam vizinhas, com RMSE de 61,5 mm, contra 56,0 mm da mesma razão calculada com as 3 estações mais próximas e 55,6 mm do IDW (resultados completos na [revisão de 10/12/2026 da ADR 0004](0004-convencoes-de-agregacao.md#revisão-10122026-validação-cruzada-dos-métodos-de-preenchimento)).
+
+### Leitura
+
+- **A macrorregião é uma divisão administrativa, e não climática:** a Metropolitana mistura litoral e serra; a Central tem só 2 estações, e em 41% dos testes dela não havia outra estação da macrorregião com dado.
+- **O painel não fica invalidado:** aqui, a média das razões **resume** a macrorregião (por definição, todas as estações dela contam), e não estima uma estação. Preencher uma estação e resumir uma região são perguntas diferentes.
+- **O experimento apoia o uso de razões em vez de milímetros** (decisão 1): as razões tiveram viés entre −3 e 0 mm em todas as macrorregiões, enquanto a média ponderada em milímetros (IDW) superestimou as macrorregiões mais secas.
+
+### Decisão
+
+Nada muda nas views do painel. Se a série regional passar a usar meses preenchidos, o preenchimento de cada estação seguirá a ponderação regional da ADR 0004, e não a média da macrorregião.
