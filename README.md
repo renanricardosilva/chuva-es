@@ -83,12 +83,20 @@ Para o painel, as medições horárias são agregadas em *views* (`sql/04_views.
 
 | View | O que mostra |
 |---|---|
-| `vw_chuva_mensal_estacao` | chuva de cada mês por estação, no horário de Vitória, com a completude e a classe do mês (válido, baixa confiança ou excluído) |
+| `vw_chuva_mensal_estacao` | chuva de cada mês por estação, no horário de Vitória, com a completude e a classe do mês (válido, baixa confiança ou excluído). É uma view **materializada**: guarda o resultado pronto e é atualizada no fim de cada carga ([ADR 0007](docs/decisoes/0007-mapas-no-qgis.md#revisão-12122026-os-três-mapas-e-o-desempenho)) |
 | `vw_climatologia_mensal_estacao` | chuva média de cada mês do ano por estação (mínimo de 5 anos válidos) |
 | `vw_climatologia_mensal_regiao` | chuva média de cada mês do ano por estado, macro e microrregião, com o número de estações e de anos usados |
 | `vw_anomalia_mensal_estacao` | anomalia de cada mês por estação: a chuva do mês dividida pela média daquele mês na estação |
 | `vw_qc_anomalia_estacao` | controle de qualidade: compara a anomalia de cada estação com a mediana das outras estações do estado no mesmo mês e marca os suspeitos |
 | `vw_anomalia_mensal_regiao` | anomalia e chuva de cada mês por estado e macrorregião, sem os suspeitos, com o acumulado do ano comparado com a média dos mesmos meses |
+
+Para os mapas, as views de `sql/05_views_espaciais.sql` ([ADR 0007](docs/decisoes/0007-mapas-no-qgis.md)) acrescentam a geometria:
+
+| View | O que mostra |
+|---|---|
+| `vw_microrregiao_mapa` e `vw_macrorregiao_mapa` | regiões dissolvidas a partir dos municípios (sem as ilhas oceânicas de Trindade e Martim Vaz), com a chuva média anual, o número de estações e de estações operantes e a área |
+| `vw_estacao_mapa` | estações com a situação no catálogo do INMET, a chuva média anual e os anos de dados |
+| `vw_anomalia_anual_macro_mapa` e `vw_anomalia_anual_estacao_mapa` | anomalia de cada ano por macrorregião e por estação, uma linha por ano |
 
 - **Modelo e decisões:** [ADR 0003](docs/decisoes/0003-modelo-de-dados.md) e [diagrama do modelo](docs/modelo-dados.md)
 - **Validação:** o banco reproduz o notebook de exploração ([resultados](docs/validacao-a612.md))
@@ -112,9 +120,22 @@ psql -U postgres -d ambiental_es -f sql/03_estacoes_fora_do_catalogo.sql
 python -m etl.load_municipalities
 python -m etl.load_measurements
 psql -U postgres -d ambiental_es -f sql/04_views.sql
+psql -U postgres -d ambiental_es -f sql/05_views_espaciais.sql
 ```
 
-**A ordem importa:** o `load_stations` cadastra a fonte INMET, de que o `03_estacoes_fora_do_catalogo.sql` precisa; o `load_municipalities` liga ao seu município todas as estações já cadastradas; e o `load_measurements` precisa das estações e das variáveis. Todos os passos são idempotentes: podem ser executados de novo sem duplicar dados. A carga das medições leva de 4 a 5 minutos. Rode os comandos um de cada vez, conferindo a saída de cada um: um erro no começo (uma senha digitada errada, por exemplo) faz os passos seguintes falharem em cascata. A receita foi testada pela última vez em 05/12/2026, num banco descartável criado do zero, e produziu o mesmo conteúdo do banco principal, inclusive as *views* de anomalia e o controle de qualidade.
+**A ordem importa:** o `load_stations` cadastra a fonte INMET, de que o `03_estacoes_fora_do_catalogo.sql` precisa; o `load_municipalities` liga ao seu município todas as estações já cadastradas; e o `load_measurements` precisa das estações e das variáveis. O `05_views_espaciais.sql` vem **sempre depois** do `04_views.sql`, que recria a view materializada da base e, com ela, apaga as views que dependem dela. Numa recarga dos dados, basta o `load_measurements`: ele mesmo atualiza a view materializada. Todos os passos são idempotentes: podem ser executados de novo sem duplicar dados. A carga das medições leva de 4 a 5 minutos. Rode os comandos um de cada vez, conferindo a saída de cada um: um erro no começo (uma senha digitada errada, por exemplo) faz os passos seguintes falharem em cascata. A receita foi testada pela última vez em 05/12/2026, num banco descartável criado do zero, e produziu o mesmo conteúdo do banco principal, inclusive as *views* de anomalia e o controle de qualidade.
+
+## Mapas no QGIS
+
+Três mapas da chuva no ES, num projeto QGIS (`qgis/chuva-es.qgs`) ligado ao banco pelas views espaciais. As escolhas de cor, de classe e de desempenho estão na [ADR 0007](docs/decisoes/0007-mapas-no-qgis.md).
+
+| Onde o ES é monitorado | Onde chove mais | Como foi 2015 |
+|---|---|---|
+| ![Mapa da rede de estações automáticas do INMET no ES](docs/img/mapa-rede-estacoes.png) | ![Mapa da chuva média anual por microrregião e por estação](docs/img/mapa-chuva-media.png) | ![Mapa da anomalia da chuva de 2015 por macrorregião e por estação](docs/img/mapa-anomalia-2015.png) |
+| A Noroeste, a microrregião mais seca, tem duas estações na série e nenhuma operante; o Norte tem 1 estação operante para 14 mil km² | Chove até 60% mais na serra central do que no noroeste, e estações a 32 km uma da outra diferem em 375 mm por ano | Em 2015, choveu 40% menos que a média no estado; a Central (−48%) e a Metropolitana (−44%) foram as mais secas |
+
+- **Abrir o projeto:** a conexão é feita pelo serviço `chuva_es`, sem senha no projeto ([docs/ambiente.md](docs/ambiente.md#qgis)). Cada layout segue um tema do mapa.
+- **Outros anos da anomalia:** troque a variável do projeto `ano_mapa` (*Projeto → Propriedades → Variáveis*) e atualize o layout; a simbologia, os rótulos e o título acompanham.
 
 ## Fonte dos dados
 
@@ -129,20 +150,22 @@ psql -U postgres -d ambiental_es -f sql/04_views.sql
 - [x] Etapa 2 — Extração e transformação (ETL) *— série de 2006 a out/2026, nos dois formatos de arquivo do INMET*
 - [x] Etapa 3 — Modelagem e banco de dados
 - [ ] Etapa 4 — Robô diário de verificação e atualização *— suspensa: a API do INMET exige um Acordo de Cooperação Técnica, que não será buscado nesta gestão ([ADR 0002](docs/decisoes/0002-acesso-aos-dados.md#revisão-28112026))*
-- [ ] Etapa 5 — Mapas no QGIS
+- [x] Etapa 5 — Mapas no QGIS *— rede de estações, chuva média anual e anomalia de um ano ([ADR 0007](docs/decisoes/0007-mapas-no-qgis.md))*
 - [ ] Etapa 6 — Do QGIS ao código (PostGIS)
 - [ ] Etapa 7 — Painel no Power BI *— páginas 1 e 2 prontas (histórias de usuário 1, 2 e 3); a história 4 está suspensa (ADR 0002)*
 - [ ] Etapa 8 — Validação e aplicação
 
 ## Status
 
-🚧 Em construção — os dados do INMET de 2006 a out/2026 estão num banco PostgreSQL/PostGIS, ligados aos municípios e às regiões do ES, e o **painel no Power BI** tem duas páginas: em que meses chove mais e menos, no estado e em cada região (história de usuário 2), e como cada ano se compara com a média do período, mês a mês e no acumulado (histórias 1 e 3).
+🚧 Em construção — os dados do INMET de 2006 a out/2026 estão num banco PostgreSQL/PostGIS, ligados aos municípios e às regiões do ES, e o **painel no Power BI** tem duas páginas: em que meses chove mais e menos, no estado e em cada região (história de usuário 2), e como cada ano se compara com a média do período, mês a mês e no acumulado (histórias 1 e 3). Três **mapas no QGIS** mostram a rede de estações, a chuva média e a anomalia de um ano.
 
 - **Destaques:**
   - [painel no Power BI](powerbi/) (prints no topo): chuva média de cada mês, meses mais chuvosos e mais secos e comparação entre as regiões, na página 1; chuva de cada ano contra a média, com a anomalia em destaque, na página 2;
+  - [mapas no QGIS](#mapas-no-qgis): a rede de estações, a chuva média anual e a anomalia de 2015, com o mapa da anomalia parametrizado pelo ano;
+  - [validação cruzada dos métodos de preenchimento de falhas](notebooks/02-validacao-cruzada-preenchimento.ipynb): 2.171 testes; a ponderação regional (as 3 estações mais próximas) foi o método recomendado ([revisão da ADR 0004](docs/decisoes/0004-convencoes-de-agregacao.md#revisão-10122026-validação-cruzada-dos-métodos-de-preenchimento));
   - [método das anomalias](docs/decisoes/0006-anomalias-regionais.md) para a série regional ano a ano, com controle de qualidade por consistência espacial;
   - [Banco de dados](#banco-de-dados): 13 estações, 78 municípios e cerca de 3,6 milhões de medições horárias de chuva e temperatura, com *views* para o consumo do painel;
   - [decisões registradas](docs/decisoes/) em ADRs, da escolha da fonte de dados às convenções de agregação e à média estadual;
   - [validação do banco](docs/validacao-a612.md): o banco reproduz o notebook de exploração;
   - [exploração dos dados de Vitória, 2021–2025](notebooks/01-exploracao-vitoria.ipynb): leitura dos arquivos do INMET, análise de completude, investigação das falhas da estação e primeiras análises da chuva.
-- **Próximos passos:** definidos no planejamento da Sprint 6. Candidatos no backlog: o experimento de validação cruzada dos métodos de preenchimento de falhas, a identidade visual da plataforma de painéis (fundo claro ou escuro), o mapa das estações e o climograma (chuva e temperatura).
+- **Próximos passos:** definidos no planejamento da Sprint 7. Candidatos no backlog: a análise da chuva anual comparada com os ciclos de El Niño e La Niña, o teste de aprendizado de máquina no preenchimento de falhas (#89), a identidade visual da plataforma de painéis (fundo claro ou escuro) e o climograma (chuva e temperatura).
