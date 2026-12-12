@@ -1,7 +1,7 @@
 # 0007 — Mapas da chuva no QGIS
 
 - **Data:** 2026-12-07
-- **Status:** aceita; as cores e as classes dos mapas serão decididas junto com os mapas de chuva média e de anomalia, numa revisão desta ADR
+- **Status:** aceita; complementada em 2026-12-12 pelas cores, classes e temas dos três mapas e pela view materializada (ver [Revisão](#revisão-12122026-os-três-mapas-e-o-desempenho))
 - **Relação:** aplica a [ADR 0004](0004-convencoes-de-agregacao.md) aos mapas; implementada nas views de `sql/05_views_espaciais.sql` (#85) e no projeto `qgis/chuva-es.qgs` (#86)
 
 ## Contexto
@@ -59,3 +59,60 @@ Quatro achados pesam na decisão:
   - quadro de detalhe com Trindade e Martim Vaz;
   - superfície contínua a partir de produtos que combinam satélite e estações (como o MERGE, do CPTEC/INPE) ou de interpolação que considere o relevo, depois da validação cruzada (#64);
   - views materializadas, se o desempenho exigir.
+
+## Revisão (12/12/2026): os três mapas e o desempenho
+
+### O que mudou
+
+Os três mapas da Etapa 5 ficaram prontos (#78, #79 e #80), e com eles as escolhas de cor e de classe que a decisão original deixou para depois. No mapa da anomalia, o gatilho da decisão 2 disparou: cada clique no QGIS levava de 30 a 60 segundos, porque as views da anomalia recalculavam toda a cadeia a partir das 3,6 milhões de medições horárias.
+
+### Decisão
+
+1. **Cada mapa responde a uma pergunta, e o título diz a resposta** (o achado, e não o tema):
+
+   | Mapa | Pergunta | Título publicado |
+   |---|---|---|
+   | Rede de estações | Onde o ES é monitorado, e onde não é? | Noroeste e Central Sul sem estação automática operante |
+   | Chuva média anual | Onde chove mais no ES? | Chove até 60% mais na serra central do que no noroeste |
+   | Anomalia de um ano | Como o ano se comparou com a média? | Em 2015, choveu 40% menos que a média no Espírito Santo |
+
+2. **Uma variável visual para cada mensagem.** No mapa da rede, a cor mostra as microrregiões pelo número de estações **operantes hoje** (0, 1 ou 2, numa rampa cinza-azulada, com o zero em branco), e o preenchimento mostra a situação de cada estação (cheio: operante; vazado: em pane; vazado cinza: fora do catálogo do INMET). A legenda diz "fora do catálogo", e não "desativada", porque a situação oficial é desconhecida.
+3. **Azul e âmbar ficam reservados para chuvoso e seco** em toda a plataforma, como no painel. A chuva média usa uma rampa sequencial de azuis (mais azul, mais chuva); a anomalia, uma rampa divergente âmbar–cinza–azul, com o cinza no centro.
+4. **Classes de limites redondos**, escolhidas à mão, e não quantis nem quebras naturais: são fáceis de ler e não mudam quando chegam dados novos.
+   - Chuva média: menos de 1.100, 1.100 a 1.250, 1.250 a 1.400 e 1.400 mm ou mais.
+   - Anomalia: −30% ou menos, −30% a −10%, perto da média (−10% a +10%, o mesmo limite das cores do painel), +10% a +30% e +30% ou mais.
+5. **Região sem dado em cinza hachurado** (Central Sul), diferente da classe mais clara. A simbologia é baseada em regras, porque o renderizador graduado não desenha valores `NULL`.
+6. **Os valores das estações vão escritos ao lado de cada ponto**, em vez de símbolos proporcionais: a amplitude da chuva entre estações é pequena (menos do dobro), e a cor da região já mostra a magnitude. Os números revelam o que a média regional esconde: 380 mm de diferença dentro do Litoral Sul e 375 mm na Sudoeste Serrana, entre estações a 32 km uma da outra. Na anomalia, um asterisco marca o ano com menos de 12 meses válidos na estação.
+7. **Mapa da anomalia parametrizado** pela variável do projeto `@ano_mapa`: o mesmo layout gera qualquer ano. O título e o subtítulo são calculados por expressão, a partir do nível "estado" da `vw_anomalia_mensal_regiao`, o mesmo número do painel. Publicado: 2015.
+8. **Um estilo por mapa em cada camada e um tema do mapa por layout** (Rede de estações, Chuva média anual, Anomalia anual): cada layout segue o seu tema, e mudar um mapa não muda os outros.
+9. **Desempenho (substitui, para a base, a decisão 2):**
+   - `vw_chuva_mensal_estacao` passa a ser uma **view materializada**, com índice único em (estação, mês) e `ANALYZE`; as outras views continuam comuns e passam a ler 2.457 linhas prontas;
+   - o `etl/load_measurements.py` faz o `REFRESH` e o `ANALYZE` no fim de cada carga, para que a view nunca fique desatualizada sem aviso;
+   - a geometria das micro e das macrorregiões é **generalizada** com `ST_SimplifyPreserveTopology` (0,001°, cerca de 100 m, invisível em 1:2.000.000, em que 1 mm equivale a 2 km); a área continua calculada sobre a geometria completa.
+
+### Medição (12/12/2026, `\timing` no `psql`)
+
+| Consulta | Antes | Depois |
+|---|---|---|
+| Chuva mensal por estação | 2.564 ms | 2 ms |
+| Anomalia regional (página 2 do painel) | 20.838 ms | 401 ms |
+| Camada das macros da anomalia | 15.469 ms (1,6 milhão de vértices) | 1.421 ms (88 mil vértices) |
+| Camada das estações da anomalia | 12.478 ms | 1.540 ms |
+
+### Alternativas consideradas
+
+- **Quantis ou quebras naturais (Jenks):** limites "quebrados", instáveis com 9 regiões e diferentes a cada atualização dos dados.
+- **Símbolos proporcionais nas estações:** pouca diferença visual entre os tamanhos e a mesma informação da cor da região, em dobro.
+- **Renderizador graduado:** não desenha a região sem dado; ela viraria um buraco no estado.
+- **Camadas duplicadas, uma para cada mapa:** funcionaria, mas cada correção teria de ser feita em várias cópias da mesma camada.
+- **Materializar só as views do mapa da anomalia:** resolveria o mapa, mas deixaria o painel lento (a anomalia regional, de 21 s, alimenta a página 2) e exigiria dois `REFRESH`.
+- **Calcular o controle de qualidade uma vez só, com uma CTE `MATERIALIZED`:** testado e descartado. O `EXPLAIN ANALYZE` mostrou que a lentidão restante vinha da falta de estatísticas da view materializada recém-criada, e não do controle de qualidade; com o `ANALYZE`, a consulta caiu para 0,4 s sem a CTE.
+- **Ano fixo no mapa da anomalia:** mais simples, mas um mapa novo exigiria refazer simbologia, rótulos e título.
+
+### Consequências
+
+- O `04_views.sql` recria a view materializada com `CASCADE`, apagando também as views espaciais: depois dele, é preciso rodar sempre o `05_views_espaciais.sql` (receita do README).
+- Uma carga de dados por outro caminho que não o `load_measurements.py` precisa ser seguida de `REFRESH MATERIALIZED VIEW vw_chuva_mensal_estacao;` e `ANALYZE vw_chuva_mensal_estacao;`.
+- O painel do Power BI fica mais rápido na atualização, sem mudança nos números.
+- O mapa do layout guarda uma imagem em cache: depois de mudar o `@ano_mapa`, é preciso atualizar o layout.
+- **Evoluções previstas:** a camada das estações da anomalia (1,5 s) pode ser otimizada se incomodar; um quadro de detalhe com Trindade e Martim Vaz; mapas de outros anos (2014, 2016, 2022, 2023) a partir do mesmo layout.
