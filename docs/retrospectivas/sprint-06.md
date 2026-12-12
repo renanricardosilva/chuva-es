@@ -57,3 +57,5 @@
 ## O que vou mudar na próxima sprint
 
 - **Ao final de cada dia, avaliar se a pontuação dada às tarefas do dia foi condizente:** se uma tarefa de 5 pontos correspondeu mesmo a 5, ou se a energia e o tempo gastos indicariam outra pontuação. A ideia é calibrar as estimativas com o trabalho real.
+- **Registrar essa avaliação na própria issue:** um comentário curto em cada issue trabalhada no dia, como *"estimado 5 · percebido 8: o layout levou o dobro"*. Na retrospectiva, as diferenças viram dados para o planning poker; sem registro, a avaliação do fim do dia se perde até sábado.
+- **Fechar o QGIS antes de qualquer comando do Git que troca arquivos** (`switch`, `pull`, `merge`). Foi a causa do aviso de "Project Has Changed on Disk" da sexta.
