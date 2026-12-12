@@ -51,7 +51,9 @@ SELECT l.id_microrregiao,
        c.chuva_anual_mm,
        coalesce(c.n_estacoes, 0) AS n_estacoes,
        (ST_Area(r.geom::geography) / 1e6)::double precision AS area_km2,
-       r.geom,
+       -- Generalização cartográfica: ~100 m de tolerância (0,001°), invisível em 1:2.000.000 (1 mm = 2 km);
+       -- a área acima é calculada sobre a geometria completa (ADR 0007, revisão de 12/12/2026)
+       ST_Multi(ST_SimplifyPreserveTopology(r.geom, 0.001))::geometry(MultiPolygon, 4674) AS geom,
        coalesce(o.n_estacoes_operantes, 0) AS n_estacoes_operantes
 FROM limites AS l
 JOIN recorte AS r ON r.id_microrregiao = l.id_microrregiao
@@ -107,7 +109,9 @@ SELECT l.id_macrorregiao,
        c.chuva_anual_mm,
        coalesce(c.n_estacoes, 0) AS n_estacoes,
        (ST_Area(r.geom::geography) / 1e6)::double precision AS area_km2,
-       r.geom,
+       -- Generalização cartográfica: ~100 m de tolerância (0,001°), invisível em 1:2.000.000 (1 mm = 2 km);
+       -- a área acima é calculada sobre a geometria completa (ADR 0007, revisão de 12/12/2026)
+       ST_Multi(ST_SimplifyPreserveTopology(r.geom, 0.001))::geometry(MultiPolygon, 4674) AS geom,
        coalesce(o.n_estacoes_operantes, 0) AS n_estacoes_operantes
 FROM limites AS l
 JOIN recorte AS r ON r.id_macrorregiao = l.id_macrorregiao

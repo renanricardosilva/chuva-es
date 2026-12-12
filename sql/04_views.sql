@@ -1,11 +1,27 @@
 -- 04_views.sql
 -- Views para o consumo dos dados (Power BI e análises), conforme a ADR 0004.
--- Idempotente: CREATE OR REPLACE recria as views com a definição atual.
+-- Idempotente: recria todas as views com a definição atual.
+--
+-- A base, vw_chuva_mensal_estacao, é uma view MATERIALIZADA: guarda o resultado pronto (2.457 linhas), em vez
+-- de agregar as 3,6 milhões de medições horárias a cada consulta (ADR 0007, revisão de 12/12/2026). Ela é
+-- atualizada pelo etl/load_measurements.py no fim de cada carga (REFRESH MATERIALIZED VIEW).
+-- Para recriá-la, ela é apagada com CASCADE, o que apaga também as views que dependem dela, inclusive as de
+-- 05_views_espaciais.sql: depois deste script, rode sempre o 05.
 
 SET client_encoding = 'UTF8';
 
--- Chuva mensal por estação, no horário de Vitória
-CREATE OR REPLACE VIEW vw_chuva_mensal_estacao AS
+-- Apaga a base, seja ela uma view comum (versões anteriores) ou materializada, com tudo o que depende dela
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_matviews WHERE matviewname = 'vw_chuva_mensal_estacao') THEN
+        DROP MATERIALIZED VIEW vw_chuva_mensal_estacao CASCADE;
+    ELSIF EXISTS (SELECT 1 FROM pg_views WHERE viewname = 'vw_chuva_mensal_estacao') THEN
+        DROP VIEW vw_chuva_mensal_estacao CASCADE;
+    END IF;
+END $$;
+
+-- Chuva mensal por estação, no horário de Vitória (materializada)
+CREATE MATERIALIZED VIEW vw_chuva_mensal_estacao AS
 WITH mensal AS (
     SELECT m.id_estacao,
            date_trunc('month', m.data_hora_utc AT TIME ZONE 'America/Sao_Paulo')::date AS mes,
@@ -35,8 +51,15 @@ SELECT id_estacao, mes, total_mm, horas_com_registro, horas_do_mes, completude,
        END AS classe
 FROM com_completude;
 
-COMMENT ON VIEW vw_chuva_mensal_estacao IS
-    'Chuva mensal por estação, no horário de Vitória (ADR 0004): total, horas com registro, horas do mês pelo calendário (considera o horário de verão), completude e classe (válido >= 90%; baixa confiança de 75% a 90%; excluído < 75%).';
+-- Índice único: acelera as junções por estação e mês e permite, no futuro, o REFRESH ... CONCURRENTLY
+CREATE UNIQUE INDEX idx_chuva_mensal_estacao ON vw_chuva_mensal_estacao (id_estacao, mes);
+
+-- Estatísticas para o planejador de consultas: sem elas, logo depois da criação, ele estima mal o tamanho da
+-- view e escolhe planos muito lentos para as views de cima (a anomalia regional levava 7 a 11 s, contra 0,3 s)
+ANALYZE vw_chuva_mensal_estacao;
+
+COMMENT ON MATERIALIZED VIEW vw_chuva_mensal_estacao IS
+    'Chuva mensal por estação, no horário de Vitória (ADR 0004): total, horas com registro, horas do mês pelo calendário (considera o horário de verão), completude e classe (válido >= 90%; baixa confiança de 75% a 90%; excluído < 75%). Materializada: atualizada pelo etl/load_measurements.py no fim de cada carga.';
 
 
 -- Climatologia mensal por estação: média dos meses válidos, com mínimo de 5 anos (ADR 0004)

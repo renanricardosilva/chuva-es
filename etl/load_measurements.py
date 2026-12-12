@@ -25,6 +25,13 @@ UPSERT_MEASUREMENT = text("""
 
 INMET_DIR = Path('data/raw/inmet')
 
+# A chuva mensal por estação é uma view materializada (sql/04_views.sql): precisa ser atualizada depois de cada
+# carga, senão o painel e os mapas mostram os dados antigos. Na primeira carga ela ainda não existe.
+MATVIEW = 'vw_chuva_mensal_estacao'
+MATVIEW_EXISTS = text("SELECT EXISTS (SELECT 1 FROM pg_matviews WHERE matviewname = :name);")
+REFRESH_MATVIEW = text(f'REFRESH MATERIALIZED VIEW {MATVIEW};')
+ANALYZE_MATVIEW = text(f'ANALYZE {MATVIEW};')  # estatísticas atualizadas para o planejador
+
 SUMMARY = text("""
     SELECT e.codigo, e.nome,
            extract(year FROM m.data_hora_utc AT TIME ZONE 'UTC')::int AS ano,
@@ -74,6 +81,14 @@ def main():
             count = load_file(conn, path, variable_ids)
         total += count
         print(f'[{i}/{len(paths)}] {path.name}: {count} linhas')
+
+    with engine.begin() as conn:
+        if conn.execute(MATVIEW_EXISTS, {'name': MATVIEW}).scalar():
+            conn.execute(REFRESH_MATVIEW)
+            conn.execute(ANALYZE_MATVIEW)
+            print(f'\n{MATVIEW} atualizada (REFRESH MATERIALIZED VIEW e ANALYZE).')
+        else:
+            print(f'\n{MATVIEW} ainda não existe: será criada por sql/04_views.sql.')
 
     elapsed = time.perf_counter() - start
     print(f'\nArquivos carregados: {len(paths)}')
