@@ -151,3 +151,72 @@ LEFT JOIN (
 
 COMMENT ON VIEW vw_estacao_mapa IS
     'Estações com o município e as regiões, a chuva média anual (soma da climatologia mensal da estação) e o mínimo e o máximo de anos válidos usados por mês.';
+
+
+-- Anomalia anual por macrorregião, para o mapa da anomalia de um ano (A5): o acumulado do ano comparado com a
+-- média dos mesmos meses, no último mês com dado de cada ano (ADR 0006). Uma linha por macrorregião e ano;
+-- o id combina os dois, porque o QGIS precisa de um identificador único.
+CREATE OR REPLACE VIEW vw_anomalia_anual_macro_mapa AS
+WITH ultimo_mes AS (
+    SELECT DISTINCT ON (regiao, ano)
+           regiao, ano, mes, n_meses_acumulado, acumulado_mm, acumulado_medio_mm, razao_acumulada
+    FROM vw_anomalia_mensal_regiao
+    WHERE nivel = 'macrorregião'
+    ORDER BY regiao, ano, mes DESC
+),
+-- O estado no mesmo ano, para o título do mapa: repetido nas 4 linhas de cada ano
+estado AS (
+    SELECT DISTINCT ON (ano)
+           ano, n_meses_acumulado, razao_acumulada
+    FROM vw_anomalia_mensal_regiao
+    WHERE nivel = 'estado'
+    ORDER BY ano, mes DESC
+)
+SELECT (m.id_macrorregiao * 10000 + u.ano)::integer          AS id,
+       m.id_macrorregiao,
+       m.nome,
+       u.ano,
+       u.mes                                                AS ultimo_mes,
+       u.n_meses_acumulado                                  AS n_meses,
+       u.acumulado_mm,
+       u.acumulado_medio_mm,
+       ((u.razao_acumulada - 1) * 100)::double precision    AS anomalia_pct,
+       m.geom,
+       ((e.razao_acumulada - 1) * 100)::double precision    AS estado_anomalia_pct,
+       e.n_meses_acumulado                                  AS estado_n_meses
+FROM vw_macrorregiao_mapa AS m
+JOIN ultimo_mes AS u ON u.regiao = m.nome
+LEFT JOIN estado AS e ON e.ano = u.ano;
+
+COMMENT ON VIEW vw_anomalia_anual_macro_mapa IS
+    'Anomalia anual das macrorregiões (ADR 0006): o acumulado do ano até o último mês com dado, comparado com a climatologia dos mesmos meses, em % (0 = igual à média). n_meses mostra quantos meses entraram. Uma linha por macrorregião e ano; id = id_macrorregiao × 10000 + ano. estado_anomalia_pct e estado_n_meses repetem o estado no mesmo ano, para o título do mapa.';
+
+-- Anomalia anual por estação, para o mesmo mapa: a soma da chuva dos meses válidos e não suspeitos do ano,
+-- comparada com a soma das médias desses mesmos meses na estação.
+CREATE OR REPLACE VIEW vw_anomalia_anual_estacao_mapa AS
+WITH anual AS (
+    SELECT a.id_estacao,
+           a.ano,
+           count(*)               AS n_meses,
+           sum(a.total_mm)        AS chuva_mm,
+           sum(a.climatologia_mm) AS chuva_media_mm
+    FROM vw_anomalia_mensal_estacao AS a
+    JOIN vw_qc_anomalia_estacao     AS q USING (id_estacao, mes)
+    WHERE NOT q.suspeito
+    GROUP BY a.id_estacao, a.ano
+)
+SELECT (e.id_estacao * 10000 + an.ano)::integer                                    AS id,
+       e.id_estacao,
+       e.codigo,
+       e.nome,
+       an.ano,
+       an.n_meses,
+       an.chuva_mm::double precision                                              AS chuva_mm,
+       an.chuva_media_mm::double precision                                        AS chuva_media_mm,
+       ((an.chuva_mm / NULLIF(an.chuva_media_mm, 0) - 1) * 100)::double precision AS anomalia_pct,
+       e.geom
+FROM anual AS an
+JOIN dim_estacao AS e USING (id_estacao);
+
+COMMENT ON VIEW vw_anomalia_anual_estacao_mapa IS
+    'Anomalia anual de cada estação: a chuva dos meses válidos e não suspeitos do ano, comparada com a climatologia da estação nos mesmos meses, em %. n_meses mostra quantos meses entraram (um ano com poucos meses é menos confiável). Uma linha por estação e ano; id = id_estacao × 10000 + ano.';
