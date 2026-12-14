@@ -10,6 +10,8 @@ erDiagram
     dim_municipio ||--o{ dim_estacao : "contém"
     dim_estacao ||--o{ f_medicao : "registra"
     dim_variavel ||--o{ f_medicao : "define"
+    dim_fonte ||--o{ dim_indice : "publica"
+    dim_indice ||--o{ f_indice_climatico : "registra"
 
     dim_fonte {
         smallint id_fonte PK
@@ -55,5 +57,19 @@ erDiagram
         smallint id_variavel PK, FK
         timestamptz data_hora_utc PK
         numeric valor "nulo = sem registro"
+    }
+    dim_indice {
+        smallint id_indice PK
+        text codigo UK "ex.: RONI, ONI"
+        text nome
+        text unidade "°C"
+        text descricao
+        smallint id_fonte FK
+    }
+    f_indice_climatico {
+        smallint id_indice PK, FK
+        date mes_central PK "DJF 2016 = 2016-01-01"
+        text trimestre "DJF ... NDJ"
+        numeric valor "anomalia, °C"
     }
 ```

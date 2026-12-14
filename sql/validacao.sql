@@ -241,3 +241,26 @@ SELECT mes,
 FROM vw_anomalia_mensal_regiao
 WHERE nivel = 'estado' AND ano IN (2015, 2026)
 ORDER BY mes;
+
+-- 15. Índices do El Niño e da La Niña (#97): os trimestres carregados e alguns valores conferidos com as
+--     tabelas do CPC (ERSSTv6, consultadas em 14/12/2026), que mostram uma casa decimal.
+--     Esperado: 922 trimestres de cada índice, de jan/1950 a out/2026 (mês central).
+--     Tabelas: RONI NDJ 2015 = 2,3; DJF 2016 = 2,1; NDJ 2016 = -0,9; NDJ 2019 = 0,2; NDJ 2024 = -1,0; SON 2026 = 2,2.
+--              ONI  NDJ 2015 = 2,6; NDJ 2016 = -0,4; NDJ 2019 = 0,8; NDJ 2024 = -0,4; SON 2026 = 2,7.
+--     O arquivo tem duas casas, e a tabela é arredondada do valor completo: um valor que termina em 5 na
+--     segunda casa (ex.: -1,05) pode ir para qualquer lado na tabela.
+SELECT i.codigo, count(*) AS trimestres, min(f.mes_central) AS primeiro, max(f.mes_central) AS ultimo
+FROM f_indice_climatico AS f
+JOIN dim_indice AS i USING (id_indice)
+GROUP BY i.codigo
+ORDER BY i.codigo;
+
+SELECT i.codigo, f.trimestre, extract(year FROM f.mes_central)::int AS ano_cpc,
+       f.valor, round(f.valor, 1) AS uma_casa
+FROM f_indice_climatico AS f
+JOIN dim_indice AS i USING (id_indice)
+WHERE (f.trimestre, f.mes_central) IN (('NDJ', DATE '2015-12-01'), ('DJF', DATE '2016-01-01'),
+                                       ('NDJ', DATE '2016-12-01'), ('NDJ', DATE '2019-12-01'),
+                                       ('NDJ', DATE '2024-12-01'), ('SON', DATE '2026-10-01'))
+ORDER BY i.codigo DESC, f.mes_central;
+

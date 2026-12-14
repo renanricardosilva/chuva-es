@@ -76,8 +76,9 @@ Banco PostgreSQL/PostGIS (`ambiental_es`) num modelo dimensional (esquema estrel
 | `dim_municipio` | 78 municípios do ES, com os limites (IBGE) |
 | `dim_microrregiao` e `dim_macrorregiao` | regionalização oficial do ES (Lei Estadual 9.768/2011) |
 | `dim_fonte` | instituições que fornecem os dados |
+| `f_indice_climatico` e `dim_indice` | índices do El Niño e da La Niña (RONI, o oficial, e ONI), do CPC/NOAA, por trimestre móvel ([ADR 0008](docs/decisoes/0008-analise-el-nino-la-nina.md)) |
 
-Conteúdo atual: medições de chuva e temperatura de **2006 a 31/10/2026** (3.578.640 linhas).
+Conteúdo atual: medições de chuva e temperatura de **2006 a 31/10/2026** (3.578.640 linhas) e os índices RONI e ONI de **1950 a out/2026** (922 trimestres móveis cada).
 
 Para o painel, as medições horárias são agregadas em *views* (`sql/04_views.sql`), conforme as regras das ADRs [0004](docs/decisoes/0004-convencoes-de-agregacao.md), [0005](docs/decisoes/0005-media-estadual.md) e [0006](docs/decisoes/0006-anomalias-regionais.md):
 
@@ -106,7 +107,7 @@ Para os mapas, as views de `sql/05_views_espaciais.sql` ([ADR 0007](docs/decisoe
 Pré-requisitos:
 
 - PostgreSQL com PostGIS, ambiente Python e arquivo `.env` configurados, conforme [docs/ambiente.md](docs/ambiente.md);
-- dados brutos em `data/raw/` (não versionados): catálogo de estações do INMET, malha municipal do IBGE e CSVs anuais do INMET. As fontes estão em [data/reference/README.md](data/reference/README.md) e em [docs/levantamento-canais-inmet.md](docs/levantamento-canais-inmet.md).
+- dados brutos em `data/raw/` (não versionados): catálogo de estações do INMET, malha municipal do IBGE, CSVs anuais do INMET e os arquivos dos índices RONI e ONI do CPC/NOAA. As fontes estão em [data/reference/README.md](data/reference/README.md) e em [docs/levantamento-canais-inmet.md](docs/levantamento-canais-inmet.md).
 
 Na raiz do projeto, com o ambiente virtual ativo (no Windows, use o caminho completo do `psql.exe` ou inclua a pasta dele no PATH, conforme o [docs/ambiente.md](docs/ambiente.md#banco-de-dados)):
 
@@ -119,11 +120,12 @@ psql -U postgres -d ambiental_es -f sql/02_variaveis.sql
 psql -U postgres -d ambiental_es -f sql/03_estacoes_fora_do_catalogo.sql
 python -m etl.load_municipalities
 python -m etl.load_measurements
+python -m etl.load_indices
 psql -U postgres -d ambiental_es -f sql/04_views.sql
 psql -U postgres -d ambiental_es -f sql/05_views_espaciais.sql
 ```
 
-**A ordem importa:** o `load_stations` cadastra a fonte INMET, de que o `03_estacoes_fora_do_catalogo.sql` precisa; o `load_municipalities` liga ao seu município todas as estações já cadastradas; e o `load_measurements` precisa das estações e das variáveis. O `05_views_espaciais.sql` vem **sempre depois** do `04_views.sql`, que recria a view materializada da base e, com ela, apaga as views que dependem dela. Numa recarga dos dados, basta o `load_measurements`: ele mesmo atualiza a view materializada. Todos os passos são idempotentes: podem ser executados de novo sem duplicar dados. A carga das medições leva de 4 a 5 minutos. Rode os comandos um de cada vez, conferindo a saída de cada um: um erro no começo (uma senha digitada errada, por exemplo) faz os passos seguintes falharem em cascata. A receita foi testada pela última vez em 12/12/2026, num banco descartável criado do zero, e produziu o mesmo conteúdo do banco principal em 12 conferências, das medições às *views* de anomalia, ao controle de qualidade e às *views* dos mapas.
+**A ordem importa:** o `load_stations` cadastra a fonte INMET, de que o `03_estacoes_fora_do_catalogo.sql` precisa; o `load_municipalities` liga ao seu município todas as estações já cadastradas; e o `load_measurements` precisa das estações e das variáveis. O `load_indices` só precisa das tabelas. O `05_views_espaciais.sql` vem **sempre depois** do `04_views.sql`, que recria a view materializada da base e, com ela, apaga as views que dependem dela. Numa recarga dos dados, basta o `load_measurements`: ele mesmo atualiza a view materializada. Todos os passos são idempotentes: podem ser executados de novo sem duplicar dados. A carga das medições leva de 4 a 5 minutos. Rode os comandos um de cada vez, conferindo a saída de cada um: um erro no começo (uma senha digitada errada, por exemplo) faz os passos seguintes falharem em cascata. A receita foi testada pela última vez em 12/12/2026, num banco descartável criado do zero, e produziu o mesmo conteúdo do banco principal em 12 conferências, das medições às *views* de anomalia, ao controle de qualidade e às *views* dos mapas.
 
 ## Mapas no QGIS
 
@@ -140,6 +142,7 @@ Três mapas da chuva no ES, num projeto QGIS (`qgis/chuva-es.qgs`) ligado ao ban
 ## Fonte dos dados
 
 - [INMET — dados históricos das estações automáticas](https://portal.inmet.gov.br/dadoshistoricos)
+- [CPC/NOAA — índices RONI e ONI](https://www.cpc.ncep.noaa.gov/data/indices/) (El Niño e La Niña)
 - [IBGE — Malha Municipal 2025](https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/15774-malhas.html) (limites dos municípios)
 - Lei Estadual nº 9.768/2011, com a redação da Lei nº 11.174/2020 (microrregiões e macrorregiões de planejamento do ES)
 
