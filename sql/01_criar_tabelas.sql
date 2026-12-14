@@ -73,3 +73,25 @@ CREATE TABLE IF NOT EXISTS f_medicao (
     PRIMARY KEY (id_estacao, id_variavel, data_hora_utc)
 );
 COMMENT ON TABLE f_medicao IS 'Medições horárias em UTC; valor nulo indica hora sem registro.';
+
+-- Índices climáticos de grande escala (El Niño e La Niña, e no futuro outros), conforme a ADR 0008
+CREATE TABLE IF NOT EXISTS dim_indice (
+    id_indice  smallint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    codigo     text NOT NULL UNIQUE,
+    nome       text NOT NULL,
+    unidade    text NOT NULL,
+    descricao  text,
+    id_fonte   smallint NOT NULL REFERENCES dim_fonte (id_fonte)
+);
+COMMENT ON TABLE dim_indice IS 'Índices climáticos de grande escala (ex.: RONI e ONI, do CPC/NOAA), conforme a ADR 0008.';
+
+-- Valores dos índices: uma linha por índice e trimestre móvel
+CREATE TABLE IF NOT EXISTS f_indice_climatico (
+    id_indice    smallint     NOT NULL REFERENCES dim_indice (id_indice),
+    mes_central  date         NOT NULL CHECK (extract(day FROM mes_central) = 1),
+    trimestre    text         NOT NULL CHECK (trimestre IN ('DJF', 'JFM', 'FMA', 'MAM', 'AMJ', 'MJJ',
+                                                            'JJA', 'JAS', 'ASO', 'SON', 'OND', 'NDJ')),
+    valor        numeric(5, 2) NOT NULL,
+    PRIMARY KEY (id_indice, mes_central)
+);
+COMMENT ON TABLE f_indice_climatico IS 'Valor de cada índice por trimestre móvel. mes_central é o mês do meio do trimestre, no ano usado pelo CPC: DJF 2016 (dez/2015 a fev/2016) = 2016-01-01; NDJ 2015 (nov/2015 a jan/2016) = 2015-12-01.';
