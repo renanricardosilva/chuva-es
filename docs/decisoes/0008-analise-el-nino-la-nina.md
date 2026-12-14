@@ -1,0 +1,91 @@
+# 0008 — Método da análise da chuva com o El Niño e a La Niña
+
+- **Data:** 2026-12-14
+- **Status:** aceita (método); os resultados entram numa revisão desta ADR depois do notebook 03 (#100 e #101)
+- **Relação:** usa a série regional da [ADR 0006](0006-anomalias-regionais.md) e as convenções da [ADR 0004](0004-convencoes-de-agregacao.md); base das issues #97 (índice no banco), #98 (série sazonal), #99 (chuva diária e extremos), #100 (notebook) e #101 (resultados)
+
+## Contexto
+
+A pergunta do PO (11/12/2026) é se os ciclos de seca e de chuva intensa no ES acompanham os ciclos oficiais de El Niño e La Niña. O banco tem a chuva de 2006 a outubro de 2026, cerca de 20 estações chuvosas, com episódios marcantes: a crise hídrica de 2014 a 2016 (−28%, −40% e −25% no estado), a seca do Norte em 2023 (−41%) e o contraste regional de 2022.
+
+A pergunta é atual. Em dezembro de 2026 está em curso um El Niño muito forte: o CPC/NOAA mantém o status de *El Niño Advisory* desde meados do ano, e a OMM registrou intensidade muito forte entre agosto e outubro de 2026. A análise desta ADR é **retrospectiva**: mostra o que aconteceu no ES nos episódios anteriores e não é uma previsão para o verão de 2026/27, que nem está no banco.
+
+### Como o El Niño e a La Niña são medidos
+
+- **ONI (Oceanic Niño Index):** a média móvel de 3 meses das anomalias de temperatura da superfície do mar na região Niño 3.4 (5°N–5°S, 120°–170°W). Um episódio de El Niño (La Niña) é um período em que o índice fica acima de +0,5 °C (abaixo de −0,5 °C) por pelo menos 5 trimestres móveis seguidos.
+- **RONI (Relative Oceanic Niño Index):** desde 1º de fevereiro de 2026, é o índice **oficial** do CPC para o monitoramento e a previsão do ENSO (NWS, *Public Information Statement* 26-05). Parte das mesmas anomalias da região Niño 3.4, subtrai a anomalia média de toda a faixa tropical (20°N–20°S) e reescala o resultado para a amplitude do índice tradicional. O motivo: com o aquecimento do oceano tropical, a média de 30 anos usada pelo ONI fica defasada, e o RONI mede o que importa para a atmosfera, o contraste entre o Pacífico central e o resto dos trópicos. A mudança é **retroativa**: os episódios históricos são reclassificados pelo RONI.
+- **Diferença na nossa série:** pelos valores de novembro a janeiro das tabelas do CPC (consultadas em 14/12/2026), três verões mudam de fase entre os dois índices: 2016/17 (ONI −0,4, neutro; RONI −1,0, La Niña), 2019/20 (ONI 0,8, El Niño; RONI 0,2, neutro) e 2024/25 (ONI −0,4, neutro; RONI −1,1, La Niña). Os valores serão conferidos com o arquivo oficial na #97.
+
+### O que a literatura diz sobre o ES e o Sudeste
+
+- **O sinal muda com a estação.** Na primavera, o principal modo de variabilidade da chuva na América do Sul é um dipolo entre o centro-leste e o sudeste do continente, ligado ao ENSO; no verão, o modo principal tem forma parecida, mas não é fortemente ligado ao ENSO, e a chuva de verão no centro-leste do Brasil tem relação inversa com a da primavera (Grimm e Zilli). Na La Niña, por exemplo, a primavera tem chuva acima do normal no centro-leste do Brasil, mas em dezembro e janeiro a estrutura térmica dessa região passa a desfavorecer a chuva (Grimm, 2004). Grimm (2003) discute o peso dos processos regionais e da influência remota do Pacífico no efeito do El Niño sobre a monção de verão no Brasil.
+- **No ES, há tendência, mas não regra.** Um trabalho da UFES associa a La Niña ao deslocamento da Zona de Convergência do Atlântico Sul para o norte, com mais chuva e enchentes no ES. Em Linhares, 65% dos anos com chuva abaixo da média coincidiram com El Niño, e cerca de 40% dos anos acima da média, com La Niña (Salles et al., 2018). Outro trabalho da UFES analisou a crise hídrica de 2014 a 2016 à luz do ENSO (Bragança, 2024).
+- **Leitura:** o Sudeste fica numa faixa de transição entre o Sul (mais chuva com El Niño) e o Norte e o Nordeste (seca com El Niño). Espera-se, no máximo, uma tendência de El Niño mais seco e La Niña mais chuvosa no ES, irregular e dependente da estação. "O ENSO explica pouco da chuva do ES" é um resultado possível e legítimo.
+
+### Índices de extremos
+
+O padrão internacional é o conjunto de índices do ETCCDI (Expert Team on Climate Change Detection and Indices), calculados a partir da chuva diária: a maior chuva em um dia (Rx1day), o número de dias com 20 mm ou mais (R20mm) ou com um limiar escolhido pelo usuário (Rnnmm), a maior sequência de dias com menos de 1 mm (CDD) e o total nos dias com chuva (PRCPTOT). Na implementação de referência (ClimDex), um mês com mais de 3 dias em falha e um ano com mais de 15 dias em falha ficam sem valor.
+
+## Decisão
+
+1. **Índice:** o **RONI** é o índice principal, por ser o oficial desde fevereiro de 2026 e valer também para o histórico. O **ONI** entra como teste de sensibilidade, porque toda a literatura anterior a 2026 usou o ONI. A versão de cada índice (base ERSST) e a data do download ficam registradas na #97. Se a conclusão mudar de um índice para o outro, isso é um achado e será dito.
+2. **Fase de cada trimestre:** El Niño ou La Niña quando o trimestre faz parte de um episódio oficial (índice além de ±0,5 °C por pelo menos 5 trimestres móveis seguidos, como nas tabelas do CPC); neutro nos demais. O valor contínuo do índice também é guardado, para a correlação.
+3. **Períodos de comparação:**
+   - **Primavera** (outubro a dezembro), comparada com o índice de outubro a dezembro (OND) do mesmo ano;
+   - **Verão** (janeiro a março), comparado com o índice de janeiro a março (JFM) do mesmo ano;
+   - **Ano hidrológico** (outubro a setembro, rotulado como "2015/16"), para a visão dos ciclos de seca e de chuva ao longo da série, sem teste por fase.
+
+   Um período só tem valor quando todos os seus meses têm valor na série regional.
+4. **Unidades espaciais:** o estado e as 4 macrorregiões, com a série regional da ADR 0006 (anomalias por estação), para que a falha de uma estação não pareça seca.
+5. **Variáveis analisadas:**
+   - **Total do período**, como anomalia em relação à média dos mesmos meses (em %);
+   - **Rx1day**, a maior chuva em um dia;
+   - **R20mm**, dias com 20 mm ou mais (comparável com outros estudos);
+   - **R50mm**, dias com 50 mm ou mais (limiar mais ligado a enchentes e deslizamentos);
+   - **CDD**, a maior sequência de dias com menos de 1 mm.
+
+   Os índices diários são calculados por estação, no dia civil do horário de Vitória (ADR 0004), e resumidos por região a partir das estações válidas no período, com o número de estações registrado. As regras de completude do dia e de dias em falha dentro de uma sequência seca são decididas e testadas na #99, partindo das regras do ClimDex.
+6. **Estatística:**
+   - comparação das fases pela distribuição (mediana, intervalo interquartil e cada estação chuvosa mostrada como um ponto), e não só pela média;
+   - correlação de Spearman entre o índice e cada variável, por região e período;
+   - teste de permutação (10.000 permutações) para a diferença de medianas entre El Niño e La Niña;
+   - tamanho do efeito sempre ao lado do p-valor;
+   - como serão dezenas de testes (regiões × períodos × variáveis), os p-valores são corrigidos por Benjamini-Hochberg, e a leitura procura padrões coerentes entre regiões e variáveis, e não um p < 0,05 isolado;
+   - teste de robustez: repetir sem o episódio mais forte (2015/16), para ver se um único evento sustenta a conclusão.
+7. **Linguagem dos resultados:** "associação", e não "causa"; "variabilidade", e não "tendência"; e a palavra "exploratório" sempre que a amostra for pequena.
+
+## Alternativas consideradas
+
+- **ONI como índice principal:** foi o oficial até janeiro de 2026 e é o da literatura, mas o CPC o substituiu porque a média de 30 anos que ele usa fica defasada com o aquecimento dos trópicos. Fica como teste de sensibilidade.
+- **Ano civil:** corta a estação chuvosa ao meio e mistura, no mesmo ano, o fim de um episódio e o começo de outro.
+- **Estação chuvosa inteira (outubro a março) num bloco só:** se o efeito se inverte entre a primavera e o verão, como sugere a literatura, os dois se cancelam, e a análise concluiria "não há efeito" por erro de método.
+- **Só dezembro a fevereiro (DJF):** é o trimestre mais usado na literatura para o pico do ENSO, mas deixa de fora outubro e novembro, o início das chuvas, quando o sinal do ENSO na primavera é mais forte.
+- **Correlação de Pearson, regressão linear e teste t:** supõem relação linear ou distribuição normal, e são sensíveis a um único ano extremo (2015/16) numa amostra de cerca de 20. Spearman e permutação fazem menos suposições.
+- **SPI (Índice de Precipitação Padronizado):** é a referência para secas, mas exige ajustar uma distribuição a séries mais longas que as nossas. Fica como evolução.
+- **Incluir outros modos de variabilidade** (temperatura do Atlântico Sul, Oscilação Madden-Julian, Modo Anular Sul): influenciam a chuva do ES, mas ampliam a análise além do que 20 anos sustentam. Ficam registrados como limite.
+
+## Consequências
+
+- O banco ganha uma tabela com os índices oficiais (#97) e views da série sazonal (#98) e da chuva diária com os índices de extremos (#99), que alimentam o notebook 03 (#100).
+- Com cerca de 20 estações chuvosas e poucos episódios de cada fase, os resultados são exploratórios: mostram associações, sem poder estatístico para afirmar ausência de efeito.
+- Um único episódio forte pode dominar o resultado; por isso o teste sem 2015/16.
+- Os resultados não preveem o verão de 2026/27. Servem para dizer o que aconteceu no ES nos episódios anteriores e com que regularidade.
+- Os índices do CPC podem ser revistos nos meses mais recentes (o filtro aplicado aos dados do oceano altera os últimos valores por até dois meses); a data do download fica registrada.
+- **Revisão prevista:** com os resultados do notebook 03 (#101) e quando a série ganhar o verão de 2026/27.
+
+## Referências
+
+- BRAGANÇA, C. G. J. F. N. *Análise da influência dos fenômenos El Niño e La Niña na ocorrência de eventos climáticos de seca e enchente*. Dissertação (Mestrado em Engenharia Ambiental) — Universidade Federal do Espírito Santo, Vitória, 2024. Disponível em: <https://dspace5.ufes.br/handle/10/17963>.
+- CLIMATE PREDICTION CENTER (CPC/NOAA). *Oceanic Niño Index (ONI)*, ERSST v6. Disponível em: <https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/oni/v6/>. Acesso em: 14 dez. 2026.
+- CLIMATE PREDICTION CENTER (CPC/NOAA). *Relative Oceanic Niño Index (RONI)*. Disponível em: <https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/>. Acesso em: 14 dez. 2026.
+- CLIMATE PREDICTION CENTER (CPC/NOAA). *CPC adopts Relative Oceanic Niño Index (RONI) for reliable, responsive monitoring and tracking of ENSO*. Fev. 2026. Disponível em: <https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/announcement.php>.
+- CLIMATE PREDICTION CENTER (CPC/NOAA). *ENSO Diagnostic Discussion*, 12 nov. 2026. Disponível em: <https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml>.
+- ETCCDI. *Definitions of the 27 core indices*. Disponível em: <https://etccdi.pacificclimate.org/list_27_indices.shtml>.
+- GRIMM, A. M. The El Niño impact on the summer monsoon in Brazil: regional processes versus remote influences. *Journal of Climate*, v. 16, p. 263–280, 2003.
+- GRIMM, A. M. How do La Niña events disturb the summer monsoon system in Brazil? *Climate Dynamics*, v. 22, p. 123–138, 2004. DOI: 10.1007/s00382-003-0368-7.
+- GRIMM, A. M.; ZILLI, M. T. *Predictability of South American summer monsoon precipitation from previous conditions in spring*. 33rd Annual Climate Diagnostics and Prediction Workshop (CPC/NOAA). Disponível em: <https://cpc.ncep.noaa.gov/products/outreach/workshops/CDPW33/abstracts/agrimm-mzilli.shtml>.
+- NATIONAL WEATHER SERVICE. *Public Information Statement 26-05: implementing a Relative Oceanic Niño Index effective February 1, 2026*. 13 jan. 2026. Disponível em: <https://weather.gov/media/notification/pdf_2026/pns26-05_Relative_ONI.pdf>.
+- PCIC. *climdex.pcic* (implementação de referência dos índices do ETCCDI, regras de dias em falha). Disponível em: <https://rdrr.io/cran/climdex.pcic/src/R/climdex.r>.
+- SALLES, R. A. et al. Interferência dos fenômenos El Niño e La Niña no regime pluviométrico anual de Linhares, Espírito Santo. *SEAGRO: Anais de Semana Acadêmica do Curso de Agronomia do CCAE/UFES*, v. 2, n. 1, 2018. Disponível em: <https://periodicos.ufes.br/seagro/article/view/20714>.
+- UNIVERSIDADE FEDERAL DO ESPÍRITO SANTO. *Análise da influência do El Niño e La Niña na ocorrência de inundações no Estado do Espírito Santo*. Repositório institucional da UFES. Disponível em: <https://dspace4.ufes.br/items/4f3c8aee-55fe-4b4b-a973-0b880e9dff5d>.
+- WORLD METEOROLOGICAL ORGANIZATION. *El Niño/La Niña Update*, nov. 2026. Disponível em: <https://wmo.int/sites/default/files/2026-12/Factsheet-ENSO-Update-November-2026_en.pdf>.
