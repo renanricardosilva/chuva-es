@@ -264,3 +264,41 @@ WHERE (f.trimestre, f.mes_central) IN (('NDJ', DATE '2015-12-01'), ('DJF', DATE 
                                        ('NDJ', DATE '2024-12-01'), ('SON', DATE '2026-10-01'))
 ORDER BY i.codigo DESC, f.mes_central;
 
+-- 16. Fases do El Niño e da La Niña (#98): episódios desde 2006, por índice.
+--     Conferido em 15/12/2026 com uma implementação independente em Python (mesmos 16 episódios no RONI e 15 no
+--     ONI) e com as cores da tabela do RONI no site do CPC. Diferença conhecida: a La Niña de 2024/25 começa em MJJ
+--     2024 aqui (RONI -0,45 arredondado para -0,5) e em JJA 2024 na tabela (-0,4).
+SELECT indice, fase,
+       to_char(inicio_episodio, 'MM/YYYY') AS inicio,
+       to_char(fim_episodio, 'MM/YYYY')    AS fim,
+       count(*)                            AS trimestres,
+       max(abs(valor_1casa))               AS pico
+FROM vw_fase_enso
+WHERE fase <> 'Neutro'
+  AND fim_episodio >= DATE '2006-01-01'
+GROUP BY indice, fase, inicio_episodio, fim_episodio
+ORDER BY indice DESC, inicio_episodio;
+
+-- 17. Chuva por período (#98): períodos completos por região, e o verão de 2016 do estado conferido com a soma
+--     dos meses da vw_anomalia_mensal_regiao (as duas linhas devem ser iguais).
+SELECT nivel, regiao, periodo,
+       count(*) FILTER (WHERE anomalia_pct IS NOT NULL)      AS completos,
+       count(*)                                              AS total,
+       min(rotulo) FILTER (WHERE anomalia_pct IS NOT NULL)   AS primeiro,
+       max(rotulo) FILTER (WHERE anomalia_pct IS NOT NULL)   AS ultimo
+FROM vw_chuva_periodo_regiao
+GROUP BY nivel, regiao, periodo
+ORDER BY nivel DESC, regiao, periodo;
+
+SELECT 'view' AS origem,
+       round(chuva_mm::numeric, 1) AS chuva_mm, round(climatologia_mm::numeric, 1) AS media_mm,
+       round(anomalia_pct::numeric, 1) AS anomalia_pct
+FROM vw_chuva_periodo_regiao
+WHERE nivel = 'estado' AND periodo = 'verão' AND ano = 2016
+UNION ALL
+SELECT 'soma dos meses',
+       round(sum(chuva_mm)::numeric, 1), round(sum(climatologia_mm)::numeric, 1),
+       round((100 * (sum(chuva_mm) / sum(climatologia_mm) - 1))::numeric, 1)
+FROM vw_anomalia_mensal_regiao
+WHERE nivel = 'estado' AND mes BETWEEN DATE '2016-01-01' AND DATE '2016-03-01';
+

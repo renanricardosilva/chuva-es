@@ -99,6 +99,13 @@ Para os mapas, as views de `sql/05_views_espaciais.sql` ([ADR 0007](docs/decisoe
 | `vw_estacao_mapa` | estações com a situação no catálogo do INMET, a chuva média anual e os anos de dados |
 | `vw_anomalia_anual_macro_mapa` e `vw_anomalia_anual_estacao_mapa` | anomalia de cada ano por macrorregião e por estação, uma linha por ano |
 
+Para a análise da chuva com o El Niño e a La Niña, as views de `sql/06_views_enso.sql` ([ADR 0008](docs/decisoes/0008-analise-el-nino-la-nina.md)):
+
+| View | O que mostra |
+|---|---|
+| `vw_fase_enso` | fase de cada trimestre móvel pelo RONI e pelo ONI: El Niño ou La Niña quando o trimestre faz parte de um episódio oficial (5 trimestres seguidos além de ±0,5 °C), neutro nos demais |
+| `vw_chuva_periodo_regiao` | chuva e anomalia do estado e das macrorregiões na primavera (out a dez), no verão (jan a mar) e no ano hidrológico (out a set), com a fase do El Niño e da La Niña de cada primavera e verão |
+
 - **Modelo e decisões:** [ADR 0003](docs/decisoes/0003-modelo-de-dados.md) e [diagrama do modelo](docs/modelo-dados.md)
 - **Validação:** o banco reproduz o notebook de exploração ([resultados](docs/validacao-a612.md))
 
@@ -123,9 +130,10 @@ python -m etl.load_measurements
 python -m etl.load_indices
 psql -U postgres -d ambiental_es -f sql/04_views.sql
 psql -U postgres -d ambiental_es -f sql/05_views_espaciais.sql
+psql -U postgres -d ambiental_es -f sql/06_views_enso.sql
 ```
 
-**A ordem importa:** o `load_stations` cadastra a fonte INMET, de que o `03_estacoes_fora_do_catalogo.sql` precisa; o `load_municipalities` liga ao seu município todas as estações já cadastradas; e o `load_measurements` precisa das estações e das variáveis. O `load_indices` só precisa das tabelas. O `05_views_espaciais.sql` vem **sempre depois** do `04_views.sql`, que recria a view materializada da base e, com ela, apaga as views que dependem dela. Numa recarga dos dados, basta o `load_measurements`: ele mesmo atualiza a view materializada. Todos os passos são idempotentes: podem ser executados de novo sem duplicar dados. A carga das medições leva de 4 a 5 minutos. Rode os comandos um de cada vez, conferindo a saída de cada um: um erro no começo (uma senha digitada errada, por exemplo) faz os passos seguintes falharem em cascata. A receita foi testada pela última vez em 12/12/2026, num banco descartável criado do zero, e produziu o mesmo conteúdo do banco principal em 12 conferências, das medições às *views* de anomalia, ao controle de qualidade e às *views* dos mapas.
+**A ordem importa:** o `load_stations` cadastra a fonte INMET, de que o `03_estacoes_fora_do_catalogo.sql` precisa; o `load_municipalities` liga ao seu município todas as estações já cadastradas; e o `load_measurements` precisa das estações e das variáveis. O `load_indices` só precisa das tabelas. O `05_views_espaciais.sql` e o `06_views_enso.sql` vêm **sempre depois** do `04_views.sql`, que recria a view materializada da base e, com ela, apaga as views que dependem dela. Numa recarga dos dados, basta o `load_measurements`: ele mesmo atualiza a view materializada. Todos os passos são idempotentes: podem ser executados de novo sem duplicar dados. A carga das medições leva de 4 a 5 minutos. Rode os comandos um de cada vez, conferindo a saída de cada um: um erro no começo (uma senha digitada errada, por exemplo) faz os passos seguintes falharem em cascata. A receita foi testada pela última vez em 12/12/2026, num banco descartável criado do zero, e produziu o mesmo conteúdo do banco principal em 12 conferências, das medições às *views* de anomalia, ao controle de qualidade e às *views* dos mapas.
 
 ## Mapas no QGIS
 
