@@ -58,3 +58,70 @@ FROM tamanho;
 
 COMMENT ON VIEW vw_fase_enso IS
     'Fase do El Niño e da La Niña em cada trimestre móvel, por índice (ADR 0008): El Niño ou La Niña quando o trimestre faz parte de um episódio oficial (pelo menos 5 trimestres seguidos com o valor, em uma casa, em +0,5 °C ou mais ou em -0,5 °C ou menos); neutro nos demais. mes_central segue f_indice_climatico (DJF 2016 = 2016-01-01).';
+
+-- Chuva por período, por estado e macrorregião (ADR 0008, decisões 3 e 4), com a fase de cada período:
+--   primavera       = outubro a dezembro do ano, comparada com o trimestre OND do mesmo ano (mês central: nov);
+--   verão           = janeiro a março do ano, comparado com o trimestre JFM do mesmo ano (mês central: fev);
+--   ano hidrológico = outubro de um ano a setembro do seguinte (rótulo "2015/16"), sem fase: serve à visão dos
+--                     ciclos de seca e de chuva ao longo da série.
+-- Parte da série mensal regional da ADR 0006 (chuva_mm = razão média das estações × climatologia regional), para
+-- que a falha de uma estação não pareça seca. Um período só tem valor com todos os seus meses: incompleto, a
+-- chuva, a média e a anomalia ficam vazias, e n_meses mostra quantos meses havia.
+-- As colunas calculadas saem como double precision, como na vw_anomalia_mensal_regiao (limite do Power BI).
+CREATE OR REPLACE VIEW vw_chuva_periodo_regiao AS
+WITH mensal AS (
+    SELECT nivel, regiao, mes, mes_do_ano, chuva_mm, climatologia_mm
+    FROM vw_anomalia_mensal_regiao
+),
+periodo AS (
+    SELECT m.*, 'primavera'::text AS periodo, extract(year FROM m.mes)::int AS ano, 3 AS meses_esperados
+    FROM mensal AS m
+    WHERE m.mes_do_ano IN (10, 11, 12)
+    UNION ALL
+    SELECT m.*, 'verão'::text, extract(year FROM m.mes)::int, 3
+    FROM mensal AS m
+    WHERE m.mes_do_ano IN (1, 2, 3)
+    UNION ALL
+    -- o ano hidrológico começa em outubro: de janeiro a setembro, o mês pertence ao ano que começou no ano anterior
+    SELECT m.*, 'ano hidrológico'::text,
+           extract(year FROM m.mes)::int - CASE WHEN m.mes_do_ano < 10 THEN 1 ELSE 0 END, 12
+    FROM mensal AS m
+),
+agregado AS (
+    SELECT nivel, regiao, periodo, ano, meses_esperados,
+           count(*)             AS n_meses,
+           sum(chuva_mm)        AS chuva_mm,
+           sum(climatologia_mm) AS climatologia_mm
+    FROM periodo
+    GROUP BY nivel, regiao, periodo, ano, meses_esperados
+)
+SELECT a.nivel,
+       a.regiao,
+       a.periodo,
+       a.ano,
+       CASE WHEN a.periodo = 'ano hidrológico'
+            THEN a.ano::text || '/' || right((a.ano + 1)::text, 2)
+            ELSE a.ano::text
+       END                                                                         AS rotulo,
+       a.n_meses,
+       CASE WHEN a.n_meses = a.meses_esperados THEN a.chuva_mm END::double precision        AS chuva_mm,
+       CASE WHEN a.n_meses = a.meses_esperados THEN a.climatologia_mm END::double precision AS climatologia_mm,
+       CASE WHEN a.n_meses = a.meses_esperados
+            THEN 100 * (a.chuva_mm / NULLIF(a.climatologia_mm, 0) - 1)
+       END::double precision                                                       AS anomalia_pct,
+       r.valor::double precision AS roni,
+       r.fase                    AS fase_roni,
+       o.valor::double precision AS oni,
+       o.fase                    AS fase_oni
+FROM agregado AS a
+LEFT JOIN vw_fase_enso AS r
+       ON r.indice = 'RONI'
+      AND a.periodo <> 'ano hidrológico'
+      AND r.mes_central = make_date(a.ano, CASE WHEN a.periodo = 'primavera' THEN 11 ELSE 2 END, 1)
+LEFT JOIN vw_fase_enso AS o
+       ON o.indice = 'ONI'
+      AND a.periodo <> 'ano hidrológico'
+      AND o.mes_central = make_date(a.ano, CASE WHEN a.periodo = 'primavera' THEN 11 ELSE 2 END, 1);
+
+COMMENT ON VIEW vw_chuva_periodo_regiao IS
+    'Chuva do estado e das macrorregiões por período (ADR 0008): primavera (out a dez), verão (jan a mar) e ano hidrológico (out a set, rótulo 2015/16). Soma da série mensal regional (ADR 0006); só tem valor com todos os meses (n_meses mostra quantos havia). anomalia_pct = chuva sobre a média dos mesmos meses, em % (0 = igual à média). Primavera e verão trazem o RONI e o ONI do trimestre correspondente (OND e JFM) e a fase de cada um (vw_fase_enso).';
