@@ -1,7 +1,7 @@
 # 0008 — Método da análise da chuva com o El Niño e a La Niña
 
 - **Data:** 2026-12-14
-- **Status:** aceita (método); os resultados entram numa revisão desta ADR depois do notebook 03 (#100 e #101)
+- **Status:** aceita (método); revista em 2026-12-16 com as regras da chuva diária (#99); os resultados entram numa revisão depois do notebook 03 (#100 e #101)
 - **Relação:** usa a série regional da [ADR 0006](0006-anomalias-regionais.md) e as convenções da [ADR 0004](0004-convencoes-de-agregacao.md); base das issues #97 (índice no banco), #98 (série sazonal), #99 (chuva diária e extremos), #100 (notebook) e #101 (resultados)
 
 ## Contexto
@@ -72,6 +72,38 @@ O padrão internacional é o conjunto de índices do ETCCDI (Expert Team on Clim
 - Os resultados não preveem o verão de 2026/27. Servem para dizer o que aconteceu no ES nos episódios anteriores e com que regularidade.
 - Os índices do CPC podem ser revistos nos meses mais recentes (o filtro aplicado aos dados do oceano altera os últimos valores por até dois meses); a data do download fica registrada.
 - **Revisão prevista:** com os resultados do notebook 03 (#101) e quando a série ganhar o verão de 2026/27.
+
+## Revisão (16/12/2026): regras da chuva diária e dos índices de extremos (#99)
+
+### O que mudou
+
+A decisão 5 deixou para a #99 as regras da chuva diária. Antes de decidir, os dias foram medidos: dos 74.568 dias-estação da série, **85,3% têm todas as horas** com registro, 3,7% têm de 90% a 99%, 1,1% de 75% a 89%, 4,3% menos de 75% e 5,6% nenhuma hora. Até 2019, com o horário de verão, há 115 dias de 23 horas e 117 de 25 horas. Somar as 3,6 milhões de horas em dias leva cerca de 3 s.
+
+### Decisão
+
+1. **Dia válido:** todas as horas daquele dia com registro (23, 24 ou 25), e fora de um mês suspeito do controle de qualidade (ADR 0006). Estações automáticas costumam falhar justamente durante temporais (queda de energia, raio, sensor encharcado): as horas que faltam não são um sorteio, e um dia incompleto tenderia a subestimar a chuva forte.
+2. **Dia em falha numa sequência seca:** encerra a sequência, como na implementação de referência (ClimDex). O CDD só pode sair menor do que o real, nunca inventar uma estiagem.
+3. **Período válido** (regras do ClimDex): nenhum mês com mais de 3 dias em falha e, no ano hidrológico, no máximo 15 dias em falha no total.
+4. **Meses suspeitos:** os seus dias contam como falha. Sem isso, o zero falso de Nova Venécia em março de 2021 viraria uma estiagem de 31 dias.
+5. **Técnicas (decididas por Claude e registradas aqui):** a sequência seca é contada dentro do período, para que os períodos sejam comparáveis; a chuva diária é uma **view materializada**, atualizada pelo `etl/load_measurements.py` como a mensal (ADR 0007).
+
+### Resultados (16/12/2026)
+
+- **Amostra:** para o estado, os extremos têm 18 verões, 18 primaveras e 11 anos hidrológicos válidos, contra 20, 19 e 19 na série de anomalias. Vitória não tem nenhuma primavera válida depois de 2019.
+- **Conferências:** o CDD da primavera de 2019 em Vitória (15 dias, de 8 a 22/12, encerrado por uma falha) bateu com a contagem à mão; o verão de 2021 de Nova Venécia saiu inválido; as consultas levam de 0,4 a 0,6 s.
+- **Maior chuva diária da série:** 281,8 mm em Alfredo Chaves, em 30/11/2012. O valor é isolado no espaço (a segunda maior do estado naquele dia foi 77,6 mm), mas o perfil horário é de um temporal real, com dois pulsos (até 42,6 mm/h às 8h e 67 mm/h às 12h) ao longo de cerca de 16 horas, e não de um defeito de sensor. Fica mantido como plausível, sem confirmação externa.
+- **Mimoso do Sul (22 e 23/03/2024):** a enchente aparece nas estações vizinhas (Presidente Kennedy, 146,6 mm e 81,4 mm em dois dias; Alegre, 144,6 mm e 51,2 mm), mas fora do topo da série: o epicentro não tem estação do INMET, e a maior chuva em um dia divide um evento de dois dias.
+
+### Alternativas consideradas
+
+- **Dia válido com 90% das horas ou mais:** recuperaria 3,7% dos dias, mas arriscaria subestimar os extremos nos dias de temporal. Pode ser testado como sensibilidade no notebook 03.
+- **Pular os dias em falha numa sequência seca:** inventaria estiagens quando o dia em falha foi chuvoso.
+- **Calcular os índices sobre a chuva horária, sem materializar o dia:** cada consulta levaria cerca de 3 s a mais.
+
+### Consequências
+
+- A análise dos extremos tem amostra menor que a das anomalias, sobretudo no ano hidrológico.
+- **Evolução prevista:** o Rx5day (maior acumulado em 5 dias), que capta melhor enchentes de vários dias, como a de Mimoso do Sul.
 
 ## Referências
 

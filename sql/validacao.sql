@@ -302,3 +302,17 @@ SELECT 'soma dos meses',
 FROM vw_anomalia_mensal_regiao
 WHERE nivel = 'estado' AND mes BETWEEN DATE '2016-01-01' AND DATE '2016-03-01';
 
+-- 18. Chuva diária e índices de extremos (#99), conferidos em 16/12/2026.
+--     Esperado: 74.568 dias-estação, 63.595 com todas as horas; Nova Venécia (A623) com o verão de 2021 inválido
+--     (março suspeito, zero falso, ADR 0006); Vitória (A612) na primavera de 2019 com CDD de 15 dias (8 a 22/12,
+--     encerrado por uma falha em 23/12, conferido à mão) e Rx1day de 200,6 mm (13/11/2019).
+SELECT count(*) AS dias_estacao, count(*) FILTER (WHERE completo) AS dias_completos
+FROM vw_chuva_diaria_estacao;
+
+SELECT codigo, periodo, rotulo, dias_validos, dias_em_falha, meses_com_falha, valido,
+       round(rx1day_mm::numeric, 1) AS rx1day_mm, cdd_dias
+FROM vw_extremos_periodo_estacao
+WHERE (codigo = 'A623' AND periodo = 'verão' AND ano = 2021)
+   OR (codigo = 'A612' AND periodo = 'primavera' AND ano = 2019)
+ORDER BY codigo;
+

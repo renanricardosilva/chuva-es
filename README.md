@@ -105,6 +105,9 @@ Para a análise da chuva com o El Niño e a La Niña, as views de `sql/06_views_
 |---|---|
 | `vw_fase_enso` | fase de cada trimestre móvel pelo RONI e pelo ONI: El Niño ou La Niña quando o trimestre faz parte de um episódio oficial (5 trimestres seguidos além de ±0,5 °C), neutro nos demais |
 | `vw_chuva_periodo_regiao` | chuva e anomalia do estado e das macrorregiões na primavera (out a dez), no verão (jan a mar) e no ano hidrológico (out a set), com a fase do El Niño e da La Niña de cada primavera e verão |
+| `vw_chuva_diaria_estacao` | chuva de cada dia por estação, no dia civil de Vitória, com as horas do dia (23 ou 25 no horário de verão) e se o dia está completo; **view materializada**, atualizada pelo `load_measurements` |
+| `vw_extremos_periodo_estacao` | índices de extremos do ETCCDI por estação e período: maior chuva em um dia (Rx1day), dias com 20 e 50 mm ou mais (R20mm, R50mm) e maior sequência de dias secos (CDD), com as regras de falha do ClimDex |
+| `vw_extremos_periodo_regiao` | os mesmos índices por macrorregião (média das estações válidas) e para o estado (média das macrorregiões) |
 
 - **Modelo e decisões:** [ADR 0003](docs/decisoes/0003-modelo-de-dados.md) e [diagrama do modelo](docs/modelo-dados.md)
 - **Validação:** o banco reproduz o notebook de exploração ([resultados](docs/validacao-a612.md))
