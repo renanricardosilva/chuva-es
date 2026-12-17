@@ -6,7 +6,7 @@
 
 *Página 1 do painel no Power BI (história de usuário 2), aberta na média do estado.*
 
-![Painel de chuva do ES: chuva de cada mês de 2026 e acumulado do ano comparados com a média do período, com a anomalia de +19%](docs/img/painel-pagina-2.png)
+![Painel de chuva do ES: chuva de cada mês de 2026 e acumulado do ano comparados com a média do período, com a anomalia de +18% até novembro](docs/img/painel-pagina-2.png)
 
 *Página 2 (histórias de usuário 1 e 3): cada ano comparado com a média do período, aberta em 2026 no estado.*
 
