@@ -25,12 +25,14 @@ UPSERT_MEASUREMENT = text("""
 
 INMET_DIR = Path('data/raw/inmet')
 
-# A chuva mensal por estação é uma view materializada (sql/04_views.sql): precisa ser atualizada depois de cada
-# carga, senão o painel e os mapas mostram os dados antigos. Na primeira carga ela ainda não existe.
-MATVIEW = 'vw_chuva_mensal_estacao'
+# A chuva mensal (sql/04_views.sql) e a diária (sql/06_views_enso.sql) por estação são views materializadas:
+# precisam ser atualizadas depois de cada carga, senão o painel, os mapas e a análise mostram os dados antigos.
+# Na primeira carga elas ainda não existem.
+MATVIEWS = {
+    'vw_chuva_mensal_estacao': 'sql/04_views.sql',
+    'vw_chuva_diaria_estacao': 'sql/06_views_enso.sql',
+}
 MATVIEW_EXISTS = text("SELECT EXISTS (SELECT 1 FROM pg_matviews WHERE matviewname = :name);")
-REFRESH_MATVIEW = text(f'REFRESH MATERIALIZED VIEW {MATVIEW};')
-ANALYZE_MATVIEW = text(f'ANALYZE {MATVIEW};')  # estatísticas atualizadas para o planejador
 
 SUMMARY = text("""
     SELECT e.codigo, e.nome,
@@ -83,12 +85,13 @@ def main():
         print(f'[{i}/{len(paths)}] {path.name}: {count} linhas')
 
     with engine.begin() as conn:
-        if conn.execute(MATVIEW_EXISTS, {'name': MATVIEW}).scalar():
-            conn.execute(REFRESH_MATVIEW)
-            conn.execute(ANALYZE_MATVIEW)
-            print(f'\n{MATVIEW} atualizada (REFRESH MATERIALIZED VIEW e ANALYZE).')
-        else:
-            print(f'\n{MATVIEW} ainda não existe: será criada por sql/04_views.sql.')
+        for matview, script in MATVIEWS.items():
+            if conn.execute(MATVIEW_EXISTS, {'name': matview}).scalar():
+                conn.execute(text(f'REFRESH MATERIALIZED VIEW {matview};'))
+                conn.execute(text(f'ANALYZE {matview};'))  # estatísticas atualizadas para o planejador
+                print(f'\n{matview} atualizada (REFRESH MATERIALIZED VIEW e ANALYZE).')
+            else:
+                print(f'\n{matview} ainda não existe: será criada por {script}.')
 
     elapsed = time.perf_counter() - start
     print(f'\nArquivos carregados: {len(paths)}')
