@@ -71,10 +71,11 @@ table 'Chuva mensal (estação)'
 		mode: import
 		source =
 				let
-				  Origem = PostgreSQL.Database("localhost", "ambiental_es"),
-				  #"Navegação 1" = Origem{[Schema = "public", Item = "vw_chuva_mensal_estacao"]}[Data]
+				  // A vw_chuva_mensal_estacao é materializada, e o conector de PostgreSQL não lista views materializadas
+				  // na navegação: por isso, a leitura é por consulta nativa (ADR 0007, revisão de 17/12/2026).
+				  Origem = PostgreSQL.Database("localhost", "ambiental_es", [Query = "SELECT * FROM public.vw_chuva_mensal_estacao"])
 				in
-				  #"Navegação 1"
+				  Origem
 
 	annotation PBI_ResultType = Table
 
