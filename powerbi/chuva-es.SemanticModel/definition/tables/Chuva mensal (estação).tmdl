@@ -19,8 +19,6 @@ table 'Chuva mensal (estação)'
 
 		annotation SummarizationSetBy = Automatic
 
-		annotation UnderlyingDateTimeDataType = Date
-
 	column total_mm
 		dataType: double
 		lineageTag: f0e88552-d727-458c-8c4c-657a09b49823
