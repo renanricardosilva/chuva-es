@@ -7,7 +7,7 @@
 
 | Canal | Cobertura | Resolução | Atualização | Permite automação? | Acesso |
 |---|---|---|---|---|---|
-| Portal de dados históricos | Estações automáticas do Brasil, desde 2000 (A612: desde 2006) | Horária | Até 31/10/2026 (ano corrente parcial) *(testado)* | Não: o servidor recusa acesso por script *(testado)* | Download manual de ZIP anual, sem cadastro |
+| Portal de dados históricos | Estações automáticas do Brasil, desde 2000 (A612: desde 2006) | Horária | Até o fim do mês anterior: 31/10/2026 na consulta de 13/11 e 30/11/2026 na de 17/12 (ano corrente parcial) *(testado)* | Não: o servidor recusa acesso por script *(testado)* | Download manual de ZIP anual, sem cadastro |
 | BDMEP | Estações automáticas e convencionais do Brasil (data mais antiga: não verificada) | Horária, diária ou mensal | Quase em tempo real: dados de cerca de 1 h antes do processamento *(testado)* | Não: formulário, confirmação por e-mail, fila, um pedido por vez, link de 48 h *(testado)* | Formulário com e-mail; ZIP com o período pedido, enviado por link temporário |
 | Tabela de dados das estações (TEMPO) | Estações automáticas e convencionais, por estado | Horária, todas as variáveis | Tempo quase real: em 14/11 às ~11:48 (local), último registro às 11:00 local (14:00 UTC) *(testado)* | Não: página protegida por reCAPTCHA *(testado)* | Na tela, sem cadastro; CSV gerado no navegador; até 6 meses por consulta |
 | API (apitempo) | Lista de estações automáticas sem token; dados horários por estação apenas com token *(segundo fontes de terceiros)* | Horária e diária *(segundo fontes de terceiros)* | Não verificada (requer token) | Sim, é o canal previsto para acesso programático, mas exige token | Token solicitado ao INMET; canal de solicitação não confirmado em fonte oficial |
@@ -17,7 +17,7 @@
 ### Portal de dados históricos
 - O [portal](https://portal.inmet.gov.br/dadoshistoricos) lista um arquivo ZIP por ano; cada ZIP traz um CSV por estação automática do Brasil.
 - Cada CSV tem 8 linhas de metadados (região, código, coordenadas, data de fundação da estação) antes do cabeçalho das colunas; os registros são horários, em UTC. O formato está detalhado no [notebook de exploração](../notebooks/01-exploracao-vitoria.ipynb).
-- Atraso de publicação: em 13/11/2026, o dado mais recente era de 31/10/2026, cerca de duas semanas antes *(testado)*.
+- Atraso de publicação: em 13/11/2026, o dado mais recente era de 31/10/2026, cerca de duas semanas antes *(testado)*. Em 17/12/2026, o portal já trazia novembro inteiro, até 30/11/2026 *(testado)*; a data em que novembro foi publicado não foi verificada. As duas consultas são compatíveis com uma publicação mensal, do mês fechado, mas isso não foi confirmado com o INMET.
 - Acesso automatizado: a [sonda da Sprint 1](../.github/workflows/sonda-inmet.yml) mostrou que o servidor recusa requisições feitas por script (a partir do GitHub Actions e do próprio computador), enquanto o navegador funciona normalmente. O bloqueio depende do tipo de cliente, não da origem *(testado; ver [retrospectiva da Sprint 1](retrospectivas/sprint-01.md))*.
 - Conclusão: canal adequado para a **carga histórica**, feita manualmente uma vez; inadequado para a **atualização diária**, por exigir download manual e ter atraso de semanas.
 

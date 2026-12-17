@@ -303,7 +303,7 @@ FROM vw_anomalia_mensal_regiao
 WHERE nivel = 'estado' AND mes BETWEEN DATE '2016-01-01' AND DATE '2016-03-01';
 
 -- 18. Chuva diária e índices de extremos (#99), conferidos em 16/12/2026.
---     Esperado: 74.568 dias-estação, 63.595 com todas as horas; Nova Venécia (A623) com o verão de 2021 inválido
+--     Esperado: 74.898 dias-estação, 63.772 com todas as horas (série até 30/11/2026, conferida em 17/12/2026; o último dia fica com 21 horas, pela borda do UTC); Nova Venécia (A623) com o verão de 2021 inválido
 --     (março suspeito, zero falso, ADR 0006); Vitória (A612) na primavera de 2019 com CDD de 15 dias (8 a 22/12,
 --     encerrado por uma falha em 23/12, conferido à mão) e Rx1day de 200,6 mm (13/11/2019).
 SELECT count(*) AS dias_estacao, count(*) FILTER (WHERE completo) AS dias_completos

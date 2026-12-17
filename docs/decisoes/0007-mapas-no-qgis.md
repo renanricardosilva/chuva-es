@@ -1,7 +1,7 @@
 # 0007 — Mapas da chuva no QGIS
 
 - **Data:** 2026-12-07
-- **Status:** aceita; complementada em 2026-12-12 pelas cores, classes e temas dos três mapas e pela view materializada (ver [Revisão](#revisão-12122026-os-três-mapas-e-o-desempenho))
+- **Status:** aceita; complementada em 2026-12-12 pelas cores, classes e temas dos três mapas e pela view materializada (ver [Revisão](#revisão-12122026-os-três-mapas-e-o-desempenho)); em 2026-12-17, pela leitura da view materializada no Power BI (ver [Revisão](#revisão-17122026-o-power-bi-e-a-view-materializada))
 - **Relação:** aplica a [ADR 0004](0004-convencoes-de-agregacao.md) aos mapas; implementada nas views de `sql/05_views_espaciais.sql` (#85) e no projeto `qgis/chuva-es.qgs` (#86)
 
 ## Contexto
@@ -113,6 +113,27 @@ Os três mapas da Etapa 5 ficaram prontos (#78, #79 e #80), e com eles as escolh
 
 - O `04_views.sql` recria a view materializada com `CASCADE`, apagando também as views espaciais: depois dele, é preciso rodar sempre o `05_views_espaciais.sql` (receita do README).
 - Uma carga de dados por outro caminho que não o `load_measurements.py` precisa ser seguida de `REFRESH MATERIALIZED VIEW vw_chuva_mensal_estacao;` e `ANALYZE vw_chuva_mensal_estacao;`.
-- O painel do Power BI fica mais rápido na atualização, sem mudança nos números.
+- O painel do Power BI fica mais rápido na atualização, sem mudança nos números. *(Não testado em 12/12: na primeira atualização, em 17/12, o painel não encontrou a view. Ver a revisão de 17/12/2026.)*
 - O mapa do layout guarda uma imagem em cache: depois de mudar o `@ano_mapa`, é preciso atualizar o layout.
 - **Evoluções previstas:** a camada das estações da anomalia (1,5 s) pode ser otimizada se incomodar; um quadro de detalhe com Trindade e Martim Vaz; mapas de outros anos (2014, 2016, 2022, 2023) a partir do mesmo layout.
+
+## Revisão (17/12/2026): o Power BI e a view materializada
+
+### Contexto
+
+Na primeira atualização do painel depois desta ADR, com os dados de novembro de 2026 (#109), a tabela "Chuva mensal (estação)" falhou com o erro "A chave não correspondia a nenhuma linha na tabela". O Power BI lia a `vw_chuva_mensal_estacao` pela navegação do conector de PostgreSQL, e esse conector lista as tabelas e as views comuns, mas não as views materializadas. É uma limitação conhecida, com pedido aberto no fórum de ideias da Microsoft. O painel não era atualizado desde 12/12, e os dados guardados no arquivo esconderam o problema.
+
+### Decisão (PO, 17/12/2026)
+
+A tabela "Chuva mensal (estação)" passa a ler a view por **consulta nativa**: `PostgreSQL.Database("localhost", "ambiental_es", [Query = "SELECT * FROM public.vw_chuva_mensal_estacao"])`. O banco não muda.
+
+### Alternativas consideradas
+
+- **View comum por cima da materializada** (a materializada renomeada para `mv_chuva_mensal_estacao`, e a `vw_chuva_mensal_estacao` como `SELECT *` dela): o painel não mudaria, e qualquer ferramenta enxergaria a view. Ficou para depois, porque mexeria no `04_views.sql`, na carga, no README e na receita, e o Power BI é hoje a única ferramenta com essa limitação.
+- **Mudar a tabela do painel para outra view comum:** descartada, porque mudaria as colunas do modelo e as medidas.
+
+### Consequências
+
+- Na primeira atualização, o Power BI pede a aprovação da consulta nativa.
+- Toda view materializada que o painel passar a ler precisa do mesmo ajuste. Se forem várias, a alternativa da view comum por cima passa a valer a pena (evolução prevista).
+- Depois de mudar uma view usada pelo painel, a conferência inclui **atualizar o painel**, e não só medir as consultas no `psql` e no QGIS.

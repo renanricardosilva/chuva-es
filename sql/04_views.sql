@@ -2,7 +2,7 @@
 -- Views para o consumo dos dados (Power BI e análises), conforme a ADR 0004.
 -- Idempotente: recria todas as views com a definição atual.
 --
--- A base, vw_chuva_mensal_estacao, é uma view MATERIALIZADA: guarda o resultado pronto (2.457 linhas), em vez
+-- A base, vw_chuva_mensal_estacao, é uma view MATERIALIZADA: guarda o resultado pronto (2.468 linhas, com a série até 30/11/2026), em vez
 -- de agregar as 3,6 milhões de medições horárias a cada consulta (ADR 0007, revisão de 12/12/2026). Ela é
 -- atualizada pelo etl/load_measurements.py no fim de cada carga (REFRESH MATERIALIZED VIEW).
 -- Para recriá-la, ela é apagada com CASCADE, o que apaga também as views que dependem dela, inclusive as de

@@ -19,8 +19,6 @@ table 'Chuva mensal (estação)'
 
 		annotation SummarizationSetBy = Automatic
 
-		annotation UnderlyingDateTimeDataType = Date
-
 	column total_mm
 		dataType: double
 		lineageTag: f0e88552-d727-458c-8c4c-657a09b49823
@@ -71,10 +69,11 @@ table 'Chuva mensal (estação)'
 		mode: import
 		source =
 				let
-				  Origem = PostgreSQL.Database("localhost", "ambiental_es"),
-				  #"Navegação 1" = Origem{[Schema = "public", Item = "vw_chuva_mensal_estacao"]}[Data]
+				  // A vw_chuva_mensal_estacao é materializada, e o conector de PostgreSQL não lista views materializadas
+				  // na navegação: por isso, a leitura é por consulta nativa (ADR 0007, revisão de 17/12/2026).
+				  Origem = PostgreSQL.Database("localhost", "ambiental_es", [Query = "SELECT * FROM public.vw_chuva_mensal_estacao"])
 				in
-				  #"Navegação 1"
+				  Origem
 
 	annotation PBI_ResultType = Table
 

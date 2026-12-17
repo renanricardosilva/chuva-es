@@ -25,6 +25,20 @@ Os índices vêm de dois arquivos de texto do Climate Prediction Center (CPC/NOA
 - **Atualização:** o CPC publica um valor novo por mês, e os dos últimos dois meses ainda podem mudar. Para atualizar, baixe os arquivos com a data nova no nome e ajuste os caminhos em `etl/load_indices.py`; a carga substitui os valores que mudaram.
 - **Tabelas na web, para conferência:** [RONI](https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni) e [ONI](https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/oni/v6/). Elas mostram uma casa decimal, arredondada do valor completo.
 
+## CSVs anuais do INMET (não versionados)
+
+As medições horárias de chuva e temperatura vêm dos CSVs do portal de dados históricos do INMET, lidos por `etl/load_measurements.py`. Os detalhes do canal (formato, atraso, bloqueio de scripts) estão no [levantamento dos canais do INMET](../../docs/levantamento-canais-inmet.md).
+
+- **Fonte:** <https://portal.inmet.gov.br/dadoshistoricos>, um ZIP por ano, com um CSV por estação automática do Brasil. O download é manual: o portal recusa acesso por script, e o projeto não contorna essa proteção ([ADR 0002](../../docs/decisoes/0002-acesso-aos-dados.md)).
+- **Onde salvar:** em `data/raw/inmet/`, só os CSVs das estações do ES (nomes que começam com `INMET_SE_ES_`). Com a série de 2006 a 30/11/2026, são 213 arquivos.
+- **Obtidos em:** o ano de 2026, até 30/11/2026, em 17/12/2026; os anos de 2006 a 2025, na carga histórica da Etapa 2.
+- **Horário:** os registros estão em UTC. O dia de Vitória (UTC−3) vai das 03:00 UTC de um dia às 02:59 UTC do dia seguinte, e as views fazem essa conversão. Por isso, **o último dia do ano corrente fica sempre incompleto, com 21 horas**, até a carga seguinte: as três horas que faltam estão no arquivo do mês seguinte. Na carga de novembro, o 31/10/2026 passou de 21 para 24 horas (completo em 7 das 11 estações), e o 30/11/2026 ficou com 21 horas em todas *(conferido em 17/12/2026)*.
+- **Atualização do ano corrente** (feita em 17/12/2026, #109):
+  1. baixe o ZIP do ano corrente e extraia os CSVs do ES;
+  2. tire de `data/raw/inmet/` os arquivos antigos do ano (guarde-os, por exemplo, em `data/raw/inmet_ate_31-10-2026/`) e ponha os novos no lugar. Não deixe os dois na pasta: a carga lê os arquivos em ordem alfabética, e o antigo (`..._A_31-10-2026.CSV`) viria depois do novo (`..._A_30-11-2026.CSV`), sobrescrevendo com a versão anterior os valores que o INMET tenha revisto;
+  3. rode `python -m etl.load_measurements`. A carga substitui as horas que já estavam no banco, acrescenta as novas e atualiza as duas views materializadas (mensal e diária). Com os 213 arquivos, levou 281 s;
+  4. confira os números de referência antes e depois (consultas do `sql/validacao.sql`) e atualize os que estão no README.
+
 ## Malha municipal do IBGE (não versionada)
 
 As geometrias dos municípios vêm de `data/raw/ibge/ES_Municipios_2025.shp`, lido por `etl/load_municipalities.py`. Por ser dado bruto, o arquivo não fica no repositório. Para reproduzir a carga:

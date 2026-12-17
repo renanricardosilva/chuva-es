@@ -107,7 +107,7 @@
             "tooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sobre os dados. Médias mensais de 2006 a out/2026, calculadas com os meses que têm pelo menos 75% das horas registradas e com no mínimo 5 anos por estação. A rede tem 13 estações automáticas do INMET, distribuídas de forma desigual: algumas regiões dependem de uma ou duas. A média do estado é a média simples das 4 macrorregiões, e não a chuva sobre todo o território. A macrorregião Metropolitana inclui as microrregiões serranas, e a Central Sul não tem estação. Estes valores não substituem as normais climatológicas do INMET (períodos de 30 anos). Diferenças de poucos milímetros entre meses estão dentro da variação natural de um ano para outro.'"
+                  "Value": "'Sobre os dados. Médias mensais de 2006 a nov/2026, calculadas com os meses que têm pelo menos 75% das horas registradas e com no mínimo 5 anos por estação. A rede tem 13 estações automáticas do INMET, distribuídas de forma desigual: algumas regiões dependem de uma ou duas. A média do estado é a média simples das 4 macrorregiões, e não a chuva sobre todo o território. A macrorregião Metropolitana inclui as microrregiões serranas, e a Central Sul não tem estação. Estes valores não substituem as normais climatológicas do INMET (períodos de 30 anos). Diferenças de poucos milímetros entre meses estão dentro da variação natural de um ano para outro.'"
                 }
               }
             }

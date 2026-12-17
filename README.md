@@ -6,7 +6,7 @@
 
 *Página 1 do painel no Power BI (história de usuário 2), aberta na média do estado.*
 
-![Painel de chuva do ES: chuva de cada mês de 2026 e acumulado do ano comparados com a média do período, com a anomalia de +19%](docs/img/painel-pagina-2.png)
+![Painel de chuva do ES: chuva de cada mês de 2026 e acumulado do ano comparados com a média do período, com a anomalia de +18% até novembro](docs/img/painel-pagina-2.png)
 
 *Página 2 (histórias de usuário 1 e 3): cada ano comparado com a média do período, aberta em 2026 no estado.*
 
@@ -78,7 +78,7 @@ Banco PostgreSQL/PostGIS (`ambiental_es`) num modelo dimensional (esquema estrel
 | `dim_fonte` | instituições que fornecem os dados |
 | `f_indice_climatico` e `dim_indice` | índices do El Niño e da La Niña (RONI, o oficial, e ONI), do CPC/NOAA, por trimestre móvel ([ADR 0008](docs/decisoes/0008-analise-el-nino-la-nina.md)) |
 
-Conteúdo atual: medições de chuva e temperatura de **2006 a 31/10/2026** (3.578.640 linhas) e os índices RONI e ONI de **1950 a out/2026** (922 trimestres móveis cada).
+Conteúdo atual: medições de chuva e temperatura de **2006 a 30/11/2026** (3.594.480 linhas) e os índices RONI e ONI de **1950 a out/2026** (922 trimestres móveis cada).
 
 Para o painel, as medições horárias são agregadas em *views* (`sql/04_views.sql`), conforme as regras das ADRs [0004](docs/decisoes/0004-convencoes-de-agregacao.md), [0005](docs/decisoes/0005-media-estadual.md) e [0006](docs/decisoes/0006-anomalias-regionais.md):
 
@@ -161,7 +161,7 @@ Três mapas da chuva no ES, num projeto QGIS (`qgis/chuva-es.qgs`) ligado ao ban
 
 - [x] Etapa 0 — Fundação: repositório, documentação e sonda do INMET
 - [x] Etapa 1 — Entendimento dos dados (estação Vitória - A612)
-- [x] Etapa 2 — Extração e transformação (ETL) *— série de 2006 a out/2026, nos dois formatos de arquivo do INMET*
+- [x] Etapa 2 — Extração e transformação (ETL) *— série de 2006 a nov/2026, nos dois formatos de arquivo do INMET*
 - [x] Etapa 3 — Modelagem e banco de dados
 - [ ] Etapa 4 — Robô diário de verificação e atualização *— suspensa: a API do INMET exige um Acordo de Cooperação Técnica, que não será buscado nesta gestão ([ADR 0002](docs/decisoes/0002-acesso-aos-dados.md#revisão-28112026))*
 - [x] Etapa 5 — Mapas no QGIS *— rede de estações, chuva média anual e anomalia de um ano ([ADR 0007](docs/decisoes/0007-mapas-no-qgis.md))*
@@ -171,7 +171,7 @@ Três mapas da chuva no ES, num projeto QGIS (`qgis/chuva-es.qgs`) ligado ao ban
 
 ## Status
 
-🚧 Em construção — os dados do INMET de 2006 a out/2026 estão num banco PostgreSQL/PostGIS, ligados aos municípios e às regiões do ES, e o **painel no Power BI** tem duas páginas: em que meses chove mais e menos, no estado e em cada região (história de usuário 2), e como cada ano se compara com a média do período, mês a mês e no acumulado (histórias 1 e 3). Três **mapas no QGIS** mostram a rede de estações, a chuva média e a anomalia de um ano.
+🚧 Em construção — os dados do INMET de 2006 a nov/2026 estão num banco PostgreSQL/PostGIS, ligados aos municípios e às regiões do ES, e o **painel no Power BI** tem duas páginas: em que meses chove mais e menos, no estado e em cada região (história de usuário 2), e como cada ano se compara com a média do período, mês a mês e no acumulado (histórias 1 e 3). Três **mapas no QGIS** mostram a rede de estações, a chuva média e a anomalia de um ano.
 
 - **Destaques:**
   - [painel no Power BI](powerbi/) (prints no topo): chuva média de cada mês, meses mais chuvosos e mais secos e comparação entre as regiões, na página 1; chuva de cada ano contra a média, com a anomalia em destaque, na página 2;
