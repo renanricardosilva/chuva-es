@@ -1,7 +1,7 @@
 # 0004 — Convenções de agregação das medições
 
 - **Data:** 2026-11-22
-- **Status:** aceita; complementada em 2026-12-10 pela validação cruzada dos métodos de preenchimento (ver [Revisão](#revisão-10122026-validação-cruzada-dos-métodos-de-preenchimento))
+- **Status:** aceita; complementada em 2026-12-10 pela validação cruzada dos métodos de preenchimento (ver [Revisão](#revisão-10122026-validação-cruzada-dos-métodos-de-preenchimento)); em 2026-12-18, pelo teste de machine learning (ver [Revisão](#revisão-18122026-machine-learning-no-preenchimento))
 - **Relação:** complementa a [ADR 0003](0003-modelo-de-dados.md); baseada nos achados da [validação do banco](../validacao-a612.md); implementada nas views de `sql/04_views.sql` (#30)
 
 ## Contexto
@@ -88,7 +88,7 @@ Entre as evoluções previstas estava o preenchimento de falhas pelas estações
 - **IDW:** tem o menor RMSE geral, por 0,5 mm, mas o viés regional torna as regiões secas sistematicamente mais chuvosas, que é o erro mais perigoso para o monitoramento de estiagem.
 - **Regra por período** (IDW no chuvoso, ponderação regional no seco): RMSE de cerca de 54 mm, um ganho de cerca de 1,4 mm, medido com os mesmos dados usados para escolher a regra (portanto otimista) e com uma regra a mais para manter.
 - **Um método por região:** as diferenças entre os métodos em cada região são pequenas, e escolher o melhor de cada uma olhando os mesmos testes arrisca premiar a sorte da amostra.
-- **Aprendizado de máquina:** em teste na #89, com a mesma estrutura de validação e um ano inteiro deixado de fora a cada rodada.
+- **Aprendizado de máquina:** em teste na #89, com a mesma estrutura de validação e um ano inteiro deixado de fora a cada rodada. *(Resultado: empate; ver a revisão de 18/12/2026.)*
 
 ### Limites
 
@@ -96,3 +96,38 @@ Entre as evoluções previstas estava o preenchimento de falhas pelas estações
 - O experimento é **mensal**; os resultados não valem automaticamente para totais diários.
 - A rede tem 13 estações, de 24 a 313 km de distância entre si, e as de série curta (Ecoporanga, 67 testes) têm métricas menos confiáveis.
 - O empate entre o IDW e a ponderação regional não passou por um teste de significância.
+
+## Revisão (18/12/2026): machine learning no preenchimento
+
+### O que mudou
+
+O [notebook 04](../../notebooks/04-machine-learning-preenchimento.ipynb) (#89) testou um modelo de *gradient boosting* (`HistGradientBoostingRegressor`, do scikit-learn) contra os métodos da revisão anterior. O modelo estima a anomalia do mês que falta a partir das anomalias das vizinhas e das distâncias até elas, das médias da região e do IDW, do mês do ano e da estação, e a converte em mm pela média da estação.
+
+A validação deixa **um ano inteiro de fora** a cada rodada (21 rodadas, 2.178 testes): o modelo treina com os outros anos e estima o ano escondido, sem ver nenhum mês dele. As médias seguem o uso real: a da estação estimada sai sem o próprio ano, e as das vizinhas ficam com a série inteira, menos o ano de teste nas linhas de treino. Os métodos de referência foram recalculados nos mesmos testes e reproduzem o notebook 02. Os hiperparâmetros foram fixados antes de rodar. A diferença de RMSE ganhou um intervalo de 95% reamostrando os anos (2.000 vezes).
+
+### Resultado
+
+| Método | RMSE (mm) | Viés (mm) | Ganho sobre a climatologia |
+|---|---|---|---|
+| Climatologia | 87,4 | 0,0 | — |
+| IDW | 55,6 | +2,3 | 36% |
+| Razão normal (macrorregião) | 61,6 | −2,0 | 30% |
+| **Ponderação regional** | **56,1** | −1,0 | 36% |
+| Gradient boosting | 56,5 | −0,6 | 35% |
+
+- **Empate:** o modelo erra 0,4 mm a mais que a ponderação regional, com intervalo de 95% de −1,6 a +2,4 mm. No período chuvoso, 1,1 mm a mais (−1,8 a +4,0); no seco, 1,0 mm a menos (−2,5 a +0,4). Nenhuma diferença passa do acaso.
+- O modelo não tem viés regional (de −2,2 a +0,4 mm por macrorregião), como a ponderação regional.
+- **Lição de método:** a primeira execução tirava o ano de teste também das médias das vizinhas, mais rígido que o uso real. A ponderação regional foi a 58,4 mm, e o modelo pareceu ganhar por 5,4%. A conferência com o notebook 02 mostrou o erro, corrigido antes da conclusão.
+
+### Decisão
+
+A **ponderação regional continua sendo o método** de preenchimento (decisão 1 da revisão de 10/12/2026). O modelo não erra menos e traz custos: uma dependência nova, um treino a refazer sempre que a rede muda e uma estimativa mais difícil de explicar a quem usa o dado.
+
+### Alternativas consideradas
+
+- **Adotar o modelo no período seco**, onde ele erra 2,6% menos: a diferença não passa do acaso e exigiria manter dois métodos.
+- **Ajustar os hiperparâmetros:** exigiria validação aninhada e dificilmente mudaria o empate, porque o modelo já recebe a ponderação regional como variável e não encontra correção que se repita.
+
+### Evolução prevista
+
+O machine learning tem espaço quando recebe **informação que os métodos clássicos não usam**: chuva estimada por satélite (CHIRPS, GPM IMERG), reanálise (ERA5) e relevo. Um teste com essas variáveis é a evolução natural desta revisão.
