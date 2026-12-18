@@ -63,6 +63,7 @@ O painel compara o ano atual (ou um ano escolhido) com a série histórica, por 
 - **Banco de dados** PostgreSQL/PostGIS com estações, municípios e regiões
 - **Mapas no QGIS** do estado e distribuição da chuva
 - **Painel no Power BI** com análises regionalizadas
+- **Análises em notebooks:** a chuva com o El Niño e a La Niña e a escolha do método de preenchimento de falhas
 
 ## Banco de dados
 
@@ -150,6 +151,20 @@ Três mapas da chuva no ES, num projeto QGIS (`qgis/chuva-es.qgs`) ligado ao ban
 - **Abrir o projeto:** a conexão é feita pelo serviço `chuva_es`, sem senha no projeto ([docs/ambiente.md](docs/ambiente.md#qgis)). Cada layout segue um tema do mapa.
 - **Outros anos da anomalia:** troque a variável do projeto `ano_mapa` (*Projeto → Propriedades → Variáveis*) e atualize o layout; a simbologia, os rótulos e o título acompanham.
 
+## A chuva e o El Niño e a La Niña
+
+![Anomalia do total de chuva no Espírito Santo em cada primavera e cada verão de 2007 a 2026, com as barras coloridas pela fase do RONI: as primaveras de El Niño de 2014, 2015 e 2023 estão entre as mais secas](docs/img/enso-primavera-verao.png)
+
+*Chuva de cada primavera (out a dez) e verão (jan a mar) no estado, comparada com a média do período e colorida pela fase do RONI, o índice oficial do CPC/NOAA desde 2026.*
+
+As secas e as chuvas intensas no ES acompanham o El Niño e a La Niña? A análise de 2006 a 2026 ([notebook 03](notebooks/03-secas-chuvas-intensas-enso.ipynb), método na [ADR 0008](docs/decisoes/0008-analise-el-nino-la-nina.md)) compara o total de chuva e quatro índices de extremos do padrão ETCCDI/ClimDex (maior chuva em um dia, dias com 20 e com 50 mm ou mais e maior sequência seca), no estado e nas quatro macrorregiões.
+
+- **O sinal aponta para seca com El Niño.** As primaveras e os verões com El Niño tenderam a ter menos chuva, menos dias de chuva forte e veranicos mais longos: 45 das 50 correlações (5 variáveis, 5 regiões e 2 estações do ano) têm esse sinal. No estado, a mediana das primaveras de El Niño ficou 44 pontos percentuais abaixo da das primaveras de La Niña.
+- **Mas o sinal é estatisticamente frágil.** Nenhum teste passa na correção para múltiplos testes (Benjamini-Hochberg): com 5 primaveras e 5 verões de El Niño, 20 anos não bastam para afirmar. Parte do sinal vem da seca de 2015/16; sem ela, a diferença da primavera no estado cai pela metade.
+- **Os resultados mais robustos**, que se mantêm com o ONI e sem 2015/16: veranicos mais longos na primavera do Norte e menos dias de chuva acima de 50 mm no verão da Central.
+- **Os ciclos:** o ano hidrológico (out a set) mais seco foi 2015/16 (−47%), no meio de três anos secos seguidos, de 2014/15 a 2016/17 (a crise hídrica); de 2008/09 a 2011/12, foram quatro anos chuvosos seguidos.
+- **Para a gestão:** é um sinal de atenção, e não uma previsão. A análise mostra o que aconteceu nos episódios de 2006 a 2026, e não o que vai acontecer no verão de 2026/27.
+
 ## Fonte dos dados
 
 - [INMET — dados históricos das estações automáticas](https://portal.inmet.gov.br/dadoshistoricos)
@@ -175,6 +190,7 @@ Três mapas da chuva no ES, num projeto QGIS (`qgis/chuva-es.qgs`) ligado ao ban
 
 - **Destaques:**
   - [painel no Power BI](powerbi/) (prints no topo): chuva média de cada mês, meses mais chuvosos e mais secos e comparação entre as regiões, na página 1; chuva de cada ano contra a média, com a anomalia em destaque, na página 2;
+  - [a chuva e o El Niño e a La Niña](#a-chuva-e-o-el-niño-e-a-la-niña): sinal coerente de primaveras e verões mais secos com El Niño, mas estatisticamente frágil em 20 anos ([notebook 03](notebooks/03-secas-chuvas-intensas-enso.ipynb), [ADR 0008](docs/decisoes/0008-analise-el-nino-la-nina.md));
   - [mapas no QGIS](#mapas-no-qgis): a rede de estações, a chuva média anual e a anomalia de 2015, com o mapa da anomalia parametrizado pelo ano;
   - [validação cruzada dos métodos de preenchimento de falhas](notebooks/02-validacao-cruzada-preenchimento.ipynb): 2.171 testes; a ponderação regional (as 3 estações mais próximas) foi o método recomendado ([revisão da ADR 0004](docs/decisoes/0004-convencoes-de-agregacao.md#revisão-10122026-validação-cruzada-dos-métodos-de-preenchimento));
   - [método das anomalias](docs/decisoes/0006-anomalias-regionais.md) para a série regional ano a ano, com controle de qualidade por consistência espacial;
@@ -183,4 +199,4 @@ Três mapas da chuva no ES, num projeto QGIS (`qgis/chuva-es.qgs`) ligado ao ban
   - [machine learning no preenchimento de falhas](notebooks/04-machine-learning-preenchimento.ipynb): gradient boosting contra a ponderação regional, deixando um ano inteiro de fora a cada rodada; empate (56,5 contra 56,1 mm de RMSE, intervalo de 95% incluindo o zero), e a ponderação regional continua sendo o método ([revisão da ADR 0004](docs/decisoes/0004-convencoes-de-agregacao.md#revisão-18122026-machine-learning-no-preenchimento));
   - [validação do banco](docs/validacao-a612.md): o banco reproduz o notebook de exploração;
   - [exploração dos dados de Vitória, 2021–2025](notebooks/01-exploracao-vitoria.ipynb): leitura dos arquivos do INMET, análise de completude, investigação das falhas da estação e primeiras análises da chuva.
-- **Próximos passos:** definidos no planejamento da Sprint 7. Candidatos no backlog: a análise da chuva anual comparada com os ciclos de El Niño e La Niña, o teste de aprendizado de máquina no preenchimento de falhas (#89), a identidade visual da plataforma de painéis (fundo claro ou escuro) e o climograma (chuva e temperatura).
+- **Próximos passos:** definidos no planejamento da Sprint 8. Candidatos no backlog: a identidade visual da plataforma de painéis (fundo claro ou escuro), o climograma (chuva e temperatura), a remoção das tabelas sem uso do painel (#112), a primavera de 2026 na análise do El Niño (com dezembro e o RONI de OND) e o índice Rx5day.
