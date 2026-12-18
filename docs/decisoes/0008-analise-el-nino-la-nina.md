@@ -1,7 +1,7 @@
 # 0008 — Método da análise da chuva com o El Niño e a La Niña
 
 - **Data:** 2026-12-14
-- **Status:** aceita (método); revista em 2026-12-16 com as regras da chuva diária (#99); os resultados entram numa revisão depois do notebook 03 (#100 e #101)
+- **Status:** aceita (método); revista em 2026-12-16 com as regras da chuva diária (#99); resultados registrados em 2026-12-18 (ver [Revisão](#revisão-18122026-resultados-da-análise))
 - **Relação:** usa a série regional da [ADR 0006](0006-anomalias-regionais.md) e as convenções da [ADR 0004](0004-convencoes-de-agregacao.md); base das issues #97 (índice no banco), #98 (série sazonal), #99 (chuva diária e extremos), #100 (notebook) e #101 (resultados)
 
 ## Contexto
@@ -104,6 +104,43 @@ A decisão 5 deixou para a #99 as regras da chuva diária. Antes de decidir, os 
 
 - A análise dos extremos tem amostra menor que a das anomalias, sobretudo no ano hidrológico.
 - **Evolução prevista:** o Rx5day (maior acumulado em 5 dias), que capta melhor enchentes de vários dias, como a de Mimoso do Sul.
+
+## Revisão (18/12/2026): resultados da análise
+
+### O que mudou
+
+O [notebook 03](../../notebooks/03-secas-chuvas-intensas-enso.ipynb) (#100) aplicou o método desta ADR à série de 2006 a 30/11/2026, executado em 17/12/2026 (RONI e ONI baixados em 14/12/2026). Pelo RONI, a amostra do estado tem 5 primaveras de El Niño, 11 de La Niña e 3 neutras, e 5 verões de El Niño, 10 de La Niña e 5 neutros.
+
+### Resultados
+
+| Achado | Números (cenário RONI) |
+|---|---|
+| Nenhum teste passa na correção de Benjamini-Hochberg | 0 de 50 Spearman e 0 de 50 diferenças de medianas com q < 0,05, nos três cenários; menor q = 0,17 |
+| Sinal coerente de seca com El Niño | 45 de 50 correlações com o sinal "mais seco" (primavera 21 de 25, verão 24 de 25) |
+| Estado, total | Spearman −0,30 na primavera e −0,40 no verão; mediana das primaveras de El Niño 44 pontos percentuais abaixo da das de La Niña |
+| Peso de 2015/16 | sem o episódio, a diferença da primavera no estado cai de −44 para −22 pontos (p de 0,07 para 0,43) |
+| Mais robustos (com o ONI e sem 2015/16) | CDD da primavera no Norte (ρ = 0,58); R50mm do verão na Central (ρ = −0,63); R20mm do verão no Norte (ρ = −0,50); total do verão na Central (ρ = −0,41) |
+| Ciclos (ano hidrológico) | 2015/16 o mais seco (−47%), na sequência seca de 2014/15 a 2016/17 (−32% em média); sequência chuvosa de 2008/09 a 2011/12 (+20%) |
+
+- **A inversão entre a primavera e o verão** descrita por Grimm para o centro-leste do Brasil não apareceu: as duas estações apontam para seca com El Niño. Isso não a descarta no ES; só diz que ela não aparece nestes 20 anos.
+- **O ONI conta a mesma história**, com correlações parecidas ou um pouco mais fracas.
+- A coerência entre regiões não é um teste à parte: as regiões compartilham os anos, e o estado é a média das macrorregiões.
+
+### Decisão
+
+1. **O resultado é comunicado como sinal de atenção, e não como previsão nem como causa:** em 20 anos, primaveras e verões com El Niño tenderam a ser mais secos no ES, com menos dias de chuva forte e veranicos mais longos; o padrão é coerente, mas estatisticamente frágil e em parte apoiado na seca de 2015/16.
+2. **Na comunicação, a falta de significância é apresentada como falta de evidência, e não como ausência de efeito.**
+3. **A análise é refeita** quando dezembro de 2026 e o RONI de OND de 2026 estiverem publicados, para incluir a primavera de 2026, em pleno El Niño muito forte.
+
+### Alternativas consideradas
+
+- **Apresentar só os resultados significativos:** não haveria nenhum, e o padrão coerente entre regiões e variáveis, que é a informação mais útil, ficaria de fora.
+- **Apresentar os p-valores sem correção** (8 diferenças de medianas com p < 0,05): seria escolher os resultados depois de vê-los, com 50 testes por tipo.
+
+### Consequências
+
+- O README ganha a seção da análise, com o gráfico das primaveras e dos verões por fase.
+- **Evolução prevista:** a primavera de 2026 com dezembro e o RONI de OND; o índice Rx5day (chuva acumulada em 5 dias, que captaria eventos como o de Mimoso do Sul em 2024); uma série mais longa, com estações convencionais ou pluviômetros de outras redes, para dar poder aos testes; e índices do Atlântico Sul, que também mexem com a chuva do ES.
 
 ## Referências
 
