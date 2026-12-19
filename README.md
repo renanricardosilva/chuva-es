@@ -183,10 +183,11 @@ As secas e as chuvas intensas no ES acompanham o El Niño e a La Niña? A análi
 - [ ] Etapa 6 — Do QGIS ao código (PostGIS)
 - [ ] Etapa 7 — Painel no Power BI *— páginas 1 e 2 prontas (histórias de usuário 1, 2 e 3); a história 4 está suspensa (ADR 0002)*
 - [ ] Etapa 8 — Validação e aplicação
+- [x] Análises complementares *— a chuva e o El Niño e a La Niña ([ADR 0008](docs/decisoes/0008-analise-el-nino-la-nina.md)) e o machine learning no preenchimento de falhas ([ADR 0004](docs/decisoes/0004-convencoes-de-agregacao.md#revisão-18122026-machine-learning-no-preenchimento)), na Sprint 7*
 
 ## Status
 
-🚧 Em construção — os dados do INMET de 2006 a nov/2026 estão num banco PostgreSQL/PostGIS, ligados aos municípios e às regiões do ES, e o **painel no Power BI** tem duas páginas: em que meses chove mais e menos, no estado e em cada região (história de usuário 2), e como cada ano se compara com a média do período, mês a mês e no acumulado (histórias 1 e 3). Três **mapas no QGIS** mostram a rede de estações, a chuva média e a anomalia de um ano.
+🚧 Em construção — os dados do INMET de 2006 a nov/2026 estão num banco PostgreSQL/PostGIS, ligados aos municípios e às regiões do ES, e o **painel no Power BI** tem duas páginas: em que meses chove mais e menos, no estado e em cada região (história de usuário 2), e como cada ano se compara com a média do período, mês a mês e no acumulado (histórias 1 e 3). Três **mapas no QGIS** mostram a rede de estações, a chuva média e a anomalia de um ano. Duas **análises em notebooks** mostram a relação da chuva com o El Niño e a La Niña e testam o machine learning no preenchimento de falhas, e uma **apostila** explica os conceitos e as decisões do projeto ([docs/apostila/](docs/apostila/)).
 
 - **Destaques:**
   - [painel no Power BI](powerbi/) (prints no topo): chuva média de cada mês, meses mais chuvosos e mais secos e comparação entre as regiões, na página 1; chuva de cada ano contra a média, com a anomalia em destaque, na página 2;
