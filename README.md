@@ -110,7 +110,7 @@ Para a análise da chuva com o El Niño e a La Niña, as views de `sql/06_views_
 | `vw_extremos_periodo_estacao` | índices de extremos do ETCCDI por estação e período: maior chuva em um dia (Rx1day), dias com 20 e 50 mm ou mais (R20mm, R50mm) e maior sequência de dias secos (CDD), com as regras de falha do ClimDex |
 | `vw_extremos_periodo_regiao` | os mesmos índices por macrorregião (média das estações válidas) e para o estado (média das macrorregiões) |
 
-- **Modelo e decisões:** [ADR 0003](docs/decisoes/0003-modelo-de-dados.md) e [diagrama do modelo](docs/modelo-dados.md)
+- **Modelo e decisões:** [ADR 0003](docs/decisoes/0003-modelo-de-dados.md) e [diagrama do modelo](docs/modelo-dados.md); a camada final e o contrato de consumo do banco, em transição para o dbt: [ADR 0009](docs/decisoes/0009-dbt-e-contrato-da-camada-final.md)
 - **Validação:** o banco reproduz o notebook de exploração ([resultados](docs/validacao-a612.md))
 
 ### Como recriar do zero
