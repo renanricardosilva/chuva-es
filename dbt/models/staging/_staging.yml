@@ -1,0 +1,34 @@
+# Modelos da camada de entrada: uma view por fonte usada pela cadeia da chuva.
+# Só arrumam nomes e tipos; nenhuma regra de negócio entra aqui (ADR 0009, decisão 2).
+# Os testes de qualidade chegam com a #119 e as descrições completas com a #120.
+version: 2
+
+models:
+  - name: stg_ambiental__medicoes
+    description: Medições horárias das estações, com o horário de Vitória ao lado do UTC.
+    columns:
+      - name: data_hora_local
+        description: Data e hora no horário de Vitória (America/Sao_Paulo), base dos meses e dias da ADR 0004.
+
+  - name: stg_ambiental__variaveis
+    description: Variáveis medidas (a chuva é o código precipitacao).
+
+  - name: stg_ambiental__estacoes
+    description: Estações de monitoramento, com latitude e longitude em graus.
+    columns:
+      - name: latitude
+        description: Latitude em graus decimais (SIRGAS 2000).
+      - name: longitude
+        description: Longitude em graus decimais (SIRGAS 2000).
+
+  - name: stg_ambiental__fontes
+    description: Instituições que fornecem os dados.
+
+  - name: stg_ambiental__municipios
+    description: Municípios do ES, sem a geometria.
+
+  - name: stg_ambiental__microrregioes
+    description: Microrregiões de planejamento do ES.
+
+  - name: stg_ambiental__macrorregioes
+    description: Macrorregiões de planejamento do ES.

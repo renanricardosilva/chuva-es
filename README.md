@@ -139,6 +139,22 @@ psql -U postgres -d ambiental_es -f sql/06_views_enso.sql
 
 **A ordem importa:** o `load_stations` cadastra a fonte INMET, de que o `03_estacoes_fora_do_catalogo.sql` precisa; o `load_municipalities` liga ao seu município todas as estações já cadastradas; e o `load_measurements` precisa das estações e das variáveis. O `load_indices` só precisa das tabelas. O `05_views_espaciais.sql` e o `06_views_enso.sql` vêm **sempre depois** do `04_views.sql`, que recria a view materializada da base e, com ela, apaga as views que dependem dela. Numa recarga dos dados, basta o `load_measurements`: ele mesmo atualiza a view materializada. Todos os passos são idempotentes: podem ser executados de novo sem duplicar dados. A carga das medições leva de 4 a 5 minutos. Rode os comandos um de cada vez, conferindo a saída de cada um: um erro no começo (uma senha digitada errada, por exemplo) faz os passos seguintes falharem em cascata. A receita foi testada pela última vez em 12/12/2026, num banco descartável criado do zero, e produziu o mesmo conteúdo do banco principal em 12 conferências, das medições às *views* de anomalia, ao controle de qualidade e às *views* dos mapas.
 
+### Camada final com o dbt (em construção)
+
+A camada final do banco está migrando para o [dbt](https://docs.getdbt.com/), conforme a [ADR 0009](docs/decisoes/0009-dbt-e-contrato-da-camada-final.md). O projeto fica na pasta `dbt/`: as tabelas carregadas acima são as **fontes**, declaradas com descrição e aviso de dado velho, e os modelos ficam em esquemas próprios do banco (`staging` por enquanto; `intermediate` e `marts` nas próximas entregas). Até a paridade com as views, as duas camadas convivem.
+
+Depois dos passos acima, com o ambiente virtual ativo:
+
+```
+cd dbt
+dbt debug
+dbt build
+dbt source freshness
+cd ..
+```
+
+O `dbt debug` confere a conexão; o `dbt build` cria os modelos (e, quando houver, roda os testes); o `dbt source freshness` avisa se a última medição carregada está velha demais (aviso com 45 dias, erro com 75). A conexão está em `dbt/profiles.yml`, sem senha: os valores vêm das variáveis de ambiente `PGHOST`, `PGPORT`, `PGUSER` e `PGDATABASE`, com o banco local como padrão, e a senha vem da `PGPASSWORD` ou, se ela não existir, do `pgpass.conf` do PostgreSQL. Para usar o banco de teste, defina antes `$env:PGDATABASE = "ambiental_es_teste"`. Os comandos precisam ser rodados dentro da pasta `dbt/`, onde está o `profiles.yml`.
+
 ## Mapas no QGIS
 
 Três mapas da chuva no ES, num projeto QGIS (`qgis/chuva-es.qgs`) ligado ao banco pelas views espaciais. As escolhas de cor, de classe e de desempenho estão na [ADR 0007](docs/decisoes/0007-mapas-no-qgis.md).

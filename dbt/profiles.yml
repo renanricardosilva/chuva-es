@@ -1,0 +1,17 @@
+# Conexão do dbt com o banco (ADR 0009, decisão 5).
+# Sem senha aqui: cada valor vem de uma variável de ambiente, com um padrão para o banco local.
+# A senha vem da variável PGPASSWORD ou, se ela não existir, do pgpass.conf do PostgreSQL
+# (no Windows, %APPDATA%\postgresql\pgpass.conf), o mesmo arquivo que o QGIS usa.
+# Para usar o banco de teste: $env:PGDATABASE = "ambiental_es_teste"
+chuva_es:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('PGHOST', 'localhost') }}"
+      port: "{{ env_var('PGPORT', '5432') | as_number }}"
+      user: "{{ env_var('PGUSER', 'postgres') }}"
+      password: "{{ env_var('PGPASSWORD', '') }}"
+      dbname: "{{ env_var('PGDATABASE', 'ambiental_es') }}"
+      schema: staging
+      threads: 4

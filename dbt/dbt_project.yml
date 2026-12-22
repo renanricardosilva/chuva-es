@@ -1,0 +1,20 @@
+# Projeto dbt do banco ambiental_es (ADR 0009).
+# Rode os comandos dentro desta pasta: o dbt usa o profiles.yml daqui.
+name: chuva_es
+version: "1.0.0"
+profile: chuva_es
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+clean-targets: ["target", "dbt_packages"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  chuva_es:
+    # Camada de entrada: uma view por fonte, só com nomes e tipos arrumados
+    staging:
+      +schema: staging
+      +materialized: view

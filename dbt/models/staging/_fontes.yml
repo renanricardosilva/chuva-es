@@ -1,0 +1,53 @@
+# Fontes do dbt: as tabelas do banco carregadas pelo etl/ e pelos scripts sql/01 a 03 (ADR 0003).
+# O dbt só lê estas tabelas; quem as escreve continua sendo a carga.
+version: 2
+
+sources:
+  - name: ambiental
+    description: >
+      Tabelas de fatos e dimensões do banco ambiental_es, no esquema public,
+      conforme a ADR 0003 (docs/modelo-dados.md).
+    schema: public
+    tables:
+      # Fatos
+      - name: f_medicao
+        description: >
+          Medições horárias das estações em UTC, no formato longo: uma linha por estação, variável
+          e hora. Valor nulo indica hora sem registro. Carregada pelo etl/load_measurements.py.
+        config:
+          # O INMET publica os dados de um mês por volta da metade do mês seguinte: a última medição
+          # chega a ter uns 45 dias logo antes da carga. Mais que isso indica carga atrasada.
+          loaded_at_field: data_hora_utc
+          freshness:
+            warn_after: {count: 45, period: day}
+            error_after: {count: 75, period: day}
+
+      - name: f_indice_climatico
+        description: >
+          Valor de cada índice climático (RONI e ONI) por trimestre móvel. mes_central é o mês do meio
+          do trimestre, no ano usado pelo CPC (ADR 0008). Carregada pelo etl/load_indices.py.
+        config:
+          # O CPC publica cada trimestre uns 5 dias depois do fim dele, quando o mês central já tem
+          # uns 65 dias; antes da publicação seguinte, chega a uns 95.
+          loaded_at_field: "mes_central::timestamp"
+          freshness:
+            warn_after: {count: 100, period: day}
+            error_after: {count: 130, period: day}
+
+      # Dimensões (sem aviso de dado velho: mudam pouco e não têm data de carga)
+      - name: dim_fonte
+        description: "Instituições que fornecem os dados (ex.: INMET, IBGE, CPC/NOAA)."
+      - name: dim_variavel
+        description: Variáveis medidas, com unidade e forma de agregação (soma ou média).
+      - name: dim_estacao
+        description: >
+          Pontos de monitoramento de qualquer fonte; o código é único dentro de cada fonte.
+          Geometria em SIRGAS 2000 (EPSG 4674).
+      - name: dim_municipio
+        description: Municípios do ES; id_municipio é o código IBGE de 7 dígitos.
+      - name: dim_microrregiao
+        description: Microrregiões de planejamento do Espírito Santo, cada uma dentro de uma macrorregião.
+      - name: dim_macrorregiao
+        description: Macrorregiões de planejamento do Espírito Santo.
+      - name: dim_indice
+        description: Índices climáticos de grande escala (RONI e ONI, do CPC/NOAA), conforme a ADR 0008.
