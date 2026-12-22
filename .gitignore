@@ -231,3 +231,10 @@ sql/rascunho*.sql
 
 # QGIS: cópia de segurança que o QGIS grava ao salvar o projeto (o .qgd, com as posições dos rótulos, é versionado)
 qgis/*.qgs~
+
+# dbt (ADR 0009): artefatos gerados a cada execução
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/.user.yml
+logs/

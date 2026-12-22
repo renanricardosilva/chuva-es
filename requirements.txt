@@ -1,8 +1,21 @@
-pandas>=3.1
-scikit-learn>=1.9
-matplotlib>=3.11
-ipykernel>=7.4
-psycopg[binary]>=3.3
-sqlalchemy>=2.1
-python-dotenv>=1.2
-geopandas>=1.2
+# Dependências do projeto, com versões fixadas (promessa da retrospectiva da Sprint 7).
+# Testadas no Python 3.14 (Windows). Para atualizar uma versão: troque aqui, rode
+# `pip install -r requirements.txt`, teste a receita do README e registre no PR.
+
+# Dados e análise
+pandas==3.1.1
+scikit-learn==1.10.0
+matplotlib==3.11.2
+geopandas==1.2.0
+
+# Banco de dados e cargas
+psycopg[binary]==3.3.9
+sqlalchemy==2.1.8
+python-dotenv==1.2.4
+
+# Transformações e testes da camada final (ADR 0009)
+dbt-core==1.12.8
+dbt-postgres==1.11.0
+
+# Notebooks
+ipykernel==7.4.0
