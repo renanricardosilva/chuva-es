@@ -1,0 +1,29 @@
+# O contrato da camada final, versão 1 (ADR 0009, decisão 3).
+# Mudança de forma só por PR que atualize a ADR e avise os consumidores (painel, boletim e ar-saude-es).
+# Os testes chegam com a #119 e a descrição completa de cada coluna, com a #120.
+version: 2
+
+models:
+  - name: estacoes
+    description: Uma linha por estação, com a fonte, a situação no catálogo, o município, a micro e a macrorregião e as coordenadas.
+
+  - name: chuva_mensal_estacao
+    description: >
+      Estação × mês: chuva total (mm), horas com registro, horas do mês, completude, classe e o resultado do
+      controle de qualidade (situacao_qc nula quando o mês não é avaliado: excluído ou sem climatologia).
+      Equivale à vw_chuva_mensal_estacao, com as colunas do controle de qualidade a mais.
+
+  - name: climatologia_mensal_regiao
+    description: >
+      Nível (estado, macro e microrregião) × região × mês do calendário: chuva média (mm), número de estações e
+      de anos. Equivale à vw_climatologia_mensal_regiao.
+
+  - name: anomalia_mensal_estacao
+    description: >
+      Estação × mês: chuva (mm), climatologia da estação (mm), razão (1 = normal) e classe, com a marca de mês
+      suspeito. Equivale à vw_anomalia_mensal_estacao, com a coluna suspeito a mais.
+
+  - name: anomalia_mensal_regiao
+    description: >
+      Nível (estado e macrorregião) × região × mês: razão, chuva e climatologia (mm), acumulado do ano e a sua
+      razão. Equivale à vw_anomalia_mensal_regiao.

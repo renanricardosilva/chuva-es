@@ -141,7 +141,15 @@ psql -U postgres -d ambiental_es -f sql/06_views_enso.sql
 
 ### Camada final com o dbt (em construção)
 
-A camada final do banco está migrando para o [dbt](https://docs.getdbt.com/), conforme a [ADR 0009](docs/decisoes/0009-dbt-e-contrato-da-camada-final.md). O projeto fica na pasta `dbt/`: as tabelas carregadas acima são as **fontes**, declaradas com descrição e aviso de dado velho, e os modelos ficam em esquemas próprios do banco (`staging` por enquanto; `intermediate` e `marts` nas próximas entregas). Até a paridade com as views, as duas camadas convivem.
+A camada final do banco está migrando para o [dbt](https://docs.getdbt.com/), conforme a [ADR 0009](docs/decisoes/0009-dbt-e-contrato-da-camada-final.md). O projeto fica na pasta `dbt/`: as tabelas carregadas acima são as **fontes**, declaradas com descrição e aviso de dado velho, e os modelos ficam em três esquemas próprios do banco:
+
+| Esquema | O que tem |
+|---|---|
+| `staging` | uma view por fonte, só com nomes e tipos arrumados |
+| `intermediate` | as etapas das regras: chuva mensal (tabela, no lugar da view materializada), climatologia, anomalia e controle de qualidade por estação |
+| `marts` | **o contrato**, as tabelas que o painel, o boletim e o ar-saude-es podem ler: `estacoes`, `chuva_mensal_estacao`, `climatologia_mensal_regiao`, `anomalia_mensal_estacao` e `anomalia_mensal_regiao` |
+
+As tabelas de `marts` reproduzem as views do `sql/04_views.sql`: a paridade (mesmas linhas, mesma soma, diferença máxima zero) é conferida pelo `sql/paridade_dbt.sql`. Até todos os consumidores migrarem, as duas camadas convivem.
 
 Depois dos passos acima, com o ambiente virtual ativo:
 
@@ -151,9 +159,10 @@ dbt debug
 dbt build
 dbt source freshness
 cd ..
+psql -U postgres -d ambiental_es -P pager=off -f sql/paridade_dbt.sql
 ```
 
-O `dbt debug` confere a conexão; o `dbt build` cria os modelos (e, quando houver, roda os testes); o `dbt source freshness` avisa se a última medição carregada está velha demais (aviso com 45 dias, erro com 75). A conexão está em `dbt/profiles.yml`, sem senha: os valores vêm das variáveis de ambiente `PGHOST`, `PGPORT`, `PGUSER` e `PGDATABASE`, com o banco local como padrão, e a senha vem da `PGPASSWORD` ou, se ela não existir, do `pgpass.conf` do PostgreSQL. Para usar o banco de teste, defina antes `$env:PGDATABASE = "ambiental_es_teste"`. Os comandos precisam ser rodados dentro da pasta `dbt/`, onde está o `profiles.yml`.
+O `dbt debug` confere a conexão; o `dbt build` cria os modelos (e, quando houver, roda os testes) e precisa ser rodado de novo depois de cada carga das medições, porque as tabelas de `marts` não se atualizam sozinhas; o `dbt source freshness` avisa se a última medição carregada está velha demais (aviso com 45 dias, erro com 75). A conexão está em `dbt/profiles.yml`, sem senha: os valores vêm das variáveis de ambiente `PGHOST`, `PGPORT`, `PGUSER` e `PGDATABASE`, com o banco local como padrão, e a senha vem da `PGPASSWORD` ou, se ela não existir, do `pgpass.conf` do PostgreSQL. Para usar o banco de teste, defina antes `$env:PGDATABASE = "ambiental_es_teste"`. Os comandos precisam ser rodados dentro da pasta `dbt/`, onde está o `profiles.yml`.
 
 ## Mapas no QGIS
 
