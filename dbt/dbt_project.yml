@@ -18,3 +18,13 @@ models:
     staging:
       +schema: staging
       +materialized: view
+    # Etapas das regras (ADR 0004 a 0006); views, salvo a chuva mensal (ver o modelo)
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    # O contrato (ADR 0009, decisão 3): tabelas comuns, recriadas a cada dbt build.
+    # O ANALYZE logo depois dá ao planejador as estatísticas de que ele precisa (ADR 0007, revisão de 12/12)
+    marts:
+      +schema: marts
+      +materialized: table
+      +post-hook: "analyze {{ this }}"
