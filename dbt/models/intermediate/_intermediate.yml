@@ -45,3 +45,11 @@ models:
     description: >
       Controle de qualidade (#48): compara a razão de cada estação com a mediana das outras estações no mesmo mês
       e marca os meses suspeitos, que ficam fora das anomalias regionais.
+
+  - name: int_ultima_carga
+    description: >
+      Última carga de cada fonte (INMET e CPC/NOAA), a partir do manifesto_ingestao: quando rodou, quantos arquivos
+      e linhas leu, quantas eram novas ou mudaram e até quando vão os dados. Vazio até a primeira carga registrada.
+    columns:
+      - name: fonte
+        data_tests: [unique, not_null]

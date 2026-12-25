@@ -1,11 +1,15 @@
 """Carga das medições horárias do INMET na tabela f_medicao (formato longo)."""
 import sys
-from pathlib import Path
-import pandas as pd
 import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pandas as pd
 from sqlalchemy import text
+
 from etl.db import get_engine
 from etl.inmet import read_inmet, read_station_code, to_long
+from etl.manifesto import register_load, split_changes
 
 SELECT_STATION = text("""
     SELECT e.id_estacao
@@ -15,6 +19,16 @@ SELECT_STATION = text("""
 """)
 
 SELECT_VARIABLES = text("SELECT codigo, id_variavel FROM dim_variavel;")
+
+# O que o banco já tem da estação, no período do arquivo. O horário sai em UTC e sem fuso: no fuso de Vitória,
+# a hora que se repete no fim do horário de verão nunca é igual à mesma hora em UTC para o Python (PEP 495),
+# e a linha pareceria nova.
+SELECT_EXISTING = text("""
+    SELECT id_variavel, data_hora_utc AT TIME ZONE 'UTC', valor::float8
+    FROM f_medicao
+    WHERE id_estacao = :id_estacao
+      AND data_hora_utc BETWEEN :inicio AND :fim;
+""")
 
 UPSERT_MEASUREMENT = text("""
     INSERT INTO f_medicao (id_estacao, id_variavel, data_hora_utc, valor)
@@ -47,8 +61,12 @@ SUMMARY = text("""
     ORDER BY e.codigo, ano;
 """)
 
-def load_file(conn, path, variable_ids):
-    """Carrega um arquivo do INMET na f_medicao e devolve o número de linhas gravadas."""
+def load_file(conn, path, variable_ids, executed_at):
+    """Carrega um arquivo do INMET na f_medicao e registra a carga no manifesto.
+
+    Grava só as linhas novas ou com valor diferente do que está no banco. Devolve quantas linhas
+    o arquivo tem, quantas são novas e quantas mudaram.
+    """
     code = read_station_code(path)
     station_id = conn.execute(SELECT_STATION, {'codigo': code}).scalar_one_or_none()
     if station_id is None:
@@ -64,8 +82,22 @@ def load_file(conn, path, variable_ids):
         }
         for row in df.itertuples(index=False)
     ]
-    conn.execute(UPSERT_MEASUREMENT, rows)
-    return len(rows)
+    start = min(row['data_hora_utc'] for row in rows)
+    end = max(row['data_hora_utc'] for row in rows)
+    existing = {
+        (variable_id, moment): value
+        for variable_id, moment, value in conn.execute(
+            SELECT_EXISTING, {'id_estacao': station_id, 'inicio': start, 'fim': end}
+        )
+    }
+    new, changed = split_changes(
+        existing, rows, key=lambda row: (row['id_variavel'], row['data_hora_utc'].replace(tzinfo=None))
+    )
+    if new or changed:
+        conn.execute(UPSERT_MEASUREMENT, new + changed)
+    register_load(conn, executed_at=executed_at, source='INMET', script='etl/load_measurements.py',
+                  path=path, rows=rows, new=new, changed=changed, start=start, end=end)
+    return len(rows), len(new), len(changed)
 
 
 def main():
@@ -74,15 +106,18 @@ def main():
 
     engine = get_engine()
     start = time.perf_counter()
+    executed_at = datetime.now(timezone.utc)  # o mesmo para todos os arquivos desta execução
     with engine.connect() as conn:
         variable_ids = dict(conn.execute(SELECT_VARIABLES).all())
 
-    total = 0
+    total = total_new = total_changed = 0
     for i, path in enumerate(paths, start=1):
         with engine.begin() as conn:  # uma transação por arquivo
-            count = load_file(conn, path, variable_ids)
+            count, new, changed = load_file(conn, path, variable_ids, executed_at)
         total += count
-        print(f'[{i}/{len(paths)}] {path.name}: {count} linhas')
+        total_new += new
+        total_changed += changed
+        print(f'[{i}/{len(paths)}] {path.name}: {count} linhas ({new} novas, {changed} alteradas)')
 
     with engine.begin() as conn:
         for matview, script in MATVIEWS.items():
@@ -95,7 +130,7 @@ def main():
 
     elapsed = time.perf_counter() - start
     print(f'\nArquivos carregados: {len(paths)}')
-    print(f'Linhas gravadas nesta execução: {total} | tempo: {elapsed:.0f} s\n')
+    print(f'Linhas lidas: {total} | novas: {total_new} | alteradas: {total_changed} | tempo: {elapsed:.0f} s\n')
 
     with engine.connect() as conn:
         summary = conn.execute(SUMMARY).all()
