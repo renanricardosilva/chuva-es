@@ -4,6 +4,7 @@ O que mudou nos **dados** do banco, quando e a partir de quais arquivos. As muda
 
 - **Registro automático:** desde a #121, cada arquivo carregado vira uma linha na tabela `manifesto_ingestao`, com o SHA-256, as linhas lidas, novas e alteradas e o período dos dados.
 - **Este arquivo:** o resumo comentado das cargas relevantes, a mais recente primeiro. As cargas anteriores à #121 foram reconstituídas das issues, dos PRs e das retrospectivas; as datas são as da entrega, e os hashes da época não foram guardados.
+- **Linha de base:** em 24 e 25/12/2026, os 213 arquivos do INMET e os 2 do CPC foram recarregados com o registro ativo. Nenhuma linha nova e nenhuma alterada em 3.594.480 medições e 1.844 valores de índice: o banco era igual aos arquivos guardados, cujos hashes estão no manifesto desde então.
 
 ## Cargas
 
