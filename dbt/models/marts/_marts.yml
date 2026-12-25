@@ -2,6 +2,9 @@
 # Mudança de forma só por PR que atualize a ADR e avise os consumidores (painel, boletim e ar-saude-es).
 # Testes (#119): severidade "error" para o que torna o dado errado (chave, grão, relação, regra de negócio,
 # valor impossível) e "warn" para o que é improvável mas possível (precisa ser conferido, não barrado).
+# Os testes daqui rodam DEPOIS de a tabela ser recriada: acusam o erro, mas não impedem que ele entre nela.
+# Por isso, o que dá para verificar antes é testado na camada intermediária (_intermediate.yml), onde uma falha
+# barra a reconstrução das tabelas de chuva do contrato.
 # A descrição completa de cada coluna chega com a #120.
 version: 2
 
@@ -40,12 +43,6 @@ models:
     data_tests:
       - combinacao_unica:
           arguments: {colunas: [id_estacao, mes]}
-      - expressao_verdadeira:
-          name: chuva_mensal_horas_com_registro_ate_horas_do_mes
-          arguments: {expressao: "horas_com_registro <= horas_do_mes"}
-      - expressao_verdadeira:
-          name: chuva_mensal_horas_do_mes_com_horario_de_verao
-          arguments: {expressao: "horas_do_mes between 671 and 745"}
     columns:
       - name: id_estacao
         data_tests:
@@ -55,17 +52,8 @@ models:
       - name: mes
         data_tests:
           - not_null
-          - expressao_verdadeira:
-              name: chuva_mensal_mes_no_dia_1
-              arguments: {expressao: "extract(day from mes) = 1"}
       - name: total_mm
         data_tests:
-          - faixa_plausivel:
-              name: chuva_mensal_nao_negativa
-              arguments: {min_valor: 0}
-          - faixa_plausivel:
-              name: chuva_mensal_impossivel
-              arguments: {max_valor: 1500}
           - faixa_plausivel:
               name: chuva_mensal_extrema
               arguments: {max_valor: 700}
