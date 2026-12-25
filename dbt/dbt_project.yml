@@ -5,6 +5,7 @@ version: "1.0.0"
 profile: chuva_es
 
 model-paths: ["models"]
+docs-paths: ["models"]
 macro-paths: ["macros"]
 test-paths: ["tests"]
 clean-targets: ["target", "dbt_packages"]
@@ -14,6 +15,10 @@ flags:
 
 models:
   chuva_es:
+    # O responsável por todos os modelos; a fonte, as unidades e a frequência de cada tabela do contrato
+    # estão na descrição dela, em models/marts/_marts.yml
+    +meta:
+      dono: "Renan Ricardo Silva (renanricardosilva, no GitHub)"
     # Camada de entrada: uma view por fonte, só com nomes e tipos arrumados
     staging:
       +schema: staging
@@ -21,10 +26,14 @@ models:
     # Etapas das regras (ADR 0004 a 0006); views, salvo a chuva mensal (ver o modelo)
     intermediate:
       +schema: intermediate
+      +persist_docs: {relation: true, columns: true}
       +materialized: view
     # O contrato (ADR 0009, decisão 3): tabelas comuns, recriadas a cada dbt build.
     # O ANALYZE logo depois dá ao planejador as estatísticas de que ele precisa (ADR 0007, revisão de 12/12)
     marts:
       +schema: marts
+      +access: public
+      # grava as descrições no próprio banco (COMMENT ON), para quem consulta pelo psql ou pelo pgAdmin
+      +persist_docs: {relation: true, columns: true}
       +materialized: table
       +post-hook: "analyze {{ this }}"
