@@ -1,6 +1,6 @@
 # Prontidão do banco para o boletim
 
-O que o banco já entrega a um produto automatizado, o que falta e o que o boletim precisa dele (#122). O boletim é um projeto à parte: aqui ficam só o checklist do banco e a especificação mínima da seção de chuva.
+O que o banco já entrega a um produto automatizado, o que falta e o que o boletim precisa dele (#122). O boletim é um projeto à parte, que começa pela #135: aqui ficam só o checklist do banco e a especificação mínima da seção de chuva.
 
 ## 1. Checklist de prontidão (25/12/2026)
 
@@ -34,15 +34,31 @@ O que o banco já entrega a um produto automatizado, o que falta e o que o bolet
 |---|---|---|
 | Quanto choveu em cada região? | chuva do mês, em mm, por macrorregião e no estado | `anomalia_mensal_regiao` |
 | Foi mais ou menos que o esperado? | esperado em mm e desvio em % | `anomalia_mensal_regiao` |
+| E no ano, como estamos? | acumulado do ano contra o esperado | `anomalia_mensal_regiao` |
 | A rede funcionou? | % de horas com registro de chuva por estação e classe do mês | `chuva_mensal_estacao` + `estacoes` |
+| Quanto falhou, e onde? | % de falhas no estado, por região e por estação, com o município | `chuva_mensal_estacao` + `estacoes` |
 
-As três perguntas são respondidas hoje, só com o contrato e com o usuário `boletim`.
+As cinco perguntas são respondidas hoje, só com o contrato e com o usuário `boletim`.
 
-### Proposto, à espera do PO
+**Conclusão no topo:** poucas frases geradas dos números, porque é o que os gestores leem primeiro. Exemplo com os dados de novembro de 2026:
 
-- **E no ano, como estamos?** Acumulado do ano contra o esperado (`anomalia_mensal_regiao`). O dado já está no contrato.
-- **Uma frase de conclusão no topo**, gerada dos números, porque é o que um secretário lê primeiro.
-- **Duas edições do mesmo dado:** a interna, para os gestores, e a pública, enviada depois, só com o que pode ser divulgado.
+> Novembro de 2026: choveu 15% acima do esperado no Espírito Santo, mas o Norte ficou 32% abaixo. No ano, o estado acumula 18% a mais que o normal até novembro. Atenção: 4 das 11 estações do INMET não tiveram dados suficientes, e as regiões Central e Norte dependem de uma estação cada.
+
+**Duas edições do mesmo dado:** a interna, para os gestores, e a pública, enviada depois, só com o que pode ser divulgado.
+
+**Falhas por região e por estação:** a falha é a parte das horas do mês sem registro de chuva.
+
+```sql
+SELECT coalesce(e.nome_macrorregiao, 'Espírito Santo') AS regiao,
+       coalesce(e.nome_estacao, '(total)') AS estacao,
+       CASE WHEN grouping(e.nome_estacao) = 0 THEN max(e.nome_municipio) END AS municipio,
+       round(100 - 100.0 * sum(c.horas_com_registro) / sum(c.horas_do_mes)) AS falhas_pct
+FROM marts.chuva_mensal_estacao AS c
+JOIN marts.estacoes AS e USING (id_estacao)
+WHERE c.mes = '2026-11-01'
+GROUP BY ROLLUP (e.nome_macrorregiao, e.nome_estacao)
+ORDER BY e.nome_macrorregiao NULLS FIRST, grouping(e.nome_estacao) DESC, falhas_pct DESC;
+```
 
 ### Cuidados
 
@@ -50,6 +66,8 @@ As três perguntas são respondidas hoje, só com o contrato e com o usuário `b
 - **O percentual de horas é do pluviômetro**, e não da estação inteira: ela pode registrar temperatura e não registrar chuva.
 - **Região com 1 ou 2 estações** precisa dizer isso ao lado do número.
 - **Data de referência visível** em toda edição.
+- **O contrato diz quanto e onde falhou, mas não em que dias:** ele é mensal. Os dias entram com a versão 2 do contrato.
+- **O nome da estação nem sempre é o do município:** a SANTA TERESA fica em Santa Leopoldina. Mostrar os dois.
 
 ## 3. O que o banco pode responder: hoje e no futuro
 
