@@ -150,6 +150,8 @@ A camada final do banco está migrando para o [dbt](https://docs.getdbt.com/), c
 | `intermediate` | as etapas das regras: chuva mensal (tabela, no lugar da view materializada), climatologia, anomalia e controle de qualidade por estação |
 | `marts` | **o contrato**, as tabelas que o painel, o boletim e o ar-saude-es podem ler: `estacoes`, `chuva_mensal_estacao`, `climatologia_mensal_regiao`, `anomalia_mensal_estacao` e `anomalia_mensal_regiao` |
 
+**[Catálogo de dados](https://renanricardosilva.github.io/chuva-es/)**: o dicionário de cada tabela e coluna, com fonte, unidade, frequência de atualização e responsável, e a linhagem de cada dado, da fonte ao modelo final. É gerado pelo dbt e publicado a cada merge que mexe no banco (`.github/workflows/catalogo.yml`), a partir de um banco vazio: descreve a estrutura, e não contém os dados. As mesmas descrições ficam gravadas no banco. Para vê-lo no seu computador, rode `dbt docs generate` e `dbt docs serve` dentro de `dbt/`.
+
 As tabelas de `marts` reproduzem as views do `sql/04_views.sql`: a paridade (mesmas linhas, mesma soma, diferença máxima zero) é conferida pelo `sql/paridade_dbt.sql`. Até todos os consumidores migrarem, as duas camadas convivem.
 
 Depois dos passos acima, com o ambiente virtual ativo:

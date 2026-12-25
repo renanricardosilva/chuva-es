@@ -1,0 +1,93 @@
+name: Catálogo de dados
+
+# Em todo PR que mexe no banco ou no dbt: cria o banco vazio, constrói os modelos e gera o catálogo.
+# Na main: além disso, publica o catálogo no GitHub Pages.
+# O banco é descartável e não tem dados: o catálogo descreve a estrutura, não o conteúdo.
+
+on:
+  push:
+    branches: [main]
+    paths: ["dbt/**", "sql/01_criar_tabelas.sql", "sql/02_variaveis.sql", "requirements.txt", ".github/workflows/catalogo.yml"]
+  pull_request:
+    paths: ["dbt/**", "sql/01_criar_tabelas.sql", "sql/02_variaveis.sql", "requirements.txt", ".github/workflows/catalogo.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_PASSWORD: teste  # banco descartável, só existe durante a execução
+          POSTGRES_DB: ambiental_es
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: teste
+      PGDATABASE: ambiental_es
+
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@v7
+
+      - name: Criar as tabelas de origem
+        run: |
+          psql -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS postgis"
+          psql -v ON_ERROR_STOP=1 -f sql/01_criar_tabelas.sql -f sql/02_variaveis.sql
+
+      - name: Preparar o Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Instalar as dependências
+        run: pip install -r requirements.txt
+
+      - name: Construir e testar os modelos
+        working-directory: dbt
+        run: dbt build
+
+      - name: Gerar o catálogo
+        working-directory: dbt
+        run: |
+          dbt docs generate --static
+          mkdir -p ../site
+          cp target/static_index.html ../site/index.html
+
+      - name: Guardar o catálogo para a publicação
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  publicar:
+    needs: gerar
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    concurrency:
+      group: pages
+    steps:
+      - name: Publicar no GitHub Pages
+        id: publicacao
+        uses: actions/deploy-pages@v5

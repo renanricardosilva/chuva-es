@@ -5,97 +5,150 @@
 # Os testes daqui rodam DEPOIS de a tabela ser recriada: acusam o erro, mas não impedem que ele entre nela.
 # Por isso, o que dá para verificar antes é testado na camada intermediária (_intermediate.yml), onde uma falha
 # barra a reconstrução das tabelas de chuva do contrato.
-# A descrição completa de cada coluna chega com a #120.
+# As definições que se repetem estão em models/dicionario.md; o dono, comum a todas, está no dbt_project.yml.
 version: 2
 
 models:
   - name: estacoes
-    description: Uma linha por estação, com a fonte, a situação no catálogo, o município, a micro e a macrorregião e as coordenadas.
+    description: |
+      Uma linha por estação de monitoramento: quem opera, a situação no catálogo, o município, a região e as coordenadas.
+
+      Inclui as estações de chuva do INMET e as de qualidade do ar do IEMA, que dividem o mesmo cadastro com o projeto ar-saude-es. Para trabalhar só com chuva, filtre `sigla_fonte = 'INMET'`.
+
+      - **Fonte:** INMET (catálogo de estações e cabeçalho dos arquivos); IEMA (rede de qualidade do ar); IBGE (malha municipal 2025); Lei Estadual 9.768/2011 (regiões).
+      - **Unidades:** graus decimais (coordenadas); m (altitude).
+      - **Atualização:** quando uma estação entra ou muda no cadastro.
+    data_tests:
+      - combinacao_unica:
+          arguments: {colunas: [sigla_fonte, codigo_estacao]}
     columns:
       - name: id_estacao
+        description: "{{ doc('id_estacao') }}"
         data_tests: [unique, not_null]
       - name: codigo_estacao
+        description: "Código da estação na instituição de origem (ex.: A612, no INMET). É único dentro de cada fonte."
         data_tests: [not_null]
+      - name: nome_estacao
+        description: "Nome da estação como a fonte publica. Nem sempre é o do município: a A613, SANTA TERESA, fica em Santa Leopoldina pela malha do IBGE."
+      - name: sigla_fonte
+        description: "Instituição responsável pela estação: INMET (chuva e temperatura) ou IEMA (qualidade do ar, do projeto ar-saude-es)."
+      - name: situacao
+        description: "Situação no catálogo da fonte (ex.: Operante, Pane). Nula quando a estação não consta no catálogo."
+      - name: id_municipio
+        description: "Código IBGE do município, com 7 dígitos. Nulo quando a estação ainda não foi ligada a um município."
+      - name: nome_municipio
+        description: "Município em que a estação está, pela malha municipal do IBGE de 2025."
+      - name: nome_microrregiao
+        description: "Microrregião de planejamento (Lei Estadual 9.768/2011)."
       - name: nome_macrorregiao
+        description: "Macrorregião de planejamento (Lei Estadual 9.768/2011). Uma estação sem macrorregião fica fora das médias regionais."
         data_tests:
           # uma estação sem região fica fora das médias regionais: precisa ser vista, mas não está errada
           - not_null:
               config: {severity: warn}
       - name: latitude
+        description: "Latitude em graus decimais (SIRGAS 2000)."
         data_tests:
           - faixa_plausivel:
               arguments: {min_valor: -22, max_valor: -17.5}
               config: {severity: warn}
       - name: longitude
+        description: "Longitude em graus decimais (SIRGAS 2000)."
         data_tests:
           - faixa_plausivel:
               arguments: {min_valor: -42.5, max_valor: -39}
               config: {severity: warn}
-    data_tests:
-      - combinacao_unica:
-          arguments: {colunas: [sigla_fonte, codigo_estacao]}
+      - name: altitude_m
+        description: "Altitude, em metros."
+      - name: data_inicio_operacao
+        description: "Data de início da operação informada pela fonte."
 
   - name: chuva_mensal_estacao
-    description: >
-      Estação × mês: chuva total (mm), horas com registro, horas do mês, completude, classe e o resultado do
-      controle de qualidade (situacao_qc nula quando o mês não é avaliado: excluído ou sem climatologia).
-      Equivale à vw_chuva_mensal_estacao, com as colunas do controle de qualidade a mais.
+    description: |
+      Uma linha por estação e mês: quanto choveu, quantas horas têm registro e se dá para confiar no total.
+
+      Traz todos os meses com algum registro, inclusive os excluídos e os suspeitos. Para análise, use `classe <> 'excluído' and not suspeito`. Equivale à `vw_chuva_mensal_estacao`, com o resultado do controle de qualidade a mais.
+
+      - **Fonte:** INMET, dados horários das estações automáticas.
+      - **Unidades:** mm (chuva); horas; fração de 0 a 1 (completude).
+      - **Atualização:** mensal, depois de cada carga do INMET.
     data_tests:
       - combinacao_unica:
           arguments: {colunas: [id_estacao, mes]}
     columns:
       - name: id_estacao
+        description: "{{ doc('id_estacao') }}"
         data_tests:
           - not_null
           - relationships:
               arguments: {to: ref('estacoes'), field: id_estacao}
       - name: mes
+        description: "{{ doc('mes') }}"
         data_tests:
           - not_null
       - name: total_mm
+        description: "Chuva total do mês, em mm, somando só as horas com registro. Com falhas, é menor que a chuva real: confira a classe."
         data_tests:
           - faixa_plausivel:
               name: chuva_mensal_extrema
               arguments: {max_valor: 700}
               config: {severity: warn}
+      - name: horas_com_registro
+        description: "Horas do mês com medição de chuva."
+      - name: horas_do_mes
+        description: "Horas que o mês tem no horário de Vitória (varia uma hora nos meses de mudança do horário de verão, até 2019)."
       - name: completude
+        description: "Fração das horas do mês com registro, de 0 a 1."
         data_tests:
           - not_null
           - faixa_plausivel:
               arguments: {min_valor: 0, max_valor: 1}
       - name: classe
+        description: "{{ doc('classe') }}"
         data_tests:
           - not_null
           - accepted_values:
               arguments: {values: ['válido', 'válido, baixa confiança', 'excluído']}
       - name: situacao_qc
+        description: "Resultado do controle de qualidade: `consistente`; `sem vizinhas suficientes` (menos de 5 outras estações no mês); `não julgado: mês seco` (climatologia abaixo de 50 mm); `suspeito: abaixo das vizinhas` ou `suspeito: acima das vizinhas`. Nula quando o mês não é avaliado (excluído ou sem climatologia)."
         data_tests:
           - accepted_values:
               arguments:
                 values: ['consistente', 'sem vizinhas suficientes', 'não julgado: mês seco',
                          'suspeito: abaixo das vizinhas', 'suspeito: acima das vizinhas']
       - name: suspeito
+        description: "{{ doc('suspeito') }}"
         data_tests: [not_null]
 
   - name: climatologia_mensal_regiao
-    description: >
-      Nível (estado, macro e microrregião) × região × mês do calendário: chuva média (mm), número de estações e
-      de anos. Equivale à vw_climatologia_mensal_regiao.
+    description: |
+      Uma linha por nível, região e mês do calendário: a chuva que se espera em cada mês.
+
+      Usa os anos disponíveis de cada estação, de 2006 em diante, com mínimo de 5; não é a normal climatológica oficial de 30 anos. Muda um pouco a cada carga, porque o ano corrente também entra na média. Equivale à `vw_climatologia_mensal_regiao`.
+
+      - **Fonte:** INMET, dados horários das estações automáticas.
+      - **Unidades:** mm (chuva); anos; número de estações.
+      - **Atualização:** mensal, depois de cada carga do INMET.
     data_tests:
       - combinacao_unica:
           arguments: {colunas: [nivel, regiao, mes_do_ano]}
     columns:
       - name: nivel
+        description: "{{ doc('nivel') }}"
         data_tests:
           - not_null
           - accepted_values:
               arguments: {values: ['estado', 'macrorregião', 'microrregião']}
+      - name: regiao
+        description: "{{ doc('regiao') }}"
       - name: mes_do_ano
+        description: "{{ doc('mes_do_ano') }}"
         data_tests:
           - not_null
           - faixa_plausivel:
               arguments: {min_valor: 1, max_valor: 12}
       - name: chuva_media_mm
+        description: "Chuva média do mês, em mm. Regiões: média simples das climatologias das estações. Estado: média simples das macrorregiões, só nos meses em que todas têm valor (ADR 0005)."
         data_tests:
           - not_null
           - faixa_plausivel:
@@ -105,32 +158,53 @@ models:
               name: climatologia_regional_extrema
               arguments: {max_valor: 500}
               config: {severity: warn}
+      - name: n_estacoes
+        description: "Estações usadas na média."
       - name: n_anos_min
+        description: "Menor número de anos entre as estações usadas. O mínimo aceito é 5 (ADR 0004)."
         data_tests:
           # ADR 0004: a climatologia de uma estação exige pelo menos 5 anos válidos naquele mês
           - faixa_plausivel:
               name: climatologia_regional_minimo_de_5_anos
               arguments: {min_valor: 5}
+      - name: n_anos_max
+        description: "Maior número de anos entre as estações usadas."
+      - name: ano_inicio
+        description: "Primeiro ano com dados entre as estações usadas."
+      - name: ano_fim
+        description: "Último ano com dados entre as estações usadas."
 
   - name: anomalia_mensal_estacao
-    description: >
-      Estação × mês: chuva (mm), climatologia da estação (mm), razão (1 = normal) e classe, com a marca de mês
-      suspeito. Equivale à vw_anomalia_mensal_estacao, com a coluna suspeito a mais.
+    description: |
+      Uma linha por estação e mês com climatologia: quanto a chuva do mês fugiu do normal daquela estação.
+
+      Traz os meses suspeitos, marcados em `suspeito`, e não traz os excluídos. Equivale à `vw_anomalia_mensal_estacao`, com a marca de suspeito a mais.
+
+      - **Fonte:** INMET, dados horários das estações automáticas.
+      - **Unidades:** mm (chuva); razão sem unidade (1 = normal).
+      - **Atualização:** mensal, depois de cada carga do INMET.
     data_tests:
       - combinacao_unica:
           arguments: {colunas: [id_estacao, mes]}
     columns:
       - name: id_estacao
+        description: "{{ doc('id_estacao') }}"
         data_tests:
           - not_null
           - relationships:
               arguments: {to: ref('estacoes'), field: id_estacao}
-      - name: classe
-        data_tests:
-          # os meses excluídos não têm anomalia (ADR 0006)
-          - accepted_values:
-              arguments: {values: ['válido', 'válido, baixa confiança']}
+      - name: mes
+        description: "{{ doc('mes') }}"
+      - name: ano
+        description: "{{ doc('ano') }}"
+      - name: mes_do_ano
+        description: "{{ doc('mes_do_ano') }}"
+      - name: total_mm
+        description: "Chuva total do mês, em mm."
+      - name: climatologia_mm
+        description: "Chuva média da própria estação naquele mês do calendário, em mm."
       - name: razao
+        description: "{{ doc('razao') }}"
         data_tests:
           - faixa_plausivel:
               name: anomalia_estacao_razao_nao_negativa
@@ -139,13 +213,25 @@ models:
               name: anomalia_estacao_razao_extrema
               arguments: {max_valor: 6}
               config: {severity: warn}
+      - name: classe
+        description: "{{ doc('classe') }} Nesta tabela não há meses excluídos."
+        data_tests:
+          # os meses excluídos não têm anomalia (ADR 0006)
+          - accepted_values:
+              arguments: {values: ['válido', 'válido, baixa confiança']}
       - name: suspeito
+        description: "{{ doc('suspeito') }}"
         data_tests: [not_null]
 
   - name: anomalia_mensal_regiao
-    description: >
-      Nível (estado e macrorregião) × região × mês: razão, chuva e climatologia (mm), acumulado do ano e a sua
-      razão. Equivale à vw_anomalia_mensal_regiao.
+    description: |
+      Uma linha por nível (estado ou macrorregião), região e mês: quanto a chuva do mês e a do ano até ali fugiram do normal.
+
+      É a tabela principal do boletim. Os meses suspeitos já estão fora das médias. Equivale à `vw_anomalia_mensal_regiao`.
+
+      - **Fonte:** INMET, dados horários das estações automáticas.
+      - **Unidades:** mm (chuva); razão sem unidade (1 = normal).
+      - **Atualização:** mensal, depois de cada carga do INMET.
     data_tests:
       - combinacao_unica:
           arguments: {colunas: [nivel, regiao, mes]}
@@ -159,18 +245,45 @@ models:
           arguments: {expressao: "n_meses_acumulado between 1 and 12"}
     columns:
       - name: nivel
+        description: "{{ doc('nivel') }} Esta tabela não tem microrregiões."
         data_tests:
           - not_null
           - accepted_values:
               arguments: {values: ['estado', 'macrorregião']}
+      - name: regiao
+        description: "{{ doc('regiao') }}"
+      - name: mes
+        description: "{{ doc('mes') }}"
+      - name: ano
+        description: "{{ doc('ano') }}"
+      - name: mes_do_ano
+        description: "{{ doc('mes_do_ano') }}"
       - name: razao
+        description: "{{ doc('razao') }} Na macrorregião, é a média das razões das estações válidas e não suspeitas."
         data_tests:
           - not_null
           - faixa_plausivel:
               name: anomalia_regional_razao_nao_negativa
               arguments: {min_valor: 0}
       - name: chuva_mm
+        description: "Chuva estimada da região no mês, em mm: razão × climatologia regional; no estado, a média das macrorregiões. É uma estimativa regional, e não a soma nem a média direta das estações."
         data_tests:
           - faixa_plausivel:
               name: anomalia_regional_chuva_nao_negativa
               arguments: {min_valor: 0}
+      - name: climatologia_mm
+        description: "Chuva média da região naquele mês do calendário, em mm."
+      - name: n_estacoes
+        description: "Estações usadas no mês. Com 1 ou 2, o valor da região depende de pouca informação."
+      - name: n_baixa_confianca
+        description: "Quantas dessas estações têm o mês classificado como `válido, baixa confiança`."
+      - name: acumulado_mm
+        description: "Chuva acumulada no ano até o mês, em mm, só com os meses que têm valor."
+      - name: acumulado_medio_mm
+        description: "Climatologia acumulada nos mesmos meses, em mm."
+      - name: n_meses_acumulado
+        description: "Meses com valor no acumulado do ano. Se for menor que mes_do_ano, faltou algum mês."
+      - name: razao_acumulada
+        description: "Acumulado do ano dividido pelo acumulado médio dos mesmos meses: 1 = normal."
+      - name: n_macrorregioes
+        description: "No nível `estado`, quantas das 4 macrorregiões tinham valor. Com 3, a ausente entra com a anomalia média das outras (ADR 0006, revisão de 03/12/2026). Nula nas macrorregiões."

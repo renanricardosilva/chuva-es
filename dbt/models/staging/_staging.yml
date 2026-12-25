@@ -1,6 +1,5 @@
 # Modelos da camada de entrada: uma view por fonte usada pela cadeia da chuva.
 # Só arrumam nomes e tipos; nenhuma regra de negócio entra aqui (ADR 0009, decisão 2).
-# Os testes de qualidade chegam com a #119 e as descrições completas com a #120.
 version: 2
 
 models:
