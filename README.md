@@ -165,6 +165,13 @@ cd ..
 psql -U postgres -d ambiental_es -P pager=off -f sql/paridade_dbt.sql
 ```
 
+Para dar acesso a um produto que só lê o contrato, como o boletim, crie o usuário de leitura e defina a senha dele, que o psql pede sem gravar em lugar nenhum. O que o banco já entrega e o que falta está em [docs/prontidao-boletim.md](docs/prontidao-boletim.md):
+
+```
+psql -U postgres -d ambiental_es -f sql/07_usuario_leitura.sql
+psql -U postgres -d ambiental_es -c "\password boletim"
+```
+
 O `dbt debug` confere a conexão; o `dbt build` cria os modelos e roda os testes de qualidade (chaves, grão, relações, faixas plausíveis e as regras de negócio das ADRs 0004 a 0006): quando falha um teste de erro das camadas `staging` ou `intermediate`, as tabelas de chuva de `marts` não são recriadas e ficam com a última versão boa. Já os testes sobre as próprias tabelas de `marts` rodam depois de elas serem recriadas: acusam o erro, mas não o barram. Por isso, **um produto automatizado só deve ler o contrato depois de um `dbt build` que terminou sem erro** (código de saída 0). Os avisos apontam valores improváveis para conferir e não interrompem nada. O `dbt build` precisa ser rodado de novo depois de cada carga das medições, porque as tabelas de `marts` não se atualizam sozinhas; o `dbt source freshness` avisa se a última medição carregada está velha demais (aviso com 45 dias, erro com 75). A conexão está em `dbt/profiles.yml`, sem senha: os valores vêm das variáveis de ambiente `PGHOST`, `PGPORT`, `PGUSER` e `PGDATABASE`, com o banco local como padrão, e a senha vem da `PGPASSWORD` ou, se ela não existir, do `pgpass.conf` do PostgreSQL. Para usar o banco de teste, defina antes `$env:PGDATABASE = "ambiental_es_teste"`. Os comandos precisam ser rodados dentro da pasta `dbt/`, onde está o `profiles.yml`.
 
 ## Mapas no QGIS

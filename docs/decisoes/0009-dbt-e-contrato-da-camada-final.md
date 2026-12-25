@@ -88,3 +88,14 @@ O desligamento é decidido numa revisão desta ADR. Enquanto as duas existirem, 
 - **Nuvem (Sprint 9):** o mesmo projeto dbt rodando no BigQuery, com o catálogo também no Knowledge Catalog do Google Cloud, numa decisão única para este projeto e para o ar-saude-es (issue #37 de lá).
 - **Novas fontes:** estimativas de chuva por sensoriamento remoto (CHIRPS, GPM IMERG) e outras redes de estações. Com elas, o boletim passa de mensal a **semanal**, porque o INMET publica a série com o mês fechado.
 - **Contrato versão 2:** chuva diária, índices de extremos, fases do El Niño e o domínio da qualidade do ar.
+
+## Revisão (25/12/2026): a nuvem de cada uso
+
+A evolução acima previa este projeto e o ar-saude-es na mesma nuvem, o Google Cloud. A [ADR 0006 do ar-saude-es](https://github.com/renanricardosilva/ar-saude-es/blob/main/docs/decisoes/0006-nuvem-para-a-bronze.md), de 21/12/2026, decidiu outra divisão, que passa a valer aqui:
+
+- **Azure:** o banco que os produtos leem (boletim, painéis), num PostgreSQL gerenciado, com o mesmo SQL, as mesmas cargas e o mesmo dbt.
+- **Google Cloud:** laboratório deste projeto, com o mesmo projeto dbt no BigQuery e o catálogo no Knowledge Catalog. Nenhum produto lê de lá.
+
+A escolha é reversível e será reavaliada até a retrospectiva da primeira semana de fevereiro de 2027, com os critérios daquela ADR, antes do fim do teste do Google Cloud. O que mantém a troca barata é a portabilidade: arquivos originais guardados, PostgreSQL padrão e dbt.
+
+O checklist do que já está pronto para o primeiro produto está em [prontidao-boletim.md](../prontidao-boletim.md).
