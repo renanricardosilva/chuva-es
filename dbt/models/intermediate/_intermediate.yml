@@ -11,6 +11,29 @@ models:
       Chuva mensal por estação no horário de Vitória, com as horas do mês pelo calendário, a completude e a classe
       (válido >= 90%; baixa confiança de 75% a 90%; excluído < 75%). Tabela, porque substitui a view
       materializada vw_chuva_mensal_estacao: agrega as medições horárias uma vez por dbt build.
+    # A barreira do contrato (#119): se um destes testes falha, o dbt build pula as tabelas de chuva de marts,
+    # que ficam com a última versão boa.
+    data_tests:
+      - combinacao_unica:
+          arguments: {colunas: [id_estacao, mes]}
+      - expressao_verdadeira:
+          name: chuva_mensal_horas_com_registro_ate_horas_do_mes
+          arguments: {expressao: "horas_com_registro <= horas_do_mes"}
+      - expressao_verdadeira:
+          name: chuva_mensal_horas_do_mes_com_horario_de_verao
+          arguments: {expressao: "horas_do_mes between 671 and 745"}
+      - expressao_verdadeira:
+          name: chuva_mensal_mes_no_dia_1
+          arguments: {expressao: "extract(day from mes) = 1"}
+    columns:
+      - name: total_mm
+        data_tests:
+          - faixa_plausivel:
+              name: chuva_mensal_nao_negativa
+              arguments: {min_valor: 0}
+          - faixa_plausivel:
+              name: chuva_mensal_impossivel
+              arguments: {max_valor: 1500}
 
   - name: int_climatologia_mensal_estacao
     description: Chuva média de cada mês do calendário por estação, com os meses não excluídos e mínimo de 5 anos (ADR 0004).
