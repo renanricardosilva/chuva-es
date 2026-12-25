@@ -95,3 +95,23 @@ CREATE TABLE IF NOT EXISTS f_indice_climatico (
     PRIMARY KEY (id_indice, mes_central)
 );
 COMMENT ON TABLE f_indice_climatico IS 'Valor de cada índice por trimestre móvel. mes_central é o mês do meio do trimestre, no ano usado pelo CPC: DJF 2016 (dez/2015 a fev/2016) = 2016-01-01; NDJ 2015 (nov/2015 a jan/2016) = 2015-12-01.';
+
+-- Registro das cargas (o "CHANGELOG dos dados"): uma linha por arquivo carregado, no padrão do
+-- ar.manifesto_ingestao do ar-saude-es (ADR 0009)
+CREATE TABLE IF NOT EXISTS manifesto_ingestao (
+    id_carga          integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    executado_em      timestamptz NOT NULL,
+    fonte             text        NOT NULL REFERENCES dim_fonte (sigla),
+    script            text        NOT NULL,
+    arquivo_origem    text        NOT NULL,
+    sha256            char(64)    NOT NULL,
+    linhas            integer     NOT NULL CHECK (linhas >= 0),
+    linhas_novas      integer     NOT NULL CHECK (linhas_novas >= 0),
+    linhas_alteradas  integer     NOT NULL CHECK (linhas_alteradas >= 0),
+    inicio_utc        timestamptz,
+    fim_utc           timestamptz,
+    carregado_em      timestamptz NOT NULL DEFAULT now(),
+    CHECK (linhas_novas + linhas_alteradas <= linhas)
+);
+COMMENT ON TABLE manifesto_ingestao IS 'Cada arquivo carregado: fonte, script, nome, SHA-256, linhas lidas, novas e alteradas, e o período dos dados. executado_em é o início da execução, igual para todos os arquivos dela.';
+CREATE INDEX IF NOT EXISTS idx_manifesto_execucao ON manifesto_ingestao (fonte, executado_em);

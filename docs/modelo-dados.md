@@ -12,6 +12,7 @@ erDiagram
     dim_variavel ||--o{ f_medicao : "define"
     dim_fonte ||--o{ dim_indice : "publica"
     dim_indice ||--o{ f_indice_climatico : "registra"
+    dim_fonte ||--o{ manifesto_ingestao : "origina"
 
     dim_fonte {
         smallint id_fonte PK
@@ -71,5 +72,19 @@ erDiagram
         date mes_central PK "DJF 2016 = 2016-01-01"
         text trimestre "DJF ... NDJ"
         numeric valor "anomalia, °C"
+    }
+    manifesto_ingestao {
+        integer id_carga PK
+        timestamptz executado_em "início da execução"
+        text fonte FK "sigla em dim_fonte"
+        text script
+        text arquivo_origem
+        char sha256 "hash do arquivo"
+        integer linhas
+        integer linhas_novas
+        integer linhas_alteradas
+        timestamptz inicio_utc
+        timestamptz fim_utc
+        timestamptz carregado_em
     }
 ```

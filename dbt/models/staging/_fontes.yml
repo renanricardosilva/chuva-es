@@ -34,6 +34,12 @@ sources:
             warn_after: {count: 100, period: day}
             error_after: {count: 130, period: day}
 
+      # Registro das cargas
+      - name: manifesto_ingestao
+        description: >
+          Uma linha por arquivo carregado: fonte, script, nome, SHA-256, linhas lidas, novas e alteradas, e o período
+          dos dados. Gravada pelos scripts de carga do etl/, na mesma transação dos dados (#121).
+
       # Dimensões (sem aviso de dado velho: mudam pouco e não têm data de carga)
       - name: dim_fonte
         description: "Instituições que fornecem os dados (ex.: INMET, IBGE, CPC/NOAA)."

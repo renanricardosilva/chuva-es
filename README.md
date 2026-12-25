@@ -78,6 +78,7 @@ Banco PostgreSQL/PostGIS (`ambiental_es`) num modelo dimensional (esquema estrel
 | `dim_microrregiao` e `dim_macrorregiao` | regionalização oficial do ES (Lei Estadual 9.768/2011) |
 | `dim_fonte` | instituições que fornecem os dados |
 | `f_indice_climatico` e `dim_indice` | índices do El Niño e da La Niña (RONI, o oficial, e ONI), do CPC/NOAA, por trimestre móvel ([ADR 0008](docs/decisoes/0008-analise-el-nino-la-nina.md)) |
+| `manifesto_ingestao` | registro das cargas: uma linha por arquivo, com o hash e as linhas novas e alteradas ([CHANGELOG dos dados](docs/dados/CHANGELOG.md)) |
 
 Conteúdo atual: medições de chuva e temperatura de **2006 a 30/11/2026** (3.594.480 linhas) e os índices RONI e ONI de **1950 a out/2026** (922 trimestres móveis cada).
 

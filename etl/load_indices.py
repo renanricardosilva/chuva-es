@@ -1,11 +1,12 @@
 """Carga dos índices do El Niño e da La Niña do CPC/NOAA (RONI e ONI), conforme a ADR 0008."""
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import pandas as pd
 from sqlalchemy import text
 
 from etl.db import get_engine
+from etl.manifesto import register_load, split_changes
 
 RAW = Path('data/raw/enso')
 
@@ -49,6 +50,13 @@ UPSERT_INDEX = text("""
         descricao = EXCLUDED.descricao;
 """)
 
+SELECT_EXISTING = text("""
+    SELECT f.mes_central, f.valor::float8
+    FROM f_indice_climatico AS f
+    JOIN dim_indice AS i USING (id_indice)
+    WHERE i.codigo = :codigo;
+""")
+
 # Os valores mais recentes são estimativas e mudam por até dois meses: a carga atualiza o que já existe
 UPSERT_VALUE = text("""
     INSERT INTO f_indice_climatico (id_indice, mes_central, trimestre, valor)
@@ -90,15 +98,29 @@ def read_index(path):
     ]
 
 
+def midnight_utc(day):
+    """Data como momento em UTC, para as colunas de período do manifesto."""
+    return datetime(day.year, day.month, day.day, tzinfo=timezone.utc)
+
+
 def main():
     engine = get_engine()
+    executed_at = datetime.now(timezone.utc)
     with engine.begin() as conn:
         conn.execute(INSERT_SOURCE)
         for index in INDICES:
             values = read_index(index['arquivo'])
             conn.execute(UPSERT_INDEX, {k: v for k, v in index.items() if k != 'arquivo'})
-            conn.execute(UPSERT_VALUE, [{'codigo': index['codigo'], **v} for v in values])
-            print(f"{index['codigo']}: {len(values)} trimestres lidos de {index['arquivo']}")
+            existing = dict(conn.execute(SELECT_EXISTING, {'codigo': index['codigo']}).all())
+            new, changed = split_changes(existing, values, key=lambda row: row['mes_central'])
+            if new or changed:
+                conn.execute(UPSERT_VALUE, [{'codigo': index['codigo'], **v} for v in new + changed])
+            months = [v['mes_central'] for v in values]
+            register_load(conn, executed_at=executed_at, source='CPC/NOAA', script='etl/load_indices.py',
+                          path=index['arquivo'], rows=values, new=new, changed=changed,
+                          start=midnight_utc(min(months)), end=midnight_utc(max(months)))
+            print(f"{index['codigo']}: {len(values)} trimestres lidos de {index['arquivo']} "
+                  f"({len(new)} novos, {len(changed)} alterados)")
         summary = conn.execute(SUMMARY).all()
 
     print('No banco:')
