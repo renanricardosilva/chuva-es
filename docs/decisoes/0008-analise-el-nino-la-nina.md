@@ -92,7 +92,7 @@ A decisão 5 deixou para a #99 as regras da chuva diária. Antes de decidir, os 
 - **Amostra:** para o estado, os extremos têm 18 verões, 18 primaveras e 11 anos hidrológicos válidos, contra 20, 19 e 19 na série de anomalias. Vitória não tem nenhuma primavera válida depois de 2019.
 - **Conferências:** o CDD da primavera de 2019 em Vitória (15 dias, de 8 a 22/12, encerrado por uma falha) bateu com a contagem à mão; o verão de 2021 de Nova Venécia saiu inválido; as consultas levam de 0,4 a 0,6 s.
 - **Maior chuva diária da série:** 281,8 mm em Alfredo Chaves, em 30/11/2012. O valor é isolado no espaço (a segunda maior do estado naquele dia foi 77,6 mm), mas o perfil horário é de um temporal real, com dois pulsos (até 42,6 mm/h às 8h e 67 mm/h às 12h) ao longo de cerca de 16 horas, e não de um defeito de sensor. Fica mantido como plausível, sem confirmação externa.
-- **Mimoso do Sul (22 e 23/03/2024):** a enchente aparece nas estações vizinhas (Presidente Kennedy, 146,6 mm e 81,4 mm em dois dias; Alegre, 144,6 mm e 51,2 mm), mas fora do topo da série: o epicentro não tem estação do INMET, e a maior chuva em um dia divide um evento de dois dias.
+- **Mimoso do Sul (22 e 23/03/2024):** a enchente aparece nas estações vizinhas (Presidente Kennedy, 146,6 mm e 81,4 mm em dois dias; Alegre, 144,6 mm e 51,2 mm; em Presidente Kennedy, em 23 e 24/03), mas fora do topo da série: o epicentro não tem estação do INMET, e a maior chuva em um dia divide um evento de dois dias.
 
 ### Alternativas consideradas
 
@@ -141,6 +141,29 @@ O [notebook 03](../../notebooks/03-secas-chuvas-intensas-enso.ipynb) (#100) apli
 
 - O README ganha a seção da análise, com o gráfico das primaveras e dos verões por fase.
 - **Evolução prevista:** a primavera de 2026 com dezembro e o RONI de OND; o índice Rx5day (chuva acumulada em 5 dias, que captaria eventos como o de Mimoso do Sul em 2024); uma série mais longa, com estações convencionais ou pluviômetros de outras redes, para dar poder aos testes; e índices do Atlântico Sul, que também mexem com a chuva do ES.
+
+## Revisão (26/12/2026): o Rx5day (#125)
+
+### Decisão
+
+O **Rx5day**, a maior chuva acumulada em 5 dias seguidos, entra na camada do dbt (`int_rx5day_periodo_estacao`), por estação e período, com a chuva diária que o alimenta (`int_chuva_diaria_estacao`, equivalente à `vw_chuva_diaria_estacao`).
+
+1. **Dia válido e período válido:** as mesmas regras da revisão de 16/12/2026.
+2. **Dia em falha dentro da janela:** conta como zero, como no código do *climdex.pcic*. O índice só pode sair menor do que o real, nunca maior; a coluna `rx5day_dias_em_falha` mostra quantos dias faltaram.
+3. **Janela inteira dentro do período:** é o critério já usado na sequência seca, para que os períodos sejam comparáveis. Aqui há diferença em relação ao *climdex.pcic*, em que a janela pode cruzar a virada do período.
+
+### Resultados
+
+- **Conferência:** igual a um cálculo independente em Python num banco sintético (324 períodos, com dias em falha plantados), e o Rx1day e a validade iguais aos da `vw_extremos_periodo_estacao` nos 618 períodos do banco principal.
+- **À mão:** Presidente Kennedy, 21 a 25/03/2024: 0 + 0 + 146,6 + 81,4 + 1,8 = **229,8 mm**. Alegre, 22 a 26/03/2024: 144,6 + 51,2 + 16,0 + 0,4 + 0,8 = **213,0 mm**. É a enchente de Mimoso do Sul: a chuva de Presidente Kennedy caiu em 23 e 24/03, e a maior chuva de um dia mostrava só 64% do evento.
+- **Maior valor em período válido:** Vitória, 27 a 31/10/2009, **563,6 mm** (21,4 + 147,4 + 78,4 + 126,4 + 190,0). Conferido no arquivo do INMET: a chuva se espalha por muitas horas, sem passar de 34 mm em uma delas. A estação convencional de Vitória registrou 406,4 mm no mês; pela leitura dela, das 9h às 9h, a automática dá 457,6 mm, porque a chuva da noite de 31/10 passa para novembro. O evento é real, e a diferença que sobra é compatível com dois pluviômetros em pontos diferentes.
+- **Temporal e chuva longa são coisas diferentes:** em Alfredo Chaves (30/11/2012), um único dia responde por 97% dos 5 dias; em Vitória (2009), por 34%.
+
+### Cuidado: o índice não é uma lista de recordes
+
+As chuvas de **dezembro de 2013**, as mais graves da série, ficam fora do ranking dos anos hidrológicos: o ano 2013/14 é inválido em Vitória (22 dias em falha) e em Santa Teresa (80), quase todos entre maio e agosto de 2014, meses depois do evento. Pelos arquivos do INMET, foram **464,0 mm em Santa Teresa** (20 a 24/12) e **378,4 mm em Vitória** (18 a 22/12).
+
+A validade do período serve para **comparar anos** sem que as falhas pareçam seca. Para dizer **quais foram as maiores chuvas**, ela não é necessária: o que foi medido aconteceu, e uma falha só pode esconder mais chuva. Um produto que publique recordes, como o boletim, precisa de uma lista de eventos à parte. **Evolução prevista**, com a versão 2 do contrato (ADR 0009).
 
 ## Referências
 
