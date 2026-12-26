@@ -63,7 +63,7 @@ O painel compara o ano atual (ou um ano escolhido) com a série histórica, por 
 - **Banco de dados** PostgreSQL/PostGIS com estações, municípios e regiões
 - **Mapas no QGIS** do estado e distribuição da chuva
 - **Painel no Power BI** com análises regionalizadas
-- **Análises em notebooks:** a chuva com o El Niño e a La Niña e a escolha do método de preenchimento de falhas
+- **Análises em notebooks:** a chuva com o El Niño e a La Niña, a escolha do método de preenchimento de falhas e o climograma do estado e das regiões
 
 ## Banco de dados
 
@@ -200,6 +200,18 @@ As secas e as chuvas intensas no ES acompanham o El Niño e a La Niña? A análi
 - **Os ciclos:** o ano hidrológico (out a set) mais seco foi 2015/16 (−47%), no meio de três anos secos seguidos, de 2014/15 a 2016/17 (a crise hídrica); de 2008/09 a 2011/12, foram quatro anos chuvosos seguidos.
 - **Para a gestão:** é um sinal de atenção, e não uma previsão. A análise mostra o que aconteceu nos episódios de 2006 a 2026, e não o que vai acontecer no verão de 2026/27.
 
+## A chuva e a temperatura ao longo do ano
+
+![Climograma do Espírito Santo e das quatro macrorregiões: a chuva se concentra de outubro a março, a temperatura média varia de 20,6 a 26,0 °C e os meses secos vão de junho a setembro](docs/img/climograma.png)
+
+*Chuva e temperatura médias de cada mês, com a escala fixa de 2 mm para 1 °C dos diagramas de Walter e Lieth. Um mês é seco quando a chuva, em mm, não passa do dobro da temperatura, em °C.*
+
+- **A chuva muda muito mais que a temperatura:** dezembro tem cinco vezes a chuva de junho, e a temperatura média varia 5,4 °C ao longo do ano.
+- **Meses secos:** 4 na Central, 3 no Norte, 1 no Sul e nenhum na Metropolitana. Alguns estão em cima do limite, como julho no estado, seco por 0,3 mm.
+- **Cuidado com a Metropolitana:** a média junta o litoral (26,4 °C em janeiro) e a serra (20,5 °C) e não descreve nenhum dos dois.
+
+O método está na [revisão da ADR 0004](docs/decisoes/0004-convencoes-de-agregacao.md#revisão-26122026-a-temperatura-e-o-climograma), e a análise, no [notebook 05](notebooks/05-climograma.ipynb).
+
 ## Fonte dos dados
 
 - [INMET — dados históricos das estações automáticas](https://portal.inmet.gov.br/dadoshistoricos)
@@ -235,4 +247,4 @@ As secas e as chuvas intensas no ES acompanham o El Niño e a La Niña? A análi
   - [machine learning no preenchimento de falhas](notebooks/04-machine-learning-preenchimento.ipynb): gradient boosting contra a ponderação regional, deixando um ano inteiro de fora a cada rodada; empate (56,5 contra 56,1 mm de RMSE, intervalo de 95% incluindo o zero), e a ponderação regional continua sendo o método ([revisão da ADR 0004](docs/decisoes/0004-convencoes-de-agregacao.md#revisão-18122026-machine-learning-no-preenchimento));
   - [validação do banco](docs/validacao-a612.md): o banco reproduz o notebook de exploração;
   - [exploração dos dados de Vitória, 2021–2025](notebooks/01-exploracao-vitoria.ipynb): leitura dos arquivos do INMET, análise de completude, investigação das falhas da estação e primeiras análises da chuva.
-- **Próximos passos:** definidos no planejamento da Sprint 8. Candidatos no backlog: a identidade visual da plataforma de painéis (fundo claro ou escuro), o climograma (chuva e temperatura), a remoção das tabelas sem uso do painel (#112), a primavera de 2026 na análise do El Niño (com dezembro e o RONI de OND) e o índice Rx5day.
+- **Próximos passos:** definidos no planejamento da Sprint 8. Candidatos no backlog: a identidade visual da plataforma de painéis (fundo claro ou escuro), a remoção das tabelas sem uso do painel (#112), a primavera de 2026 na análise do El Niño (com dezembro e o RONI de OND) e o índice Rx5day.

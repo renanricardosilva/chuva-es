@@ -6,7 +6,7 @@ O que o banco já entrega a um produto automatizado, o que falta e o que o bolet
 
 | Item | Situação | Onde |
 |---|---|---|
-| Contrato: 5 tabelas com forma estável | pronto | [ADR 0009](decisoes/0009-dbt-e-contrato-da-camada-final.md) |
+| Contrato: 6 tabelas com forma estável | pronto | [ADR 0009](decisoes/0009-dbt-e-contrato-da-camada-final.md) |
 | Testes automáticos, que barram o dado errado antes do contrato | pronto | #119 |
 | Catálogo com dicionário e linhagem | pronto | [catálogo](https://renanricardosilva.github.io/chuva-es/) |
 | Registro de cada carga | pronto | [CHANGELOG dos dados](dados/CHANGELOG.md) |
@@ -77,7 +77,7 @@ ORDER BY e.nome_macrorregiao NULLS FIRST, grouping(e.nome_estacao) DESC, falhas_
 | Qualidade do ar | dados validados até out/2026 e índice horário preliminar desde 11/12/2026 (ar-saude-es) | semanal, com dado preliminar | camada final própria e aviso de dado preliminar |
 | Poeira sedimentável | rede manual até set/2026 (ar-saude-es) | mensal, com atraso de cerca de 3 meses | camada final própria |
 | Desmatamento | não está neste banco: fica em arquivos do projeto de florestas | conforme as cargas da SCCON e do Idaf | entrar no banco e seguir as regras de divulgação |
-| Temperatura | medições horárias já carregadas, sem camada final | mensal | climatologia de temperatura (#127) |
+| Temperatura | média de cada mês por região (`climograma_mensal_regiao`) | mensal | quanto cada mês fugiu do normal; investigar os valores fora do padrão (#142) |
 | Queimadas e clima | ideias para a fase seguinte | a definir | fontes e projeto |
 
 **O ponto máximo:** cruzar os temas por município e semana, por exemplo seca, calor, queimadas e qualidade do ar no mesmo quadro. O que permite isso é todos usarem os mesmos municípios, regiões e calendário, que este banco já tem.

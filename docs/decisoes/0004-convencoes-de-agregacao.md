@@ -1,7 +1,7 @@
 # 0004 — Convenções de agregação das medições
 
 - **Data:** 2026-11-22
-- **Status:** aceita; complementada em 2026-12-10 pela validação cruzada dos métodos de preenchimento (ver [Revisão](#revisão-10122026-validação-cruzada-dos-métodos-de-preenchimento)); em 2026-12-18, pelo teste de machine learning (ver [Revisão](#revisão-18122026-machine-learning-no-preenchimento))
+- **Status:** aceita; complementada em 2026-12-10 pela validação cruzada dos métodos de preenchimento (ver [Revisão](#revisão-10122026-validação-cruzada-dos-métodos-de-preenchimento)); em 2026-12-18, pelo teste de machine learning (ver [Revisão](#revisão-18122026-machine-learning-no-preenchimento)); em 2026-12-26, pela temperatura e pelo climograma (ver [Revisão](#revisão-26122026-a-temperatura-e-o-climograma))
 - **Relação:** complementa a [ADR 0003](0003-modelo-de-dados.md); baseada nos achados da [validação do banco](../validacao-a612.md); implementada nas views de `sql/04_views.sql` (#30)
 
 ## Contexto
@@ -131,3 +131,31 @@ A **ponderação regional continua sendo o método** de preenchimento (decisão 
 ### Evolução prevista
 
 O machine learning tem espaço quando recebe **informação que os métodos clássicos não usam**: chuva estimada por satélite (CHIRPS, GPM IMERG), reanálise (ERA5) e relevo. Um teste com essas variáveis é a evolução natural desta revisão.
+
+## Revisão (26/12/2026): a temperatura e o climograma
+
+### Decisão
+
+1. **A temperatura segue as mesmas regras da chuva** (itens 1 a 8): média das horas do mês no horário de Vitória, completude da própria temperatura, mínimo de 5 anos por estação, região como média das estações e estado como média das macrorregiões ([ADR 0005](0005-media-estadual.md)).
+2. **O climograma usa a escala fixa de 2 mm para 1 °C**, como nos diagramas de Walter e Lieth. O segundo eixo deixa de ser arbitrário: a posição da linha sobre as colunas mostra os meses secos.
+3. **Mês seco:** chuva, em mm, até o dobro da temperatura, em °C (critério de Bagnouls e Gaussen). É uma regra prática, e não um balanço hídrico.
+4. **A Metropolitana entra como as outras regiões, com aviso na figura e no catálogo.** Ela junta estações de 9 a 976 m de altitude: em janeiro, 26,4 °C no litoral e 20,5 °C na Central Serrana. A média (24,2 °C) não descreve nenhum dos dois; para isso, há o nível de microrregião.
+5. **Nenhum mês é retirado por destoar das outras estações.** Afonso Cláudio ficou 7,2 °C acima do padrão da rede em janeiro de 2012 e 2,9 °C em fevereiro. A investigação e a regra, se houver, ficam para a #142.
+
+### O que foi conferido
+
+- **A regra das 75% das horas serve para a temperatura?** A dúvida era específica dela: se faltam mais horas da madrugada, a média sobe, mesmo sem calor. Pelo perfil de 24 horas de cada estação, o efeito estimado passa de 0,5 °C em 3 dos 2.248 meses válidos e não passa de 0,1 °C na média de vários anos.
+- **Efeito de manter Afonso Cláudio como está:** +0,4 °C no janeiro da estação e +0,02 °C no do estado. Nenhum mês seco muda.
+- **Cálculo independente:** a partir dos arquivos do INMET, em Python, a chuva e a temperatura das 4 macrorregiões e do estado são iguais às do banco nos 12 meses, na casa decimal publicada.
+
+### Alternativas consideradas
+
+- **Média compensada**, a das estações convencionais do INMET, que combina as leituras das 9h e das 21h com a máxima e a mínima do dia: existe para quando não há registro de hora em hora. Com 24 medidas por dia, a média simples é mais direta. Por isso, os valores daqui não são diretamente comparáveis às normais do INMET.
+- **Deixar a Metropolitana sem temperatura:** evitaria a média enganosa, mas o estado também ficaria sem valor (ADR 0005).
+- **Retirar o mês que se afasta mais de 2,5 °C das outras estações:** tiraria só os dois meses de Afonso Cláudio, mas o limite foi escolhido olhando estes mesmos dados.
+
+### Referências
+
+- BAGNOULS, F.; GAUSSEN, H. Saison sèche et indice xérothermique. *Bulletin de la Société d'Histoire Naturelle de Toulouse*, v. 88, p. 193–239, 1953.
+- WALTER, H.; LIETH, H. *Klimadiagramm-Weltatlas*. Jena: Gustav Fischer, 1960.
+- EMBRAPA CLIMA TEMPERADO. Temperatura média do ar: métodos de cálculo. Disponível em: <https://agromet.cpact.embrapa.br/tab/formula.pdf>. Acesso em: 26 dez. 2026.

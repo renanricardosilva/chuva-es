@@ -44,6 +44,7 @@ A camada final é materializada como **tabela comum**, recriada a cada `dbt buil
 | `estacoes` | uma linha por estação | código, nome, município, micro e macrorregião, situação no catálogo, coordenadas | a cada carga de estações |
 | `chuva_mensal_estacao` | estação × mês | chuva (mm), horas com registro, completude, classe, mês suspeito | mensal, depois de cada carga do INMET |
 | `climatologia_mensal_regiao` | nível × região × mês do calendário | média do período (mm), número de estações e de anos | mensal |
+| `climograma_mensal_regiao` *(desde 26/12/2026)* | nível × região × mês do calendário | chuva e temperatura médias, mês seco, número de estações e de anos | mensal |
 | `anomalia_mensal_estacao` | estação × mês | chuva, média da estação, razão | mensal |
 | `anomalia_mensal_regiao` | nível × região × mês | chuva, média, razão, acumulado do ano e anomalia do acumulado | mensal |
 
@@ -99,3 +100,7 @@ A evolução acima previa este projeto e o ar-saude-es na mesma nuvem, o Google 
 A escolha é reversível e será reavaliada até a retrospectiva da primeira semana de fevereiro de 2027, com os critérios daquela ADR, antes do fim do teste do Google Cloud. O que mantém a troca barata é a portabilidade: arquivos originais guardados, PostgreSQL padrão e dbt.
 
 O checklist do que já está pronto para o primeiro produto está em [prontidao-boletim.md](../prontidao-boletim.md).
+
+## Revisão (26/12/2026): o climograma entra no contrato
+
+A tabela `climograma_mensal_regiao` (#127) é a sexta do contrato, com a chuva e a temperatura médias de cada mês. Tabela nova é compatível: a versão continua a 1, e nenhum consumidor precisa mudar. Ela ficou separada da `climatologia_mensal_regiao` para não alterar a tabela que o painel lê. As regras da temperatura estão na [revisão de 26/12/2026 da ADR 0004](0004-convencoes-de-agregacao.md#revisão-26122026-a-temperatura-e-o-climograma).
