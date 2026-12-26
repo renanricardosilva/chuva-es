@@ -88,11 +88,6 @@ models:
           - not_null
       - name: total_mm
         description: "Chuva total do mês, em mm, somando só as horas com registro. Com falhas, é menor que a chuva real: confira a classe."
-        data_tests:
-          - faixa_plausivel:
-              name: chuva_mensal_extrema
-              arguments: {max_valor: 700}
-              config: {severity: warn}
       - name: horas_com_registro
         description: "Horas do mês com medição de chuva."
       - name: horas_do_mes

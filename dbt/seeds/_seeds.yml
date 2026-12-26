@@ -1,0 +1,50 @@
+# Listas mantidas à mão, versionadas com o código. O dbt build as carrega no banco.
+version: 2
+
+seeds:
+  - name: valores_conferidos
+    description: >
+      Valores extremos de chuva que já foram investigados. Os testes chuva_horaria_extrema e chuva_mensal_extrema
+      não avisam sobre eles. A chave inclui o valor: se uma carga mudar o valor, o aviso volta, porque a conferência
+      era do valor antigo. Estar na lista não corrige nem exclui o dado.
+    config:
+      column_types:
+        sigla_fonte: text
+        codigo_estacao: text
+        escala: text
+        periodo: timestamp
+        valor_mm: numeric
+        conclusao: text
+        motivo: text
+        conferido_em: date
+    data_tests:
+      - combinacao_unica:
+          arguments: {colunas: [sigla_fonte, codigo_estacao, escala, periodo]}
+    columns:
+      - name: sigla_fonte
+        description: Instituição responsável pela estação (ex. INMET).
+      - name: codigo_estacao
+        description: Código da estação na instituição de origem.
+        data_tests: [not_null]
+      - name: escala
+        description: Se o valor é de uma `hora` ou de um `mês`.
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['hora', 'mês']}
+      - name: periodo
+        description: A hora, no horário de Vitória, ou o dia 1 do mês.
+        data_tests: [not_null]
+      - name: valor_mm
+        description: O valor que foi conferido, em mm.
+        data_tests: [not_null]
+      - name: conclusao
+        description: "`real`, quando há confirmação externa; `plausível`, quando não há confirmação nem evidência de defeito."
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['real', 'plausível']}
+      - name: motivo
+        description: Em que a conclusão se baseia, com a fonte quando houver.
+        data_tests: [not_null]
+      - name: conferido_em
+        description: Data da conferência.
+        data_tests: [not_null]

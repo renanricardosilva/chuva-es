@@ -1,0 +1,4 @@
+sigla_fonte,codigo_estacao,escala,periodo,valor_mm,conclusao,motivo,conferido_em
+INMET,A613,mês,2013-12-01 00:00:00,837.8,real,"Santa Teresa: chuvas históricas de dezembro de 2013 no ES, com enchentes no estado. A mediana das razões das outras 6 estações foi 2,40, e a NASA publicou valor próximo, também do INMET (832,6 mm): https://earthobservatory.nasa.gov/IOTD/view.php?id=82759",2026-12-24
+INMET,A612,mês,2013-12-01 00:00:00,746.4,real,"Vitória: mesmo evento de dezembro de 2013. A NASA publicou 743,0 mm, também do INMET: https://earthobservatory.nasa.gov/IOTD/view.php?id=82759",2026-12-24
+INMET,A622,hora,2010-12-09 15:00:00,96.8,plausível,"Presidente Kennedy: a chuva subiu e desceu aos poucos (0,6; 10; 96,8; 4,4 mm), como num temporal localizado. As estações vizinhas quase não registraram chuva, e nenhuma notícia foi encontrada. Mantido por falta de evidência para excluir.",2026-12-24

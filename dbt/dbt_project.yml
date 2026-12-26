@@ -8,10 +8,16 @@ model-paths: ["models"]
 docs-paths: ["models"]
 macro-paths: ["macros"]
 test-paths: ["tests"]
+seed-paths: ["seeds"]
 clean-targets: ["target", "dbt_packages"]
 
 flags:
   send_anonymous_usage_stats: false
+
+# Listas mantidas à mão (ex.: os valores extremos já conferidos)
+seeds:
+  chuva_es:
+    +schema: staging
 
 models:
   chuva_es:
