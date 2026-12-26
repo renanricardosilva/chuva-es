@@ -37,7 +37,9 @@ As medições horárias de chuva e temperatura vêm dos CSVs do portal de dados 
   1. baixe o ZIP do ano corrente e extraia os CSVs do ES;
   2. tire de `data/raw/inmet/` os arquivos antigos do ano (guarde-os, por exemplo, em `data/raw/inmet_ate_31-10-2026/`) e ponha os novos no lugar. Não deixe os dois na pasta: a carga lê os arquivos em ordem alfabética, e o antigo (`..._A_31-10-2026.CSV`) viria depois do novo (`..._A_30-11-2026.CSV`), sobrescrevendo com a versão anterior os valores que o INMET tenha revisto;
   3. rode `python -m etl.load_measurements`. A carga grava só as horas novas e as que o INMET revisou, registra cada arquivo na `manifesto_ingestao` e atualiza as duas views materializadas (mensal e diária). Com os 213 arquivos, levou 281 s em 17/12/2026, com a versão anterior do script, que regravava todas as linhas;
-  4. confira os números de referência antes e depois (consultas do `sql/validacao.sql`), atualize os que estão no README e acrescente a carga ao [CHANGELOG dos dados](../../docs/dados/CHANGELOG.md).
+  4. rode o `dbt build`, dentro de `dbt/`. As tabelas de `marts`, que o painel e o boletim leem, só mudam aqui: sem este passo, o painel atualiza sem erro e **mostra os dados antigos**;
+  5. atualize o painel no Power BI. Se ele não achar uma tabela nova de `marts` ("A chave não correspondia a nenhuma linha na tabela"), a lista de tabelas está guardada: no Power Query, use *Atualizar Visualização → Atualizar Tudo*;
+  6. confira os números de referência antes e depois (consultas do `sql/validacao.sql`), atualize os que estão no README e acrescente a carga ao [CHANGELOG dos dados](../../docs/dados/CHANGELOG.md).
 
 ## Malha municipal do IBGE (não versionada)
 

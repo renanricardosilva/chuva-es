@@ -142,6 +142,10 @@ def main():
             current = codigo
         print(f'    {ano}: {horas:>5} h | sem chuva: {sem_chuva:>5} | sem temperatura: {sem_temperatura:>5}')
 
+    if total_new or total_changed:
+        # As tabelas de marts não se atualizam sozinhas: sem o dbt build, o painel mostraria o dado antigo sem avisar
+        print('\nATENÇÃO: os dados mudaram. Rode o `dbt build` (dentro de dbt/) antes de atualizar o painel ou o boletim.')
+
 
 if __name__ == '__main__':
     main()

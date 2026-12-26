@@ -1,0 +1,18 @@
+# Quem lê o contrato (exposures do dbt): aparecem no fim da linhagem, no catálogo.
+# Antes de mudar a forma de uma tabela de marts, veja aqui quem precisa ser avisado (ADR 0009, decisão 3).
+version: 2
+
+exposures:
+  - name: painel_chuva_es
+    label: Painel de chuva do ES (Power BI)
+    type: dashboard
+    maturity: high
+    url: https://github.com/renanricardosilva/chuva-es/tree/main/powerbi
+    description: >
+      Painel em duas páginas: quando chove mais e menos, no estado e por região, e como cada ano se compara
+      com a média. Precisa ser atualizado no Power BI Desktop depois de cada dbt build.
+    owner:
+      name: Renan Ricardo Silva
+    depends_on:
+      - ref('climatologia_mensal_regiao')
+      - ref('anomalia_mensal_regiao')

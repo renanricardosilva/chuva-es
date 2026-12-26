@@ -145,3 +145,10 @@ As tabelas "Chuva mensal (estação)" e "Estações" foram removidas do modelo d
 - **Conferido em 26/12/2026:** painel atualizado, com os números das duas páginas iguais aos de antes (1.232 mm de chuva média anual e 1.225 mm em 2026, +18%).
 - **Se uma página por estação for pedida**, a tabela a usar é a `marts.chuva_mensal_estacao`, do contrato da [ADR 0009](0009-dbt-e-contrato-da-camada-final.md). É uma tabela comum, que o conector enxerga: não precisa de consulta nativa.
 - A limitação do conector com views materializadas continua valendo para qualquer view desse tipo.
+
+### O painel passa a ler o contrato (#126)
+
+No mesmo dia, as duas tabelas do modelo trocaram de endereço: de `public.vw_climatologia_mensal_regiao` e `public.vw_anomalia_mensal_regiao` para `marts.climatologia_mensal_regiao` e `marts.anomalia_mensal_regiao` ([ADR 0009](0009-dbt-e-contrato-da-camada-final.md)). As colunas são as mesmas, e os números das duas páginas não mudaram.
+
+- **A favor:** o painel só recebe dados que passaram pelos testes, lê o mesmo número que o boletim e aparece na linhagem do catálogo.
+- **Cuidado novo:** as views refletiam a carga na hora; as tabelas de `marts` só mudam com o `dbt build`. Sem ele, o painel atualiza sem erro e mostra o dado antigo. A rotina mensal (`data/reference/README.md`) ganhou esse passo, e a carga avisa no fim quando os dados mudaram.
