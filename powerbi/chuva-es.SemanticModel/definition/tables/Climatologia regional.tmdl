@@ -86,7 +86,7 @@ table 'Climatologia regional'
 		source =
 				let
 				  Origem = PostgreSQL.Database("localhost", "ambiental_es"),
-				  #"Navegação 1" = Origem{[Schema = "public", Item = "vw_climatologia_mensal_regiao"]}[Data]
+				  #"Navegação 1" = Origem{[Schema = "marts", Item = "climatologia_mensal_regiao"]}[Data]
 				in
 				  #"Navegação 1"
 

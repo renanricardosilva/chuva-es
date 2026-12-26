@@ -147,7 +147,7 @@ table 'Anomalia regional'
 		source =
 				let
 				  Origem = PostgreSQL.Database("localhost", "ambiental_es"),
-				  #"Navegação 1" = Origem{[Schema = "public", Item = "vw_anomalia_mensal_regiao"]}[Data]
+				  #"Navegação 1" = Origem{[Schema = "marts", Item = "anomalia_mensal_regiao"]}[Data]
 				in
 				  #"Navegação 1"
 
