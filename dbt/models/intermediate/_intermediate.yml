@@ -53,3 +53,64 @@ models:
     columns:
       - name: fonte
         data_tests: [unique, not_null]
+
+  - name: int_chuva_diaria_estacao
+    description: >
+      Chuva diária por estação, no dia civil de Vitória, com as horas que o dia tem e se ele está completo.
+      Equivale à vw_chuva_diaria_estacao, a base dos índices de extremos (ADR 0008).
+    data_tests:
+      - combinacao_unica:
+          arguments: {colunas: [id_estacao, dia]}
+      - expressao_verdadeira:
+          name: chuva_diaria_horas_com_registro_ate_horas_do_dia
+          arguments: {expressao: "horas_com_registro <= horas_do_dia and horas_do_dia between 23 and 25"}
+    columns:
+      - name: chuva_mm
+        description: Chuva do dia, em mm, somando só as horas com registro.
+      - name: completo
+        description: Verdadeiro quando todas as horas do dia têm registro. Só os dias completos entram nos índices de extremos.
+
+  - name: int_rx5day_periodo_estacao
+    description: >
+      Rx5day, a maior chuva acumulada em 5 dias seguidos, por estação e período: primavera (out a dez), verão
+      (jan a mar) e ano hidrológico (out a set). Mostra eventos longos, que a maior chuva de um dia divide.
+      Regras do ClimDex, na ADR 0008 (revisão de 26/12/2026). Período inválido: os índices ficam vazios.
+    data_tests:
+      - combinacao_unica:
+          arguments: {colunas: [id_estacao, periodo, ano]}
+      - expressao_verdadeira:
+          name: rx5day_vazio_so_em_periodo_invalido
+          arguments: {expressao: "valido = (rx5day_mm is not null) and valido = (rx1day_mm is not null)"}
+      - expressao_verdadeira:
+          # 5 dias seguidos chovem pelo menos o que choveu no dia mais chuvoso, e no máximo 5 vezes isso
+          name: rx5day_entre_1_e_5_vezes_o_rx1day
+          arguments: {expressao: "not valido or rx5day_mm between rx1day_mm and 5 * rx1day_mm"}
+      - expressao_verdadeira:
+          name: rx5day_janela_de_5_dias
+          arguments: {expressao: "not valido or (rx5day_fim - rx5day_inicio = 4 and rx5day_dias_em_falha between 0 and 4)"}
+    columns:
+      - name: id_estacao
+        description: "{{ doc('id_estacao') }}"
+      - name: periodo
+        description: "`primavera` (out a dez), `verão` (jan a mar) ou `ano hidrológico` (out a set)."
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['primavera', 'verão', 'ano hidrológico']}
+      - name: ano
+        description: Ano do período; no ano hidrológico, o ano em que ele começa.
+      - name: rotulo
+        description: Ano como se escreve num gráfico (ex. 2024, ou 2023/24 no ano hidrológico).
+      - name: dias_em_falha
+        description: Dias do período sem todas as horas com registro, ou em mês suspeito.
+      - name: valido
+        description: Nenhum mês com mais de 3 dias em falha e, no ano hidrológico, no máximo 15 no total.
+      - name: rx1day_mm
+        description: Maior chuva em um dia, em mm.
+      - name: rx5day_mm
+        description: Maior chuva acumulada em 5 dias seguidos, em mm. Dia em falha conta como zero, então o valor real pode ser maior.
+      - name: rx5day_inicio
+        description: Primeiro dia da janela de maior chuva.
+      - name: rx5day_fim
+        description: Último dia da janela de maior chuva.
+      - name: rx5day_dias_em_falha
+        description: Quantos dos 5 dias estavam em falha. Se for maior que zero, o Rx5day é um piso.
