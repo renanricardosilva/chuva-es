@@ -30,6 +30,6 @@ O projeto está no [GitHub](https://github.com/renanricardosilva/chuva-es). As d
 
 - A rede é pequena: 13 estações do INMET na série, 11 delas com dados de 2026, e há microrregiões sem nenhuma.
 - A climatologia usa os anos disponíveis de cada estação (de 2006 em diante, mínimo de 5), e não a normal oficial de 30 anos.
-- O painel do Power BI e os mapas ainda leem as views antigas (`vw_*`), que dão os mesmos resultados e ficam fora deste catálogo.
+- O painel do Power BI lê o contrato e aparece na linhagem, em Exposures. Os mapas do QGIS ainda leem as views antigas (`vw_*`), que dão os mesmos resultados e ficam fora deste catálogo.
 - Este catálogo descreve a estrutura do banco. Os dados em si não estão aqui.
 {% enddocs %}

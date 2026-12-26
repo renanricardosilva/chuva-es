@@ -82,7 +82,7 @@ Banco PostgreSQL/PostGIS (`ambiental_es`) num modelo dimensional (esquema estrel
 
 Conteúdo atual: medições de chuva e temperatura de **2006 a 30/11/2026** (3.594.480 linhas) e os índices RONI e ONI de **1950 a out/2026** (922 trimestres móveis cada).
 
-Para o painel, as medições horárias são agregadas em *views* (`sql/04_views.sql`), conforme as regras das ADRs [0004](docs/decisoes/0004-convencoes-de-agregacao.md), [0005](docs/decisoes/0005-media-estadual.md) e [0006](docs/decisoes/0006-anomalias-regionais.md):
+As medições horárias são agregadas em *views* (`sql/04_views.sql`), conforme as regras das ADRs [0004](docs/decisoes/0004-convencoes-de-agregacao.md), [0005](docs/decisoes/0005-media-estadual.md) e [0006](docs/decisoes/0006-anomalias-regionais.md):
 
 | View | O que mostra |
 |---|---|
@@ -152,7 +152,7 @@ A camada final do banco está migrando para o [dbt](https://docs.getdbt.com/), c
 
 **[Catálogo de dados](https://renanricardosilva.github.io/chuva-es/)**: o dicionário de cada tabela e coluna, com fonte, unidade, frequência de atualização e responsável, e a linhagem de cada dado, da fonte ao modelo final. É gerado pelo dbt e publicado a cada merge que mexe no banco (`.github/workflows/catalogo.yml`), a partir de um banco vazio: descreve a estrutura, e não contém os dados. As mesmas descrições ficam gravadas no banco. Para vê-lo no seu computador, rode `dbt docs generate` e `dbt docs serve` dentro de `dbt/`.
 
-As tabelas de `marts` reproduzem as views do `sql/04_views.sql`: a paridade (mesmas linhas, mesma soma, diferença máxima zero) é conferida pelo `sql/paridade_dbt.sql`. Até todos os consumidores migrarem, as duas camadas convivem.
+As tabelas de `marts` reproduzem as views do `sql/04_views.sql`: a paridade (mesmas linhas, mesma soma, diferença máxima zero) é conferida pelo `sql/paridade_dbt.sql`. O painel do Power BI já lê `marts` (desde 26/12/2026); os mapas do QGIS e a análise do El Niño ainda leem as views, e por isso as duas camadas convivem.
 
 Depois dos passos acima, com o ambiente virtual ativo:
 
