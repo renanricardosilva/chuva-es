@@ -169,6 +169,56 @@ models:
       - name: ano_fim
         description: "Último ano com dados entre as estações usadas."
 
+  - name: climograma_mensal_regiao
+    description: |
+      Uma linha por nível, região e mês do calendário: a chuva e a temperatura que se esperam em cada mês.
+
+      A chuva é a mesma da `climatologia_mensal_regiao`. A temperatura segue as mesmas regras: meses com 75% ou mais das horas, mínimo de 5 anos por estação, média simples das estações na região e das macrorregiões no estado.
+
+      **Cuidado com a temperatura da Metropolitana:** a macrorregião junta estações do litoral e da serra (de 9 m a quase 1.000 m de altitude), e a média não descreve nenhum dos dois lugares. Para isso, use o nível `microrregião`.
+
+      - **Fonte:** INMET, dados horários das estações automáticas.
+      - **Unidades:** mm (chuva); °C (temperatura do ar); anos; número de estações.
+      - **Atualização:** mensal, depois de cada carga do INMET.
+    data_tests:
+      - combinacao_unica:
+          arguments: {colunas: [nivel, regiao, mes_do_ano]}
+    columns:
+      - name: nivel
+        description: "{{ doc('nivel') }}"
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['estado', 'macrorregião', 'microrregião']}
+      - name: regiao
+        description: "{{ doc('regiao') }}"
+      - name: mes_do_ano
+        description: "{{ doc('mes_do_ano') }}"
+        data_tests: [not_null]
+      - name: chuva_media_mm
+        description: "Chuva média do mês, em mm, igual à da `climatologia_mensal_regiao`."
+        data_tests: [not_null]
+      - name: temperatura_media_c
+        description: "Temperatura média do mês, em °C: média das 24 horas do dia, e não a média compensada das estações convencionais. Nula quando a região não tem temperatura suficiente."
+        data_tests:
+          # região com chuva e sem temperatura é possível, mas precisa ser vista
+          - not_null:
+              config: {severity: warn}
+      - name: mes_seco
+        description: "Verdadeiro quando a chuva em mm é até o dobro da temperatura em °C (critério de Bagnouls e Gaussen, o do climograma). É uma regra prática, e não um balanço hídrico."
+      - name: n_estacoes_chuva
+        description: "Estações usadas na média da chuva."
+      - name: n_estacoes_temperatura
+        description: "Estações usadas na média da temperatura."
+      - name: n_anos_min_chuva
+        description: "Menor número de anos de chuva entre as estações usadas."
+      - name: n_anos_min_temperatura
+        description: "Menor número de anos de temperatura entre as estações usadas. O mínimo aceito é 5 (ADR 0004)."
+        data_tests:
+          - faixa_plausivel:
+              name: climograma_minimo_de_5_anos
+              arguments: {min_valor: 5}
+
   - name: anomalia_mensal_estacao
     description: |
       Uma linha por estação e mês com climatologia: quanto a chuva do mês fugiu do normal daquela estação.

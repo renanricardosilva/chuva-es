@@ -16,3 +16,17 @@ exposures:
     depends_on:
       - ref('climatologia_mensal_regiao')
       - ref('anomalia_mensal_regiao')
+
+  - name: notebook_climograma
+    label: Climograma do ES (notebook 05)
+    type: notebook
+    maturity: medium
+    url: https://github.com/renanricardosilva/chuva-es/blob/main/notebooks/05-climograma.ipynb
+    description: >
+      Chuva e temperatura média de cada mês, no estado e nas macrorregiões, com os meses secos destacados.
+      Gera a figura do README.
+    owner:
+      name: Renan Ricardo Silva
+    depends_on:
+      - ref('climograma_mensal_regiao')
+      - ref('estacoes')

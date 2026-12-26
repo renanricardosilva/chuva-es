@@ -7,13 +7,14 @@ O projeto está no [GitHub](https://github.com/renanricardosilva/chuva-es). As d
 
 ## Por onde começar
 
-**Quer usar os dados?** Leia só o esquema `marts`, no menu à esquerda (Projects → chuva_es → models → marts). É o contrato: 5 tabelas com forma estável.
+**Quer usar os dados?** Leia só o esquema `marts`, no menu à esquerda (Projects → chuva_es → models → marts). É o contrato: 6 tabelas com forma estável.
 
 | Tabela | Responde a |
 |---|---|
 | `estacoes` | onde se mede |
 | `chuva_mensal_estacao` | quanto choveu em cada mês, em cada estação, e se dá para confiar |
 | `climatologia_mensal_regiao` | quanto costuma chover em cada mês, por região |
+| `climograma_mensal_regiao` | quanto chove e quanto faz de calor em cada mês, por região, e quais meses são secos |
 | `anomalia_mensal_estacao` | quanto cada mês fugiu do normal, por estação |
 | `anomalia_mensal_regiao` | quanto cada mês e cada ano fugiram do normal, por região e no estado |
 
