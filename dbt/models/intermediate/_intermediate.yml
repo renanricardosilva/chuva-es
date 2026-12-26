@@ -114,3 +114,30 @@ models:
         description: Último dia da janela de maior chuva.
       - name: rx5day_dias_em_falha
         description: Quantos dos 5 dias estavam em falha. Se for maior que zero, o Rx5day é um piso.
+
+  - name: int_temperatura_mensal_estacao
+    description: >
+      Temperatura média mensal por estação no horário de Vitória: média simples das horas com registro, com a
+      completude da própria temperatura e a mesma classe da chuva (ADR 0004). Não é a média compensada das estações
+      convencionais do INMET. Traz também os meses que destoam das outras estações, ainda em investigação (#142).
+    # Barreira do climograma: uma falha aqui impede que ele seja refeito com dado errado
+    data_tests:
+      - combinacao_unica:
+          arguments: {colunas: [id_estacao, mes]}
+      - expressao_verdadeira:
+          name: temperatura_mensal_horas_com_registro_ate_horas_do_mes
+          arguments: {expressao: "horas_com_registro <= horas_do_mes and horas_do_mes between 671 and 745"}
+    columns:
+      - name: temperatura_media_c
+        description: Média das temperaturas horárias do mês, em °C.
+        data_tests:
+          - faixa_plausivel:
+              # nenhum mês do ES tem média fora disso: seria erro de unidade ou sensor travado
+              name: temperatura_mensal_impossivel
+              arguments: {min_valor: 5, max_valor: 35}
+              config: {where: "classe <> 'excluído'"}
+      - name: classe
+        description: "{{ doc('classe') }}"
+
+  - name: int_climatologia_temperatura_estacao
+    description: Temperatura média de cada mês do calendário por estação, com os meses não excluídos e mínimo de 5 anos (ADR 0004).

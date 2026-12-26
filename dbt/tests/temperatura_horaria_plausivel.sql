@@ -1,5 +1,6 @@
 -- Temperatura do ar fora de -5 °C a 45 °C não acontece no Espírito Santo: indica sensor com defeito.
--- Severidade: aviso, porque a temperatura ainda não entra na camada final.
+-- Severidade: aviso, porque uma hora ruim quase não muda a média do mês; a média impossível é barrada na
+-- int_temperatura_mensal_estacao.
 {{ config(severity='warn') }}
 
 select m.id_estacao, m.data_hora_utc, m.valor
