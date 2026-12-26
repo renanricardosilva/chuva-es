@@ -161,7 +161,7 @@ O **Rx5day**, a maior chuva acumulada em 5 dias seguidos, entra na camada do dbt
 
 ### Cuidado: o índice não é uma lista de recordes
 
-As chuvas de **dezembro de 2013**, as mais graves da série, ficam fora do ranking dos anos hidrológicos: o ano 2013/14 é inválido em Vitória (22 dias em falha) e em Santa Teresa (80), quase todos entre maio e agosto de 2014, meses depois do evento. Pelos arquivos do INMET, foram **464,0 mm em Santa Teresa** (20 a 24/12) e **378,4 mm em Vitória** (18 a 22/12).
+As chuvas de **dezembro de 2013** ficam fora do ranking dos anos hidrológicos, porque o ano 2013/14 é inválido nas duas estações. Em Vitória, dezembro está completo: os 22 dias em falha do ano são de abril a julho de 2014, meses depois do evento. Em Santa Teresa são 80 dias em falha: 62 entre maio e agosto de 2014, mas também 7 em novembro e 4 em dezembro de 2013 (dias 1 a 4, antes da chuva forte). Pelos arquivos do INMET, foram **464,0 mm em Santa Teresa** (20 a 24/12) e **378,4 mm em Vitória** (18 a 22/12).
 
 A validade do período serve para **comparar anos** sem que as falhas pareçam seca. Para dizer **quais foram as maiores chuvas**, ela não é necessária: o que foi medido aconteceu, e uma falha só pode esconder mais chuva. Um produto que publique recordes, como o boletim, precisa de uma lista de eventos à parte. **Evolução prevista**, com a versão 2 do contrato (ADR 0009).
 
