@@ -81,7 +81,7 @@ O desligamento é decidido numa revisão desta ADR. Enquanto as duas existirem, 
 - **A receita do README ganha um passo** (`dbt build`), e o fechamento de cada sprint passa a conferi-lo.
 - **O ar-saude-es não é afetado:** os esquemas novos são acrescentados, e as tabelas e views de que ele depende continuam iguais. O CI de lá, que cria o banco com o SQL deste repositório, continua funcionando.
 - **O registro das cargas** (#121) segue o padrão do `ar.manifesto_ingestao` do ar-saude-es (nome, hash, linhas e período por arquivo), para os dois domínios terem a mesma forma de rastrear de onde veio cada dado.
-- **O painel pode largar a consulta nativa** quando passar a ler `marts` (#126).
+- **O painel não depende mais de consulta nativa** desde 26/12/2026 (#112), e passa a ler `marts` na #126.
 
 ## Evolução prevista
 

@@ -137,3 +137,11 @@ A tabela "Chuva mensal (estação)" passa a ler a view por **consulta nativa**: 
 - Na primeira atualização, o Power BI pede a aprovação da consulta nativa.
 - Toda view materializada que o painel passar a ler precisa do mesmo ajuste. Se forem várias, a alternativa da view comum por cima passa a valer a pena (evolução prevista).
 - Depois de mudar uma view usada pelo painel, a conferência inclui **atualizar o painel**, e não só medir as consultas no `psql` e no QGIS.
+
+## Revisão (26/12/2026): a consulta nativa saiu do painel
+
+As tabelas "Chuva mensal (estação)" e "Estações" foram removidas do modelo do Power BI (#112), porque nenhum visual nem medida as usava. Com elas saiu a consulta nativa da revisão de 17/12/2026: as duas tabelas que restam, "Climatologia regional" e "Anomalia regional", leem views comuns, pela navegação do conector.
+
+- **Conferido em 26/12/2026:** painel atualizado, com os números das duas páginas iguais aos de antes (1.232 mm de chuva média anual e 1.225 mm em 2026, +18%).
+- **Se uma página por estação for pedida**, a tabela a usar é a `marts.chuva_mensal_estacao`, do contrato da [ADR 0009](0009-dbt-e-contrato-da-camada-final.md). É uma tabela comum, que o conector enxerga: não precisa de consulta nativa.
+- A limitação do conector com views materializadas continua valendo para qualquer view desse tipo.
