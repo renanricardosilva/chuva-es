@@ -23,7 +23,7 @@ Seis dias de trabalho, de segunda a sábado, com folga no domingo. Cada sprint �
 
 Cada issue recebe **pontos** na sequência de Fibonacci (1, 2, 3, 5, 8, 13). Os pontos são **relativos, e não horas**: uma issue de 8 é cerca do dobro de uma de 3. A sequência cresce em saltos porque, quanto maior a tarefa, maior a incerteza. PO e assistente votam separados e discutem as diferenças.
 
-A **velocidade** é a soma dos pontos entregues numa sprint: 36, 34, 35, 42 e 49 nas Sprints 3 a 7. Ela define o tamanho da sprint seguinte.
+A **velocidade** é a soma dos pontos entregues numa sprint: 36, 34, 35, 42, 49 e 39 no compromisso das Sprints 3 a 8. Ela define o tamanho da sprint seguinte.
 
 ### Compromisso e desafio
 
@@ -31,7 +31,7 @@ O **compromisso** define o sucesso da sprint; o **desafio** (label `stretch`) s�
 
 ### Calibração
 
-Ao fim de cada sessão, cada issue trabalhada recebe um comentário: *"estimado 8 · percebido 5: as views já estavam prontas"*. Na Sprint 7, a calibração mostrou um padrão: as issues de dados e banco bateram com a estimativa, e as de análise saíram bem abaixo, porque o código foi escrito pelo assistente e o esforço do PO foi revisar e decidir. Desde a Sprint 8, o comentário traz também o tempo do PO.
+Ao fim de cada sessão, cada issue trabalhada recebe um comentário: *"estimado 8 · percebido 5: as views já estavam prontas"*. Na Sprint 7, a calibração mostrou um padrão: as issues de dados e banco bateram com a estimativa, e as de análise saíram bem abaixo, porque o código foi escrito pelo assistente e o esforço do PO foi revisar e decidir. Desde a Sprint 8, o comentário traz também o tempo do PO. O percebido ficou perto do estimado (45 contra 47 pontos em 12 issues), mas o tempo do PO foi de 5 a 40 minutos por issue, sem acompanhar os pontos: no modo gerente, eles medem o trabalho da dupla, e não as horas do PO.
 
 ## O fluxo de uma issue
 
@@ -40,7 +40,7 @@ Ao fim de cada sessão, cada issue trabalhada recebe um comentário: *"estimado 
 3. Os commits seguem os **Conventional Commits** (`feat:`, `fix:`, `docs:`...).
 4. O **PR** descreve a entrega e fecha a issue com `Closes #N`. O PR leva rótulo e responsável, mas não entra na milestone nem no quadro: só a issue conta, para o mesmo trabalho não aparecer duas vezes na velocidade.
 5. Antes do merge: o "Files changed" do PR e a conferência dos critérios.
-6. **Squash and merge** (todos os commits do PR viram um só na `main`) e o ritual local: `git switch main`, `git pull`, `git branch -D <branch>`, `git fetch --prune`.
+6. **Squash and merge** (todos os commits do PR viram um só na `main`) e o ritual local: `git switch main`, `git pull`, `git branch -D <branch>`. Com `git config --global fetch.prune true`, o próprio `pull` limpa as referências das branches já apagadas no GitHub.
 
 ## ADRs: decisões com memória
 
@@ -55,7 +55,8 @@ Decisões de produto (objetivo, escopo, prioridade, aceite) são sempre do PO. O
 - **A consulta decide:** quando a leitura de um gráfico e a do banco divergem, vale o banco.
 - **Medir antes de mexer:** o `EXPLAIN ANALYZE` encontrou a causa real de uma lentidão que uma hipótese não resolveu.
 - **A referência no seu melhor:** antes de declarar que algo novo venceu, conferir se a referência reproduz o resultado conhecido.
-- **Receita testada do zero:** no fim de cada sprint, o banco é recriado num banco descartável e comparado com o principal.
+- **Receita testada do zero:** no fim de cada sprint, o banco é recriado e comparado com o principal. Desde a Sprint 8, o teste é feito num clone limpo do GitHub, com ambiente novo e com os comandos extraídos do próprio README, para testar o que está escrito.
+- **Erro plantado:** colocar de propósito um dado errado e conferir se o alarme toca. Um teste que nunca falhou ainda não provou nada (capítulo 9).
 
 ## Segurança e boas práticas
 

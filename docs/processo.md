@@ -2,6 +2,17 @@
 
 Como o projeto é conduzido: um Scrum adaptado para uma pessoa, com o GitHub como ferramenta central.
 
+## Configuração do projeto
+
+| Item | Valor |
+|---|---|
+| **Product Owner** | Renan Ricardo Silva |
+| **Idioma** | português, na conversa e nos documentos; nomes de variáveis em inglês no Python |
+| **Ambiente** | Windows, PowerShell, VS Code; Python na `.venv`, com versões fixadas |
+| **Sprint** | seis dias, de segunda a sábado, com folga no domingo |
+| **Modo de operação** | gerente: o assistente executa, o PO decide, e nada entra na `main` sem a aprovação dele |
+| **Extras do fechamento** | a apostila (`docs/apostila/`) e o portfólio (repositório `renanricardosilva.github.io`) |
+
 ## Papéis
 
 - **Product Owner e desenvolvedor:** Renan Ricardo Silva, que define as prioridades, toma as decisões de produto e executa o trabalho.
@@ -17,7 +28,7 @@ Como o projeto é conduzido: um Scrum adaptado para uma pessoa, com o GitHub com
 
 ## Estimativa: planning poker
 
-- Cada issue recebe **pontos** na sequência de Fibonacci (1, 2, 3, 5, 8, 13), registrados no campo **Points** do quadro.
+- Cada issue recebe **pontos** na sequência de Fibonacci (1, 2, 3, 5, 8, 13), registrados no campo **Estimate** do quadro.
 - Os pontos são **relativos, não horas**: uma issue de 8 é cerca do dobro de uma de 3. A sequência cresce em saltos porque, quanto maior a tarefa, maior a incerteza.
 - **Velocidade:** a soma dos pontos das issues entregues numa sprint. É conferida na retrospectiva e usada para calibrar o planejamento seguinte.
 - **Calibração (desde a Sprint 7):** ao fim de cada sessão, cada issue trabalhada recebe um comentário com o estimado e o percebido, como *"estimado 5 · percebido 8: o layout levou o dobro"*. Desde a Sprint 8, o comentário traz também o tempo gasto pelo PO (*"· PO: 40 min"*), porque, no modo gerente, os pontos medem o esforço da dupla.
@@ -46,7 +57,7 @@ Uma issue só está pronta quando:
 
 No último dia, além da review e da retrospectiva:
 
-- a receita do README é testada num banco descartável e conferida com o banco principal;
+- a receita do README é testada do zero e conferida com o banco principal; desde a Sprint 8, num clone limpo do GitHub, com ambiente novo e sem credenciais;
 - o README (roteiro e status) e a velocidade são atualizados, e a milestone é fechada;
 - **a apostila do projeto** (`docs/apostila/`) é atualizada com o que a sprint entregou e decidiu (regra de 16/12/2026);
 - **o portfólio** (repositório `renanricardosilva.github.io`) é atualizado com o projeto (regra de 16/12/2026).
@@ -66,3 +77,4 @@ Decisões de arquitetura e de método são registradas como ADRs em `docs/deciso
 | 5      | 29/11 a 05/12/2026 | 35 + 13 (desafio) | 35 + 8 de desafio (todo o compromisso; 6 sessões) |
 | 6      | 07 a 12/12/2026 | 42 + 8 (desafio)  | 42 (todo o compromisso, em 5 sessões; desafio não iniciado) |
 | 7      | 14 a 19/12/2026 | 49 + 21 (desafio) | 49 + 8 de desafio (todo o compromisso, em 6 sessões; 43 planejados, 46 e 49 com as mudanças de escopo) |
+| 8      | 21 a 27/12/2026 | 39 + 18 (desafio) | 39 + 13 de desafio (todo o compromisso, em 7 sessões; 16 de desafio no planejamento, 18 com a #133) |

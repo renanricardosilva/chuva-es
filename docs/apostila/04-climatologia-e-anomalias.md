@@ -29,6 +29,14 @@ Por quê? Se uma estação falha em alguns anos, a média direta mudaria de comp
 
 O **estado** é a média simples das 4 macrorregiões ([ADR 0005](../decisoes/0005-media-estadual.md)). Uma média das 13 estações daria à Metropolitana, onde há mais estações, um peso de cerca de 38%.
 
+## O climograma: chuva e temperatura juntas
+
+O **climograma** mostra, mês a mês, a chuva média e a temperatura média de um lugar. A temperatura segue as mesmas regras da chuva: completude, mínimo de 5 anos e média em duas etapas (revisão de 26/12/2026 da [ADR 0004](../decisoes/0004-convencoes-de-agregacao.md#revisão-26122026-a-temperatura-e-o-climograma)).
+
+- **Mês seco:** a chuva, em mm, não passa do dobro da temperatura, em °C (critério de Bagnouls e Gaussen). É uma regra prática, e não um balanço hídrico.
+- **O resultado:** 4 meses secos na Central, 3 no Norte e no estado, 1 no Sul e nenhum na Metropolitana. No estado, julho é seco por 0,3 mm: um mês em cima do limite pode mudar de lado com mais um ano de dados.
+- **O cuidado:** a média da Metropolitana (24,2 °C em janeiro) junta o litoral (26,4 °C) e a serra (20,5 °C) e não descreve nenhum dos dois. **Uma média pode estar certa e não existir em lugar nenhum.**
+
 ## Anomalia: o desvio do normal, como razão
 
 A **anomalia** diz quanto um mês fugiu do normal. O projeto a mede como **razão**: a chuva do mês dividida pela climatologia da estação naquele mês.
