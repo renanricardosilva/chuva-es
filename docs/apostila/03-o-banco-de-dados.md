@@ -27,11 +27,11 @@ Uma operação é **idempotente** quando rodá-la de novo dá o mesmo resultado,
 - `CREATE TABLE IF NOT EXISTS` e `CREATE OR REPLACE VIEW`;
 - `INSERT ... ON CONFLICT DO UPDATE`: se a linha já existe (pela chave), ela é atualizada em vez de duplicada.
 
-É isso que permite atualizar o ano corrente só trocando os arquivos e rodando a carga de novo, e é isso que a **receita do README** testa no fim de cada sprint: o banco inteiro é recriado do zero num banco descartável e comparado com o principal (na Sprint 7, 19 conferências iguais).
+É isso que permite atualizar o ano corrente só trocando os arquivos e rodando a carga de novo, e é isso que a **receita do README** testa no fim de cada sprint: o banco inteiro é recriado do zero num banco descartável e comparado com o principal.
 
 ## Views: as regras moram no banco
 
-Uma **view** é uma consulta salva com nome, que se usa como se fosse uma tabela. As views do projeto formam cadeias: cada uma usa as anteriores, e o painel e os mapas leem só as do fim.
+Uma **view** é uma consulta salva com nome, que se usa como se fosse uma tabela. As views do projeto formam cadeias: cada uma usa as anteriores. Os mapas e a análise do El Niño leem as do fim; o painel, desde a Sprint 8, lê as tabelas do dbt, que aplicam as mesmas regras (capítulo 9).
 
 | Arquivo | O que as views fazem |
 |---|---|
@@ -45,7 +45,7 @@ Uma view comum recalcula tudo a cada consulta. Uma **view materializada** guarda
 
 O projeto materializa duas bases: a chuva mensal (2.468 linhas, em vez de somar 3,6 milhões de horas a cada clique no QGIS) e a chuva diária (74.898 linhas). A anomalia regional caiu de 21 s para 0,4 s. A carga (`etl/load_measurements.py`) atualiza as duas e roda `ANALYZE`, que grava as **estatísticas** que o planejador do PostgreSQL usa para escolher como executar cada consulta. Sem o `ANALYZE`, a consulta ainda levava 7 s.
 
-Um efeito colateral, descoberto na Sprint 7: o conector de PostgreSQL do **Power BI não enxerga views materializadas** na navegação. A tabela do painel passou a ler a view por consulta nativa ([ADR 0007](../decisoes/0007-mapas-no-qgis.md#revisão-17122026-o-power-bi-e-a-view-materializada)).
+Um efeito colateral, descoberto na Sprint 7: o conector de PostgreSQL do **Power BI não enxerga views materializadas** na navegação. A solução da época foi uma consulta nativa ([ADR 0007](../decisoes/0007-mapas-no-qgis.md#revisão-17122026-o-power-bi-e-a-view-materializada)); na Sprint 8, a tabela que dependia dela saiu do painel, porque nenhum visual a usava.
 
 ## Padrões de SQL que se repetem
 

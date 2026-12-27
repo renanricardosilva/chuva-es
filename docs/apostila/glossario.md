@@ -7,10 +7,15 @@
 | **Anomalia** | Quanto um período fugiu do normal; no projeto, a razão entre a chuva e a climatologia | [4](04-climatologia-e-anomalias.md) |
 | **Benjamini-Hochberg** | Correção dos p-valores quando há muitos testes, que controla a taxa de falsas descobertas | [6](06-el-nino-e-la-nina.md) |
 | **Bootstrap** | Reamostragem com reposição, para medir a incerteza de um resultado | [5](05-preenchimento-de-falhas.md) |
+| **Catálogo de dados** | Dicionário publicado das tabelas e colunas, com fonte, unidade e linhagem | [9](09-a-camada-final-com-dbt.md) |
 | **CDD** | *Consecutive Dry Days*: a maior sequência de dias com menos de 1 mm | [6](06-el-nino-e-la-nina.md) |
-| **ClimDex** | Software e conjunto de regras para calcular os índices de extremos do ETCCDI | [6](06-el-nino-e-la-nina.md) |
 | **Climatologia** | A chuva média de cada mês do calendário | [4](04-climatologia-e-anomalias.md) |
+| **ClimDex** | Software e conjunto de regras para calcular os índices de extremos do ETCCDI | [6](06-el-nino-e-la-nina.md) |
+| **Climograma** | Gráfico da chuva e da temperatura médias de cada mês | [4](04-climatologia-e-anomalias.md) |
 | **Completude** | A fração das horas de um mês que têm registro | [4](04-climatologia-e-anomalias.md) |
+| **Contrato de dados** | Promessa de forma e significado estáveis para quem lê as tabelas finais | [9](09-a-camada-final-com-dbt.md) |
+| **DataOps** | Práticas de operação de dados: versionamento, testes, integração contínua, linhagem e monitoramento | [9](09-a-camada-final-com-dbt.md) |
+| **dbt** | Ferramenta que transforma e testa dados dentro do banco, com modelos em SQL | [9](09-a-camada-final-com-dbt.md) |
 | **Delta de Cliff** | Tamanho do efeito entre dois grupos, de −1 a +1 | [6](06-el-nino-e-la-nina.md) |
 | **ENSO** | El Niño–Oscilação Sul: o aquecimento (El Niño) ou resfriamento (La Niña) do Pacífico equatorial | [6](06-el-nino-e-la-nina.md) |
 | **Esquema estrela** | Modelo com uma tabela de fatos cercada de dimensões | [3](03-o-banco-de-dados.md) |
@@ -19,12 +24,16 @@
 | **Gradient boosting** | Modelo que soma muitas árvores de decisão pequenas, cada uma corrigindo o erro das anteriores | [5](05-preenchimento-de-falhas.md) |
 | **Idempotência** | Rodar de novo dá o mesmo resultado, sem duplicar nada | [3](03-o-banco-de-dados.md) |
 | **IDW** | Inverso da distância ponderado: média das vizinhas, com mais peso para as mais próximas | [5](05-preenchimento-de-falhas.md) |
+| **Linhagem** | O caminho de um dado, da fonte ao produto final | [9](09-a-camada-final-com-dbt.md) |
 | **MAE** | Erro absoluto médio | [5](05-preenchimento-de-falhas.md) |
+| **Marts** | A camada final do banco, pronta para o uso; o contrato do projeto | [9](09-a-camada-final-com-dbt.md) |
 | **Média do período** | A média de 2006 a 2026, usada no lugar da normal climatológica | [4](04-climatologia-e-anomalias.md) |
 | **Mediana** | O valor do meio, quando os dados são ordenados; resiste a extremos | [4](04-climatologia-e-anomalias.md) |
+| **Mês seco** | Mês em que a chuva (mm) não passa do dobro da temperatura (°C) | [4](04-climatologia-e-anomalias.md) |
 | **Normal climatológica** | Média oficial de 30 anos (hoje, 1991 a 2020) | [4](04-climatologia-e-anomalias.md) |
 | **ONI** | Índice clássico do El Niño: anomalia da temperatura do mar na região Niño 3.4 | [6](06-el-nino-e-la-nina.md) |
 | **P-valor** | A chance de o acaso produzir uma diferença tão grande quanto a observada | [6](06-el-nino-e-la-nina.md) |
+| **Paridade** | Comparação que prova que o código novo dá o mesmo resultado do antigo | [9](09-a-camada-final-com-dbt.md) |
 | **Planning poker** | Estimativa em pontos relativos (Fibonacci), votada em separado | [8](08-metodo-de-trabalho.md) |
 | **Ponderação regional** | Anomalia média das 3 estações mais próximas × a média da estação: o método de preenchimento escolhido | [5](05-preenchimento-de-falhas.md) |
 | **PostGIS** | Extensão espacial do PostgreSQL | [3](03-o-banco-de-dados.md) |
@@ -32,6 +41,7 @@
 | **RMSE** | Raiz do erro quadrático médio; pune mais os erros grandes | [5](05-preenchimento-de-falhas.md) |
 | **RONI** | *Relative ONI*: o Niño 3.4 menos a média dos trópicos; índice oficial do CPC desde 2026 | [6](06-el-nino-e-la-nina.md) |
 | **Rx1day** | A maior chuva em um dia | [6](06-el-nino-e-la-nina.md) |
+| **Rx5day** | A maior chuva em 5 dias seguidos | [6](06-el-nino-e-la-nina.md) |
 | **SIRGAS 2000** | Referencial geodésico oficial do Brasil (EPSG:4674) | [3](03-o-banco-de-dados.md) |
 | **Spearman** | Correlação pelas posições (postos) dos valores | [6](06-el-nino-e-la-nina.md) |
 | **Teste de permutação** | Embaralha os rótulos dos grupos para ver o que o acaso produz | [6](06-el-nino-e-la-nina.md) |

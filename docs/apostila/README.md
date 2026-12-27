@@ -2,7 +2,7 @@
 
 Esta apostila explica o projeto **chuva-es** como um curso: os conceitos que ele usa, os padrões que segue, as decisões que tomou e, sobretudo, **por quê**. Ela foi escrita para quem quer entender o projeto por dentro, seja um colega da SEAMA, uma pessoa avaliando o portfólio ou o próprio autor daqui a um ano.
 
-A apostila não substitui os documentos técnicos. As decisões formais estão nas [ADRs](../decisoes/), o processo está no [`docs/processo.md`](../processo.md), e cada sprint tem a sua [retrospectiva](../retrospectivas/). A apostila costura esses documentos numa leitura em ordem e aponta para eles sempre que um assunto pede mais detalhe.
+A apostila não substitui os documentos técnicos. As decisões formais estão nas [ADRs](../decisoes/), o processo está no [`docs/processo.md`](../processo.md), e cada sprint tem a sua [retrospectiva](../retrospectivas/) e, desde a Sprint 8, a sua [revisão](../revisoes/). A apostila costura esses documentos numa leitura em ordem e aponta para eles sempre que um assunto pede mais detalhe.
 
 ## Capítulos
 
@@ -16,6 +16,7 @@ A apostila não substitui os documentos técnicos. As decisões formais estão n
 | [6. El Niño e La Niña](06-el-nino-e-la-nina.md) | Clima e extremos | RONI e ONI, os índices ETCCDI/ClimDex, a estatística da análise e como comunicar o resultado |
 | [7. Mapas e painel](07-mapas-e-painel.md) | QGIS e Power BI | Como os resultados viram mapas e painel, e as decisões de visualização |
 | [8. O método de trabalho](08-metodo-de-trabalho.md) | Scrum para uma pessoa | Sprints, planning poker, calibração, ADRs, previsões e segurança |
+| [9. A camada final](09-a-camada-final-com-dbt.md) | dbt, testes e catálogo | Como as regras viraram modelos testados, com um contrato para quem usa os dados (leia depois do capítulo 3) |
 | [Glossário](glossario.md) | Termos | Definições curtas, em ordem alfabética |
 
 ## Como ler
@@ -31,3 +32,4 @@ A apostila é atualizada no fechamento de cada sprint (regra do [`docs/processo.
 | Edição | Data | Sprint | O que entrou |
 |---|---|---|---|
 | 1ª | 19/12/2026 | 7 | Primeira edição, com todo o projeto até a Sprint 7: dados, banco, climatologia, preenchimento de falhas (com o teste de machine learning), El Niño e La Niña, mapas, painel e método |
+| 2ª | 27/12/2026 | 8 | Capítulo 9, novo (dbt, testes, contrato, catálogo e registro das cargas); climograma no capítulo 4; Rx5day no 6; painel lendo a camada final no 3 e no 7; tempo do PO e receita em clone limpo no 8; 10 termos no glossário |

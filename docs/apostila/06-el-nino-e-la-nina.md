@@ -36,6 +36,7 @@ O total de chuva não conta tudo: um ano pode ter o total na média e um veranic
 | Índice | O que mede | Por que importa |
 |---|---|---|
 | **Rx1day** | a maior chuva em um dia | enchentes repentinas |
+| **Rx5day** | a maior chuva em 5 dias seguidos | cheias de rio e deslizamentos, que dependem do solo encharcado |
 | **R20mm** | dias com 20 mm ou mais | chuva forte, comparável com outros estudos |
 | **R50mm** | dias com 50 mm ou mais | limiar ligado a enchentes e deslizamentos |
 | **CDD** | a maior sequência de dias com menos de 1 mm | estiagem, veranico |
@@ -49,6 +50,12 @@ Um extremo calculado sobre dados incompletos engana: um dia sem registro pode es
 - **período válido** sem nenhum mês com mais de 3 dias em falha e, no ano hidrológico, com no máximo 15.
 
 A maior chuva em um dia da série: **Alfredo Chaves, 30/11/2012, 281,8 mm**, um temporal real, com dois picos de 42,6 e 67 mm por hora.
+
+### O temporal e a chuva que insiste
+
+O Rx1day e o Rx5day contam histórias diferentes. Em Alfredo Chaves, em 30/11/2012, um único dia respondeu por 97% da chuva dos 5 dias. Em Vitória, de 27 a 31/10/2009, foram **563,6 mm em 5 dias**, o maior valor da série, e o dia mais chuvoso respondeu por só 34%.
+
+**Um índice não é uma lista de recordes.** As chuvas de dezembro de 2013, que deixaram 464,0 mm em 5 dias em Santa Teresa, não aparecem no ranking anual, porque o ano hidrológico 2013/14 tem falhas demais para ser comparado com os outros. A regra de validade serve para comparar anos; para dizer "a maior chuva desde...", é preciso uma lista de eventos à parte.
 
 > **Mês seco não é estiagem longa.** A previsão para a maior sequência seca de Vitória na primavera de 2023, um mês muito seco, foi de 40 dias; a conta à mão deu 12. Pouca chuva distribuída em dias espalhados quebra as sequências.
 

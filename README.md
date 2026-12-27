@@ -111,7 +111,7 @@ Para a análise da chuva com o El Niño e a La Niña, as views de `sql/06_views_
 | `vw_extremos_periodo_estacao` | índices de extremos do ETCCDI por estação e período: maior chuva em um dia (Rx1day), dias com 20 e 50 mm ou mais (R20mm, R50mm) e maior sequência de dias secos (CDD), com as regras de falha do ClimDex |
 | `vw_extremos_periodo_regiao` | os mesmos índices por macrorregião (média das estações válidas) e para o estado (média das macrorregiões) |
 
-- **Modelo e decisões:** [ADR 0003](docs/decisoes/0003-modelo-de-dados.md) e [diagrama do modelo](docs/modelo-dados.md); a camada final e o contrato de consumo do banco, em transição para o dbt: [ADR 0009](docs/decisoes/0009-dbt-e-contrato-da-camada-final.md)
+- **Modelo e decisões:** [ADR 0003](docs/decisoes/0003-modelo-de-dados.md) e [diagrama do modelo](docs/modelo-dados.md); a camada final e o contrato de consumo do banco, com o dbt: [ADR 0009](docs/decisoes/0009-dbt-e-contrato-da-camada-final.md)
 - **Validação:** o banco reproduz o notebook de exploração ([resultados](docs/validacao-a612.md))
 
 ### Como recriar do zero
@@ -138,21 +138,21 @@ psql -U postgres -d ambiental_es -f sql/05_views_espaciais.sql
 psql -U postgres -d ambiental_es -f sql/06_views_enso.sql
 ```
 
-**A ordem importa:** o `load_stations` cadastra a fonte INMET, de que o `03_estacoes_fora_do_catalogo.sql` precisa; o `load_municipalities` liga ao seu município todas as estações já cadastradas; e o `load_measurements` precisa das estações e das variáveis. O `load_indices` só precisa das tabelas. O `05_views_espaciais.sql` e o `06_views_enso.sql` vêm **sempre depois** do `04_views.sql`, que recria a view materializada da base e, com ela, apaga as views que dependem dela. Numa recarga dos dados, basta o `load_measurements`: ele mesmo atualiza a view materializada. Todos os passos são idempotentes: podem ser executados de novo sem duplicar dados. A carga das medições leva de 4 a 5 minutos. Rode os comandos um de cada vez, conferindo a saída de cada um: um erro no começo (uma senha digitada errada, por exemplo) faz os passos seguintes falharem em cascata. A receita foi testada pela última vez em 12/12/2026, num banco descartável criado do zero, e produziu o mesmo conteúdo do banco principal em 12 conferências, das medições às *views* de anomalia, ao controle de qualidade e às *views* dos mapas.
+**A ordem importa:** o `load_stations` cadastra a fonte INMET, de que o `03_estacoes_fora_do_catalogo.sql` precisa; o `load_municipalities` liga ao seu município todas as estações já cadastradas; e o `load_measurements` precisa das estações e das variáveis. O `load_indices` só precisa das tabelas. O `05_views_espaciais.sql` e o `06_views_enso.sql` vêm **sempre depois** do `04_views.sql`, que recria a view materializada da base e, com ela, apaga as views que dependem dela. Numa recarga dos dados, basta o `load_measurements`: ele mesmo atualiza a view materializada. Todos os passos são idempotentes: podem ser executados de novo sem duplicar dados. A carga das medições leva de 4 a 5 minutos. Rode os comandos um de cada vez, conferindo a saída de cada um: um erro no começo (uma senha digitada errada, por exemplo) faz os passos seguintes falharem em cascata. A receita foi testada pela última vez em 27/12/2026, num clone limpo deste repositório, com ambiente novo e banco vazio, do primeiro comando ao `dbt build` da seção seguinte. O conteúdo de 18 das 20 tabelas e *views* comparadas saiu idêntico ao do banco principal; as outras duas listam estações e diferem porque o banco principal também guarda as do projeto ar-saude-es ([revisão da Sprint 8](docs/revisoes/sprint-08.md#receita-do-readme)).
 
-### Camada final com o dbt (em construção)
+### Camada final com o dbt
 
-A camada final do banco está migrando para o [dbt](https://docs.getdbt.com/), conforme a [ADR 0009](docs/decisoes/0009-dbt-e-contrato-da-camada-final.md). O projeto fica na pasta `dbt/`: as tabelas carregadas acima são as **fontes**, declaradas com descrição e aviso de dado velho, e os modelos ficam em três esquemas próprios do banco:
+A camada final do banco é feita com o [dbt](https://docs.getdbt.com/), conforme a [ADR 0009](docs/decisoes/0009-dbt-e-contrato-da-camada-final.md). O projeto fica na pasta `dbt/`: as tabelas carregadas acima são as **fontes**, declaradas com descrição e aviso de dado velho, e os modelos ficam em três esquemas próprios do banco:
 
 | Esquema | O que tem |
 |---|---|
 | `staging` | uma view por fonte, só com nomes e tipos arrumados |
-| `intermediate` | as etapas das regras: chuva mensal (tabela, no lugar da view materializada), climatologia, anomalia e controle de qualidade por estação |
-| `marts` | **o contrato**, as tabelas que o painel, o boletim e o ar-saude-es podem ler: `estacoes`, `chuva_mensal_estacao`, `climatologia_mensal_regiao`, `anomalia_mensal_estacao` e `anomalia_mensal_regiao` |
+| `intermediate` | as etapas das regras: chuva mensal (tabela, no lugar da view materializada), climatologia, anomalia e controle de qualidade por estação, chuva diária, Rx5day e temperatura mensal |
+| `marts` | **o contrato**, as tabelas que o painel, o boletim e o ar-saude-es podem ler: `estacoes`, `chuva_mensal_estacao`, `climatologia_mensal_regiao`, `climograma_mensal_regiao`, `anomalia_mensal_estacao` e `anomalia_mensal_regiao` |
 
 **[Catálogo de dados](https://renanricardosilva.github.io/chuva-es/)**: o dicionário de cada tabela e coluna, com fonte, unidade, frequência de atualização e responsável, e a linhagem de cada dado, da fonte ao modelo final. É gerado pelo dbt e publicado a cada merge que mexe no banco (`.github/workflows/catalogo.yml`), a partir de um banco vazio: descreve a estrutura, e não contém os dados. As mesmas descrições ficam gravadas no banco. Para vê-lo no seu computador, rode `dbt docs generate` e `dbt docs serve` dentro de `dbt/`.
 
-As tabelas de `marts` reproduzem as views do `sql/04_views.sql`: a paridade (mesmas linhas, mesma soma, diferença máxima zero) é conferida pelo `sql/paridade_dbt.sql`. O painel do Power BI já lê `marts` (desde 26/12/2026); os mapas do QGIS e a análise do El Niño ainda leem as views, e por isso as duas camadas convivem.
+As tabelas de chuva de `marts` reproduzem as views do `sql/04_views.sql`: a paridade (mesmas linhas, mesma soma, diferença máxima zero) é conferida pelo `sql/paridade_dbt.sql`. O painel do Power BI já lê `marts` (desde 26/12/2026); os mapas do QGIS e a análise do El Niño ainda leem as views, e por isso as duas camadas convivem.
 
 Depois dos passos acima, com o ambiente virtual ativo:
 
@@ -228,23 +228,26 @@ O método está na [revisão da ADR 0004](docs/decisoes/0004-convencoes-de-agreg
 - [ ] Etapa 4 — Robô diário de verificação e atualização *— suspensa: a API do INMET exige um Acordo de Cooperação Técnica, que não será buscado nesta gestão ([ADR 0002](docs/decisoes/0002-acesso-aos-dados.md#revisão-28112026))*
 - [x] Etapa 5 — Mapas no QGIS *— rede de estações, chuva média anual e anomalia de um ano ([ADR 0007](docs/decisoes/0007-mapas-no-qgis.md))*
 - [ ] Etapa 6 — Do QGIS ao código (PostGIS)
+- [x] Camada final do banco *— modelos em dbt, testes de qualidade, contrato de consumo, catálogo publicado e registro das cargas ([ADR 0009](docs/decisoes/0009-dbt-e-contrato-da-camada-final.md)), na Sprint 8*
 - [ ] Etapa 7 — Painel no Power BI *— páginas 1 e 2 prontas (histórias de usuário 1, 2 e 3); a história 4 está suspensa (ADR 0002)*
 - [ ] Etapa 8 — Validação e aplicação
-- [x] Análises complementares *— a chuva e o El Niño e a La Niña ([ADR 0008](docs/decisoes/0008-analise-el-nino-la-nina.md)) e o machine learning no preenchimento de falhas ([ADR 0004](docs/decisoes/0004-convencoes-de-agregacao.md#revisão-18122026-machine-learning-no-preenchimento)), na Sprint 7*
+- [x] Análises complementares *— a chuva e o El Niño e a La Niña ([ADR 0008](docs/decisoes/0008-analise-el-nino-la-nina.md)) e o machine learning no preenchimento de falhas ([ADR 0004](docs/decisoes/0004-convencoes-de-agregacao.md#revisão-18122026-machine-learning-no-preenchimento)), na Sprint 7; o climograma, na Sprint 8*
 
 ## Status
 
-🚧 Em construção — os dados do INMET de 2006 a nov/2026 estão num banco PostgreSQL/PostGIS, ligados aos municípios e às regiões do ES, e o **painel no Power BI** tem duas páginas: em que meses chove mais e menos, no estado e em cada região (história de usuário 2), e como cada ano se compara com a média do período, mês a mês e no acumulado (histórias 1 e 3). Três **mapas no QGIS** mostram a rede de estações, a chuva média e a anomalia de um ano. Duas **análises em notebooks** mostram a relação da chuva com o El Niño e a La Niña e testam o machine learning no preenchimento de falhas, e uma **apostila** explica os conceitos e as decisões do projeto ([docs/apostila/](docs/apostila/)).
+🚧 Em construção — os dados do INMET de 2006 a nov/2026 estão num banco PostgreSQL/PostGIS, ligados aos municípios e às regiões do ES, e o **painel no Power BI** tem duas páginas: em que meses chove mais e menos, no estado e em cada região (história de usuário 2), e como cada ano se compara com a média do período, mês a mês e no acumulado (histórias 1 e 3). Três **mapas no QGIS** mostram a rede de estações, a chuva média e a anomalia de um ano. A **camada final do banco** é feita com o dbt, com testes de qualidade e um [catálogo publicado](https://renanricardosilva.github.io/chuva-es/). As **análises em notebooks** mostram a relação da chuva com o El Niño e a La Niña, testam o machine learning no preenchimento de falhas e desenham o climograma do estado e das regiões, e uma **apostila** explica os conceitos e as decisões do projeto ([docs/apostila/](docs/apostila/)).
 
 - **Destaques:**
   - [painel no Power BI](powerbi/) (prints no topo): chuva média de cada mês, meses mais chuvosos e mais secos e comparação entre as regiões, na página 1; chuva de cada ano contra a média, com a anomalia em destaque, na página 2;
+  - [camada final com o dbt](#camada-final-com-o-dbt): 23 modelos e 82 testes, um contrato de 6 tabelas para os produtos que leem o banco e o [catálogo com a linhagem](https://renanricardosilva.github.io/chuva-es/);
+  - [climograma](#a-chuva-e-a-temperatura-ao-longo-do-ano): chuva e temperatura de cada mês e os meses secos, no estado e nas macrorregiões ([notebook 05](notebooks/05-climograma.ipynb));
   - [a chuva e o El Niño e a La Niña](#a-chuva-e-o-el-niño-e-a-la-niña): sinal coerente de primaveras e verões mais secos com El Niño, mas estatisticamente frágil em 20 anos ([notebook 03](notebooks/03-secas-chuvas-intensas-enso.ipynb), [ADR 0008](docs/decisoes/0008-analise-el-nino-la-nina.md));
   - [mapas no QGIS](#mapas-no-qgis): a rede de estações, a chuva média anual e a anomalia de 2015, com o mapa da anomalia parametrizado pelo ano;
   - [validação cruzada dos métodos de preenchimento de falhas](notebooks/02-validacao-cruzada-preenchimento.ipynb): 2.171 testes; a ponderação regional (as 3 estações mais próximas) foi o método recomendado ([revisão da ADR 0004](docs/decisoes/0004-convencoes-de-agregacao.md#revisão-10122026-validação-cruzada-dos-métodos-de-preenchimento));
   - [método das anomalias](docs/decisoes/0006-anomalias-regionais.md) para a série regional ano a ano, com controle de qualidade por consistência espacial;
-  - [Banco de dados](#banco-de-dados): 13 estações, 78 municípios e cerca de 3,6 milhões de medições horárias de chuva e temperatura, com *views* para o consumo do painel;
+  - [Banco de dados](#banco-de-dados): 13 estações, 78 municípios e cerca de 3,6 milhões de medições horárias de chuva e temperatura, com as regras em *views* e em modelos do dbt;
   - [decisões registradas](docs/decisoes/) em ADRs, da escolha da fonte de dados às convenções de agregação e à média estadual;
   - [machine learning no preenchimento de falhas](notebooks/04-machine-learning-preenchimento.ipynb): gradient boosting contra a ponderação regional, deixando um ano inteiro de fora a cada rodada; empate (56,5 contra 56,1 mm de RMSE, intervalo de 95% incluindo o zero), e a ponderação regional continua sendo o método ([revisão da ADR 0004](docs/decisoes/0004-convencoes-de-agregacao.md#revisão-18122026-machine-learning-no-preenchimento));
   - [validação do banco](docs/validacao-a612.md): o banco reproduz o notebook de exploração;
   - [exploração dos dados de Vitória, 2021–2025](notebooks/01-exploracao-vitoria.ipynb): leitura dos arquivos do INMET, análise de completude, investigação das falhas da estação e primeiras análises da chuva.
-- **Próximos passos:** definidos no planejamento da Sprint 8. Candidatos no backlog: a identidade visual da plataforma de painéis (fundo claro ou escuro), a remoção das tabelas sem uso do painel (#112), a primavera de 2026 na análise do El Niño (com dezembro e o RONI de OND) e o índice Rx5day.
+- **Próximos passos:** definidos no planejamento da Sprint 9. O maior é o **boletim automatizado** da SEAMA, que será um projeto próprio e começa pela concepção (#135); o que o banco já entrega para ele está em [docs/prontidao-boletim.md](docs/prontidao-boletim.md). Candidatos no backlog: a chuva diária e os extremos no contrato, o relatório de qualidade em R (#124), a temperatura no painel (#141), a investigação das temperaturas fora do padrão (#142) e a primavera de 2026 na análise do El Niño, com dezembro e o RONI de OND.

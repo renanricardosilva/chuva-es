@@ -49,16 +49,18 @@ O projeto foi dividido em etapas, e cada etapa em uma ou mais sprints de uma sem
 | 6 | Do QGIS ao código (PostGIS) | Não iniciada |
 | 7 | Painel no Power BI | Páginas 1 e 2 prontas |
 | 8 | Validação e aplicação com os usuários | Não iniciada |
-| — | Análises complementares (El Niño e La Niña; machine learning) | Concluídas na Sprint 7 |
+| — | Análises complementares (El Niño e La Niña; machine learning; climograma) | Concluídas nas Sprints 7 e 8 |
+| — | Camada final do banco, com dbt, testes e catálogo (capítulo 9) | Concluída na Sprint 8 |
 
 ## A arquitetura em uma frase
 
-**Todo dado passa pelo banco.** Os arquivos brutos entram pelo ETL em Python; as regras (fuso horário, completude, média do estado, anomalia) ficam nas views SQL; o Power BI e o QGIS só leem resultados prontos. Assim, cada regra é escrita uma vez e vale para o painel e para o mapa.
+**Todo dado passa pelo banco.** Os arquivos brutos entram pelo ETL em Python; as regras (fuso horário, completude, média do estado, anomalia) ficam no banco, em views SQL e, desde a Sprint 8, em modelos do dbt (capítulo 9); o Power BI e o QGIS só leem resultados prontos. Assim, cada regra é escrita uma vez e vale para o painel e para o mapa.
 
 | Camada | Tecnologia |
 |---|---|
 | ETL | Python (pandas, geopandas, SQLAlchemy, psycopg) |
 | Banco | PostgreSQL 18 com PostGIS 3.6 |
+| Transformação e testes | dbt (capítulo 9) |
 | Análises | Jupyter (pandas, NumPy, scikit-learn, matplotlib) |
 | Painel | Power BI Desktop, salvo como projeto `.pbip` |
 | Mapas | QGIS, salvo como `.qgs` |

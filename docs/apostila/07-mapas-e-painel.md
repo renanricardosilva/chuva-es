@@ -19,8 +19,14 @@ O painel atende às histórias de usuário 1, 2 e 3 (capítulo 1) em duas págin
 ### Por dentro do arquivo
 
 - **Projeto `.pbip`**, com o modelo em **TMDL** (texto): o Git mostra exatamente o que mudou num visual ou numa medida. O arquivo de dados (`cache.abf`) e as configurações locais ficam fora do Git.
-- **O painel só lê views prontas.** As medidas em DAX fazem pouco além de somar e formatar.
-- **Consulta nativa:** o conector de PostgreSQL não lista views materializadas. A tabela que lê a `vw_chuva_mensal_estacao` usa `SELECT * FROM public.vw_chuva_mensal_estacao` ([ADR 0007](../decisoes/0007-mapas-no-qgis.md#revisão-17122026-o-power-bi-e-a-view-materializada)). O defeito ficou escondido de 12/12 a 17/12, porque os dados guardados no arquivo continuavam aparecendo. A lição virou regra: **depois de mudar uma view que o painel usa, atualizar o painel**.
+- **O painel só lê tabelas prontas do contrato** (`marts`, capítulo 9), desde a Sprint 8. As medidas em DAX fazem pouco além de somar e formatar.
+- **Um defeito silencioso:** o conector de PostgreSQL não lista views materializadas, e o painel deixou de atualizar quando uma view virou materializada ([ADR 0007](../decisoes/0007-mapas-no-qgis.md#revisão-17122026-o-power-bi-e-a-view-materializada)). O defeito ficou escondido de 12/12 a 17/12, porque os dados guardados no arquivo continuavam aparecendo. A lição virou regra: **depois de mudar uma view que o painel usa, atualizar o painel**.
+
+## O climograma: quando dois eixos são honestos
+
+A regra do painel é um eixo só. O climograma do [notebook 05](../../notebooks/05-climograma.ipynb) tem dois, chuva e temperatura, e não a contradiz: as escalas são **amarradas** (2 mm = 1 °C), e a posição da linha sobre as colunas tem significado, que é marcar os meses secos (capítulo 4).
+
+Na revisão da figura, os traços do eixo da temperatura, soltos ao lado dos números, pareciam um **sinal de menos**: "−30". Nenhum teste automático acharia isso. Uma figura precisa ser lida por alguém que não a desenhou.
 
 ## Os mapas no QGIS
 
