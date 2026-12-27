@@ -20,11 +20,14 @@ Como o projeto é conduzido: um Scrum adaptado para uma pessoa, com o GitHub com
 
 ## Sprints
 
-- **Duração:** seis dias de trabalho, de segunda a sábado, com folga no domingo (desde a Sprint 6). A review e a retrospectiva são no sábado.
+- **Duração:** seis dias de trabalho, de segunda a sábado, com folga no domingo (desde a Sprint 6). A revisão e a retrospectiva são no sábado.
 - **Daily:** cada sessão começa com o que foi feito, o que será feito e os impedimentos.
 - **Planejamento:** cada sprint tem um **objetivo** (o que estará pronto e demonstrável no fim) e um **backlog** de issues, registrados numa milestone do GitHub.
 - **Compromisso e desafio:** o backlog separa o **compromisso** (o que define o sucesso da sprint) das metas de **desafio**, marcadas com a label `stretch`, feitas apenas se sobrar tempo.
-- **Encerramento:** revisão (o que foi entregue, comparado ao objetivo) e retrospectiva (como foi o trabalho e o que muda), registrada em `docs/retrospectivas/`.
+- **Diário de campo (desde a Sprint 9):** ao fim de cada sessão, um relato curto do dia, com o que aconteceu, o que surpreendeu e o que atrapalhou. É a memória da sprint para o fechamento.
+- **Encerramento:** dois eventos separados, com um documento cada (desde a Sprint 8):
+  - a **revisão** trata do **produto**: o que foi entregue, se o objetivo foi atingido, para quem isso avança e o que muda no plano (`docs/revisoes/`);
+  - a **retrospectiva** trata do **trabalho**: promessas, velocidade, calibração, o que funcionou, o que travou, o que foi aprendido e o que muda no método (`docs/retrospectivas/`).
 
 ## Estimativa: planning poker
 
@@ -55,7 +58,7 @@ Uma issue só está pronta quando:
 
 ## Fechamento da sprint
 
-No último dia, além da review e da retrospectiva:
+No último dia, além da revisão e da retrospectiva:
 
 - a receita do README é testada do zero e conferida com o banco principal; desde a Sprint 8, num clone limpo do GitHub, com ambiente novo e sem credenciais;
 - o README (roteiro e status) e a velocidade são atualizados, e a milestone é fechada;

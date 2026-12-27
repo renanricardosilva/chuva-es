@@ -2,7 +2,7 @@
 
 Esta apostila explica o projeto **chuva-es** como um curso: os conceitos que ele usa, os padrões que segue, as decisões que tomou e, sobretudo, **por quê**. Ela foi escrita para quem quer entender o projeto por dentro, seja um colega da SEAMA, uma pessoa avaliando o portfólio ou o próprio autor daqui a um ano.
 
-A apostila não substitui os documentos técnicos. As decisões formais estão nas [ADRs](../decisoes/), o processo está no [`docs/processo.md`](../processo.md), e cada sprint tem a sua [retrospectiva](../retrospectivas/). A apostila costura esses documentos numa leitura em ordem e aponta para eles sempre que um assunto pede mais detalhe.
+A apostila não substitui os documentos técnicos. As decisões formais estão nas [ADRs](../decisoes/), o processo está no [`docs/processo.md`](../processo.md), e cada sprint tem a sua [retrospectiva](../retrospectivas/) e, desde a Sprint 8, a sua [revisão](../revisoes/). A apostila costura esses documentos numa leitura em ordem e aponta para eles sempre que um assunto pede mais detalhe.
 
 ## Capítulos
 

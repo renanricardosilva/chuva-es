@@ -16,8 +16,9 @@ Seis dias de trabalho, de segunda a sábado, com folga no domingo. Cada sprint �
 | Planejamento | Início da sprint | Objetivo, issues com pontos, compromisso e desafio, plano por dia |
 | Planning poker | No planejamento | Pontos para cada issue |
 | Daily | Início de cada sessão | O que foi feito, o que será feito, os impedimentos |
-| Fechamento do dia | Fim de cada sessão | A calibração de cada issue trabalhada |
-| Review e retrospectiva | Último dia | O que foi entregue, o que funcionou, o que muda |
+| Fechamento do dia | Fim de cada sessão | A calibração de cada issue trabalhada e, desde a Sprint 9, o diário de campo |
+| Revisão | Último dia | O **produto**: o que foi entregue, se o objetivo foi atingido, o que muda no plano |
+| Retrospectiva | Último dia, depois da revisão | O **trabalho**: o que funcionou, o que travou, o que muda no método |
 
 ### Planning poker e velocidade
 
