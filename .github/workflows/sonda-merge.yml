@@ -13,14 +13,8 @@ jobs:
     steps:
       - run: |
           base=https://ftp.cptec.inpe.br/modelos/tempo/MERGE/GPM/DAILY
-          date -u
-          for d in 19980101 20130115 20261115 20261227; do
-            u="$base/${d:0:4}/${d:4:2}/MERGE_CPTEC_$d.grib2"
-            echo "ARQUIVO $d"; curl -sS --retry 3 -D cab.txt -o "$d.grib2" "$u" || true
-            grep -iE "^(HTTP|last-modified|etag|content-length|server|date)" cab.txt
-            sha256sum "$d.grib2"
-            echo "INICIO $d"; base64 -w 2000 "$d.grib2"; echo "FIM $d"
-            sleep 2
-          done
-          curl -sS "${base}/2026/12/MERGE_CPTEC_20261227.ctl"
-          echo; echo ANOS; curl -sS "$base/" | grep -oE 'href="[0-9]{4}/"' | sort -u | tr '\n' ' '
+          curl -sSI "$base/MERGE_NEW_1998_2024.tar.gz"
+          for m in 1998/01 2013/01 2026/12; do echo "LISTA $m"; curl -sS "$base/$m/" | grep -E "grib2|<table|<pre" | head -4; sleep 1; done
+          echo PACOTE; curl -sS -r 0-40000000 "$base/MERGE_NEW_1998_2024.tar.gz" | tar -tvz --full-time 2>/dev/null | head -25 || true
+          time curl -sS -r 0-100000000 -o /dev/null -w '%{speed_download}\n' "$base/MERGE_NEW_1998_2024.tar.gz"
+          df -h . | tail -1
