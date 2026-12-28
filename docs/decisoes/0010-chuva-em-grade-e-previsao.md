@@ -1,0 +1,80 @@
+# 0010 — Chuva em grade (MERGE) e previsão de centros oficiais (ECMWF)
+
+- **Data:** 2026-12-28
+- **Status:** proposta (aceita no merge do PR)
+- **Relação:** amplia a [ADR 0001](0001-fonte-de-dados.md) (fontes) sem trocar o INMET; segue a divisão de nuvens da [ADR 0009](0009-dbt-e-contrato-da-camada-final.md#revisão-25122026-a-nuvem-de-cada-uso); base das issues #146 a #157 (Sprint 9)
+
+## Contexto
+
+As estações do INMET dão medição direta, mas são poucas e chegam uma vez por mês. A [concepção](../concepcao.md) pede chuva por município, todos os dias, e a previsão de um centro oficial ao lado. São necessárias uma fonte de chuva em grade e uma de previsão, ambas abertas e atualizadas diariamente.
+
+## Decisão
+
+### 1. Observado: MERGE, do CPTEC/INPE
+
+| Item | O que se sabe | Como se sabe |
+|---|---|---|
+| O que é | satélite (GPM/IMERG) combinado com pluviômetros | [manual do INPE](https://ftp.cptec.inpe.br/modelos/tempo/MERGE/GPM/MERGE_READ-ME.pdf), de 26/05/2025 |
+| Grade e período | 0,1° (cerca de 10 km), América do Sul, diário, desde 1998 | manual e [catálogo do INPE](https://data.inpe.br/bdc/stac/v1/collections/prec_merge_daily-1) |
+| Bandas | `prec` (mm em 24 h) e `nest` (número de estações usadas em cada célula) | catálogo do INPE |
+| Dia | das 13h UTC da véspera às 12h UTC da data | catálogo do INPE |
+| Horário de publicação | primeira versão por volta das 13h de Vitória; nova gravação perto das 23h40 | lista de arquivos do servidor, em 28/12/2026 |
+| Revisões | os arquivos podem ser regravados depois | pastas de meses anteriores com data posterior ao fim do mês |
+
+O horário foi deduzido assim: o arquivo de 28/12 tinha carimbo de 16h18 quando o relógio de Vitória marcava 15h29, logo o carimbo é UTC. Quase todos os outros dias do mês têm carimbo entre 2h25 e 2h40 UTC do dia seguinte. O catálogo explica as duas gravações: as horas recentes usam a versão rápida do satélite (*GPM-Early*), trocada depois pela *GPM-Late*.
+
+### 2. O dia do MERGE é mantido, com aviso
+
+O dia do MERGE vai das 10h da véspera às 9h da data, em Vitória. O das estações é o dia civil ([ADR 0004](0004-convencoes-de-agregacao.md)). As regras:
+
+- **A grade guarda o dia do INPE**, sem conversão, e toda tabela e todo gráfico dizem isso.
+- **Para comparar com as estações, são elas que mudam:** a chuva horária do INMET é somada na janela do MERGE.
+- **Falta conferir uma hora:** o catálogo não diz se "13h" marca o começo ou o fim da hora. A #149 testa as duas janelas e fica com a que concorda melhor com as estações.
+- **O total do mês tem uma diferença pequena:** a chuva da manhã e da tarde do último dia do mês, depois das 9h, entra no mês seguinte.
+
+### 3. Previsto: IFS e AIFS, do ECMWF
+
+O Centro Europeu publica um subconjunto das suas previsões como [dados abertos](https://www.ecmwf.int/en/forecasts/datasets/open-data): o IFS, modelo físico, e o AIFS, modelo de inteligência artificial, até 15 dias à frente. O projeto recorta a chuva prevista para o ES e guarda, em cada registro, o modelo, a data da rodada e o prazo.
+
+- **O servidor do ECMWF guarda só alguns dias**, mas a documentação informa que [as cópias na AWS, no Azure e no Google Cloud ficam por muito mais tempo](https://confluence.ecmwf.int/plugins/viewsource/viewpagesrc.action?pageId=737572140). *(Ainda não testado.)*
+- **Por isso a ordem muda:** primeiro buscar nas cópias as previsões da primavera de 2026, depois ligar a coleta diária (#151). Se as cópias não tiverem o período, fica só a coleta daqui para a frente.
+- **A previsão nunca é alterada.** O recorte e a média por município são do projeto, e isso é dito ao lado do número.
+
+### 4. Licença e crédito
+
+| Fonte | Licença | Como citar |
+|---|---|---|
+| MERGE | os catálogos do INPE divergem: [CC BY 4.0](https://data.inpe.br/bdc/stac/v1/collections/prec_merge_daily-1) num, [CC BY-SA 4.0](https://data.inpe.br/geonetwork/srv/api/records/cf100514-d1fe-48f7-8ac2-3dcde975e883) no outro | "Chuva: MERGE, CPTEC/INPE (Rozante et al., 2010), recortada e agregada para o ES por este projeto" |
+| IFS e AIFS | CC BY 4.0 e termos de uso do ECMWF | "Previsão: ECMWF (IFS ou AIFS, rodada de dd/mm), CC BY 4.0, recortada e agregada para o ES por este projeto" |
+
+O projeto segue a mais exigente das duas licenças do MERGE. Toda tabela publicada que derive dele sai com **CC BY-SA 4.0**: crédito, aviso de que houve alteração e a mesma licença. O código continua com a licença MIT. Esta é a leitura do projeto, e não um parecer jurídico.
+
+### 5. Onde cada coisa fica
+
+| Etapa | Onde |
+|---|---|
+| Arquivos recortados para o ES e registro da coleta | Google Cloud Storage |
+| Grade diária, cálculo por município e modelos dbt | BigQuery |
+| Tabelas finais por município e por região | BigQuery **e** o contrato no PostgreSQL (`marts`) |
+
+A regra da ADR 0009 continua: **os produtos leem só o contrato no PostgreSQL**. O Google Cloud calcula, e nenhum produto depende dele. Se a nuvem mudar em fevereiro de 2027, o que se refaz é o cálculo, e não o painel nem o boletim. Tabela nova é compatível com a versão 1 do contrato; as colunas são definidas na #150.
+
+### 6. Validação sem círculo
+
+O INMET está entre os [fornecedores de dados do MERGE](https://ftp.cptec.inpe.br/modelos/tempo/MERGE/GPM/MERGE_READ-ME.pdf). Comparar a grade com as mesmas estações que a alimentaram mostra um acerto maior do que o real. A banda `nest` ajuda: ela diz, a cada dia, se a célula usou alguma estação. A #149 separa os dias e as células com e sem estação e limita a conclusão ao que isso permite, porque a banda não diz **qual** estação foi usada.
+
+## Alternativas consideradas
+
+- **CHIRPS (chuva):** série desde 1981, em grade mais fina. Num [estudo da Ufes na bacia do Santa Maria da Vitória](https://files.abrhidro.org.br/Eventos/Trabalhos/248/XXVI-SBRH0477-2-0-20250805-120806.pdf) (Lima et al., 2025), foi melhor nos totais mensais, e o MERGE, na chuva de cada dia (correlação de 0,66 contra 0,33 no período chuvoso). O estudo comparou os dois com estações da ANA, que também alimentam o MERGE, o que pode favorecê-lo. Como a promessa é diária, o MERGE vem primeiro, e o CHIRPS entra como comparação (#154).
+- **IMERG direto da NASA:** é a base do MERGE, sem os pluviômetros brasileiros.
+- **ERA5-Land:** série longa e completa, mas a chuva vem de um modelo, e não de medição direta.
+- **MERGE horário:** permitiria montar o dia civil. Em maio de 2025, o manual dizia que ele ainda estava sendo atualizado para a versão nova do satélite. Pode ser reavaliado.
+- **GFS (previsão):** também aberto. Fica como possível segunda opinião; começar por um centro só mantém a verificação simples.
+- **Previsão do INMET, do CPTEC ou do Incaper:** são as referências para o público local e continuam indicadas. Não foi verificado se publicam, em formato aberto, as previsões passadas em grade, necessárias para a verificação.
+
+## Consequências
+
+- **O projeto passa a ter duas chuvas:** a medida nas estações e a estimada na grade. Elas vão discordar, e cada número precisa dizer de qual fonte veio.
+- **O boletim ganha a base para uma edição semanal**, que o INMET mensal não permite.
+- **Surge uma dependência do servidor do INPE.** A coleta retoma os dias que faltaram, detecta arquivos regravados e espaça os pedidos (#147).
+- **O mapa e a tabela por município só são publicados com o erro ao lado** (#149 antes da #152).

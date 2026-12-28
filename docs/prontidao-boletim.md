@@ -73,7 +73,7 @@ ORDER BY e.nome_macrorregiao NULLS FIRST, grouping(e.nome_estacao) DESC, falhas_
 
 | Tema | Hoje | Atualização possível | O que falta |
 |---|---|---|---|
-| Chuva | mês e ano por região, esperado, operação da rede | mensal, na segunda quinzena do mês seguinte (novembro saiu até 17/12) | outra fonte para ser semanal: satélite, Cemaden ou ANA |
+| Chuva | mês e ano por região, esperado, operação da rede | mensal, por volta do dia 5 do mês seguinte (informação do PO, a confirmar com dezembro) | outra fonte para ser semanal: a chuva em grade do INPE, em construção na Sprint 9 ([ADR 0010](decisoes/0010-chuva-em-grade-e-previsao.md)) |
 | Qualidade do ar | dados validados até out/2026 e índice horário preliminar desde 11/12/2026 (ar-saude-es) | semanal, com dado preliminar | camada final própria e aviso de dado preliminar |
 | Poeira sedimentável | rede manual até set/2026 (ar-saude-es) | mensal, com atraso de cerca de 3 meses | camada final própria |
 | Desmatamento | não está neste banco: fica em arquivos do projeto de florestas | conforme as cargas da SCCON e do Idaf | entrar no banco e seguir as regras de divulgação |

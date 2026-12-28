@@ -34,13 +34,14 @@ A retrospectiva olha para o **trabalho**: como a sprint aconteceu e o que muda n
 | #133 Valores conferidos | 2 | 2 | 5 min | Como previsto |
 | #125 Rx5day | 3 | 3 | 15 min | O tempo a mais foi investigar o recorde de Vitória |
 | #127 Climograma | 5 | 3 | 20 min | Reaproveitou a estrutura da chuva |
-| **Total** | **47** | **45** | **250 min** | |
+| #123 Fechamento | 5 | 2 | não informado | Os textos foram preparados pelo assistente |
+| **Total** | **52** | **47** | **250 min** (sem a #123) | |
 
 O que os números mostram:
 
-- **O total bateu (47 × 45), mas o tempo do PO não acompanha os pontos:** 5 pontos custaram de 20 a 40 minutos, e os 8 da #118, 15.
+- **O total ficou perto (52 × 47), mas o tempo do PO não acompanha os pontos:** 5 pontos custaram de 20 a 40 minutos, e os 8 da #118, 15.
 - **Acima da estimativa:** mudar código em uso (#121) e definir produto (#122).
-- **Abaixo:** traduzir ou reaproveitar uma estrutura pronta (#118 e #127).
+- **Abaixo:** traduzir ou reaproveitar uma estrutura pronta (#118 e #127), e o fechamento (#123).
 
 ## O que funcionou
 

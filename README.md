@@ -216,6 +216,8 @@ O método está na [revisão da ADR 0004](docs/decisoes/0004-convencoes-de-agreg
 
 - [INMET — dados históricos das estações automáticas](https://portal.inmet.gov.br/dadoshistoricos)
 - [CPC/NOAA — índices RONI e ONI](https://www.cpc.ncep.noaa.gov/data/indices/) (El Niño e La Niña)
+- [MERGE — CPTEC/INPE](https://ftp.cptec.inpe.br/modelos/tempo/MERGE/GPM/) (chuva diária em grade, em construção)
+- [ECMWF — dados abertos](https://www.ecmwf.int/en/forecasts/datasets/open-data) (previsão de chuva, em construção)
 - [IBGE — Malha Municipal 2025](https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/15774-malhas.html) (limites dos municípios)
 - Lei Estadual nº 9.768/2011, com a redação da Lei nº 11.174/2020 (microrregiões e macrorregiões de planejamento do ES)
 
@@ -231,6 +233,7 @@ O método está na [revisão da ADR 0004](docs/decisoes/0004-convencoes-de-agreg
 - [x] Camada final do banco *— modelos em dbt, testes de qualidade, contrato de consumo, catálogo publicado e registro das cargas ([ADR 0009](docs/decisoes/0009-dbt-e-contrato-da-camada-final.md)), na Sprint 8*
 - [ ] Etapa 7 — Painel no Power BI *— páginas 1 e 2 prontas (histórias de usuário 1, 2 e 3); a história 4 está suspensa (ADR 0002)*
 - [ ] Etapa 8 — Validação e aplicação
+- [ ] Etapa 9 — A chuva de cada município *— grade diária do INPE na nuvem e a previsão de centros oficiais ([concepção](docs/concepcao.md) e [ADR 0010](docs/decisoes/0010-chuva-em-grade-e-previsao.md)), a partir da Sprint 9*
 - [x] Análises complementares *— a chuva e o El Niño e a La Niña ([ADR 0008](docs/decisoes/0008-analise-el-nino-la-nina.md)) e o machine learning no preenchimento de falhas ([ADR 0004](docs/decisoes/0004-convencoes-de-agregacao.md#revisão-18122026-machine-learning-no-preenchimento)), na Sprint 7; o climograma, na Sprint 8*
 
 ## Status
