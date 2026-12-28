@@ -81,3 +81,4 @@ Decisões de arquitetura e de método são registradas como ADRs em `docs/deciso
 | 6      | 07 a 12/12/2026 | 42 + 8 (desafio)  | 42 (todo o compromisso, em 5 sessões; desafio não iniciado) |
 | 7      | 14 a 19/12/2026 | 49 + 21 (desafio) | 49 + 8 de desafio (todo o compromisso, em 6 sessões; 43 planejados, 46 e 49 com as mudanças de escopo) |
 | 8      | 21 a 27/12/2026 | 39 + 18 (desafio) | 39 + 13 de desafio (todo o compromisso, em 7 sessões; 16 de desafio no planejamento, 18 com a #133) |
+| 9      | 28/12/2026 a 02/01/2027 | 38 + 9 (desafio) | em andamento |
