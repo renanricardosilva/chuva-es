@@ -78,3 +78,15 @@ O INMET está entre os [fornecedores de dados do MERGE](https://ftp.cptec.inpe.b
 - **O boletim ganha a base para uma edição semanal**, que o INMET mensal não permite.
 - **Surge uma dependência do servidor do INPE.** A coleta retoma os dias que faltaram, detecta arquivos regravados e espaça os pedidos (#147).
 - **O mapa e a tabela por município só são publicados com o erro ao lado** (#149 antes da #152).
+
+## Revisão (28/12/2026): o que os arquivos mostraram
+
+Conferido ao abrir os arquivos do MERGE, na #147:
+
+- **O INPE refaz o passado em lote.** Em 25/11/2026, todos os dias de 1º/10 a 24/11 foram regravados. Por isso a coleta diária confere os últimos quatro meses, e a de segunda-feira, a série inteira. O manifesto registra cada versão: hash, data no servidor, quantas células mudaram e a maior diferença em mm.
+- **A primeira carga usa o pacote do INPE** com a série de 1998 a 2024 (3,8 GB), em vez de quase 10 mil pedidos ao servidor. Depois dela, a coleta baixa só os dias que mudaram ou que vieram depois.
+- **A série começa em 02/01/1998**, o que combina com a janela do dia: o dia 1º precisaria das horas de 31/12/1997. O arquivo de controle marca 12h UTC, e a data dos arquivos no servidor está em UTC.
+- **O recorte tem 950 células** (38 × 25): as que cobrem o ES continental, com uma de folga em volta. Trindade e Martim Vaz ficam de fora.
+- **A chuva vem arredondada**, em passos de 0,0625 ou 0,125 mm, conforme o dia.
+- **O número de estações vem com o código de outra variável** (pressão ao nível do mar, em Pa), e a célula sem estação vem como ausente, e não como zero. A leitura trata os dois casos.
+- **Muitas células do recorte têm estação:** 128, 140 e 179 das 950, em três dias conferidos (2013 e 2026). A rede usada é bem maior que a do INMET. Isso é bom para a qualidade da grade e dificulta a validação independente (#149).

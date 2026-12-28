@@ -174,6 +174,19 @@ psql -U postgres -d ambiental_es -c "\password boletim"
 
 O `dbt debug` confere a conexão; o `dbt build` cria os modelos e roda os testes de qualidade (chaves, grão, relações, faixas plausíveis e as regras de negócio das ADRs 0004 a 0006): quando falha um teste de erro das camadas `staging` ou `intermediate`, as tabelas de chuva de `marts` não são recriadas e ficam com a última versão boa. Já os testes sobre as próprias tabelas de `marts` rodam depois de elas serem recriadas: acusam o erro, mas não o barram. Por isso, **um produto automatizado só deve ler o contrato depois de um `dbt build` que terminou sem erro** (código de saída 0). Os avisos apontam valores improváveis para conferir e não interrompem nada. Depois de investigar um valor, registre-o em `dbt/seeds/valores_conferidos.csv`, com a conclusão e o motivo: o aviso não se repete, a menos que uma carga mude o valor. O `dbt build` precisa ser rodado de novo depois de cada carga das medições, porque as tabelas de `marts` não se atualizam sozinhas; o `dbt source freshness` avisa se a última medição carregada está velha demais (aviso com 45 dias, erro com 75). A conexão está em `dbt/profiles.yml`, sem senha: os valores vêm das variáveis de ambiente `PGHOST`, `PGPORT`, `PGUSER` e `PGDATABASE`, com o banco local como padrão, e a senha vem da `PGPASSWORD` ou, se ela não existir, do `pgpass.conf` do PostgreSQL. Para usar o banco de teste, defina antes `$env:PGDATABASE = "ambiental_es_teste"`. Os comandos precisam ser rodados dentro da pasta `dbt/`, onde está o `profiles.yml`.
 
+## Chuva em grade: a coleta do MERGE
+
+Em construção (Sprint 9). Todo dia, um [workflow do GitHub Actions](.github/workflows/coleta-merge.yml) busca no servidor do INPE a chuva em grade de 10 km, recorta o ES e guarda a série no Google Cloud, sem chave de acesso. Ele também detecta os dias que o INPE regravou. As fontes, as licenças e os limites estão na [ADR 0010](docs/decisoes/0010-chuva-em-grade-e-previsao.md).
+
+Para testar no computador, sem a nuvem, com os três primeiros dias do mês atual:
+
+```
+pip install -r requirements-nuvem.txt
+python -m etl.coleta_merge --destino saida --meses 1 --maximo 3
+```
+
+Os testes rodam com `python -m pytest tests`.
+
 ## Mapas no QGIS
 
 Três mapas da chuva no ES, num projeto QGIS (`qgis/chuva-es.qgs`) ligado ao banco pelas views espaciais. As escolhas de cor, de classe e de desempenho estão na [ADR 0007](docs/decisoes/0007-mapas-no-qgis.md).
