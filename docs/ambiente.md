@@ -120,7 +120,7 @@ O projeto `chuva-es-lab` guarda e processa a chuva em grade ([ADR 0010](decisoes
 
 1. **Criar o projeto** no [console](https://console.cloud.google.com/projectcreate), numa conta pessoal, e vinculá-lo à conta de faturamento do teste gratuito.
 2. **Criar o orçamento** em *Faturamento → Orçamentos e limites*: somente alertas, mensal, R$ 20, só este projeto, com **todos os créditos desmarcados** (marcados, eles zeram o custo, e o aviso nunca chega). Avisos em 50%, 90% e 100%. O orçamento avisa, mas não bloqueia.
-3. **Limitar o BigQuery**, que o orçamento não bloqueia: em *IAM e administrador → Cotas e limites do sistema*, reduzir a cota *Query usage per day*.
+3. **Limitar o BigQuery**, que o orçamento não bloqueia. Em 28/12/2026, a cota diária *Query usage per day* (200 TiB) aparecia como não ajustável no projeto em teste gratuito. Enquanto durar o teste, a proteção é não fazer o upgrade, porque sem ele não há cobrança, e o teto por consulta (`maximum_bytes_billed`), que entra com o dbt (#150). **Se houver upgrade, reduzir a cota antes de tudo**, em *IAM e administrador → Cotas e limites do sistema*, para 30.720 MiB (30 GiB) por dia, o que cabe na faixa gratuita do mês.
 4. **Rodar o script** no Cloud Shell, com o projeto selecionado. Ele pode ser repetido: o que já existe é mantido.
 
    ```
