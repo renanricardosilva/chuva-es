@@ -1,0 +1,11 @@
+# Coleta do MERGE no GitHub Actions (ADR 0010). Separado do requirements.txt porque o computador
+# do projeto não precisa destes pacotes. Testado no Python 3.14 (Linux).
+eccodes==2.51.0
+eccodeslib==2.50.2.38
+numpy==2.6.0
+pandas==3.1.1
+pyarrow==27.0.0
+requests==2.34.2
+google-cloud-storage==3.18.2
+google-cloud-bigquery==3.47.2
+pytest==9.2.0
