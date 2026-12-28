@@ -1,0 +1,26 @@
+name: Sonda do MERGE
+# Temporário: traz poucos arquivos para conhecer o formato (#147). Sai antes do merge.
+on:
+  push:
+    branches: [feat/coleta-merge]
+    paths: [".github/workflows/sonda-merge.yml"]
+permissions:
+  contents: read
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          base=https://ftp.cptec.inpe.br/modelos/tempo/MERGE/GPM/DAILY
+          date -u
+          for d in 19980101 20130115 20261115 20261227; do
+            u="$base/${d:0:4}/${d:4:2}/MERGE_CPTEC_$d.grib2"
+            echo "ARQUIVO $d"; curl -sS --retry 3 -D cab.txt -o "$d.grib2" "$u" || true
+            grep -iE "^(HTTP|last-modified|etag|content-length|server|date)" cab.txt
+            sha256sum "$d.grib2"
+            echo "INICIO $d"; base64 -w 2000 "$d.grib2"; echo "FIM $d"
+            sleep 2
+          done
+          curl -sS "${base}/2026/12/MERGE_CPTEC_20261227.ctl"
+          echo; echo ANOS; curl -sS "$base/" | grep -oE 'href="[0-9]{4}/"' | sort -u | tr '\n' ' '
