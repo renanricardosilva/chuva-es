@@ -105,6 +105,38 @@ O projeto guarda só o nome de um serviço (`service='chuva_es'`). O endereço d
 
 O `.qgs` registra quem salvou e quando (`saveUser`, `saveUserFull`, `saveDateTime`); não são credenciais.
 
+## Google Cloud
+
+O projeto `chuva-es-lab` guarda e processa a chuva em grade ([ADR 0010](decisoes/0010-chuva-em-grade-e-previsao.md)). Nenhum produto lê de lá: o painel e o boletim leem só o contrato no PostgreSQL.
+
+| Item | Nome | Observação |
+|---|---|---|
+| Região | `us-central1` | a faixa gratuita do Cloud Storage só vale em três regiões dos EUA, e os dados são públicos |
+| Armazenamento | `gs://chuva-es-lab-dados` | privado, com o acesso público bloqueado |
+| BigQuery | `fontes`, `staging`, `intermediate`, `marts` | as três últimas repetem as camadas do dbt |
+| Conta do GitHub Actions | `github-coleta` | sem chave; lê e grava só no bucket e nos quatro conjuntos |
+
+### Recriar do zero
+
+1. **Criar o projeto** no [console](https://console.cloud.google.com/projectcreate), numa conta pessoal, e vinculá-lo à conta de faturamento do teste gratuito.
+2. **Criar o orçamento** em *Faturamento → Orçamentos e limites*: somente alertas, mensal, R$ 20, só este projeto, com **todos os créditos desmarcados** (marcados, eles zeram o custo, e o aviso nunca chega). Avisos em 50%, 90% e 100%. O orçamento avisa, mas não bloqueia.
+3. **Limitar o BigQuery**, que o orçamento não bloqueia. Em 28/12/2026, a cota diária *Query usage per day* (200 TiB) aparecia como não ajustável no projeto em teste gratuito. Enquanto durar o teste, a proteção é não fazer o upgrade, porque sem ele não há cobrança, e o teto por consulta (`maximum_bytes_billed`), que entra com o dbt (#150). **Se houver upgrade, reduzir a cota antes de tudo**, em *IAM e administrador → Cotas e limites do sistema*, para 30.720 MiB (30 GiB) por dia, o que cabe na faixa gratuita do mês.
+4. **Rodar o script** no Cloud Shell, com o projeto selecionado. Ele pode ser repetido: o que já existe é mantido.
+
+   ```
+   bash infra/gcp/configurar.sh
+   ```
+
+5. **Conferir o acesso** pelo workflow [Acesso à nuvem](../.github/workflows/acesso-nuvem.yml), que também testa o que tem de falhar.
+
+### Como o GitHub entra sem senha
+
+A cada execução, o GitHub emite um documento de identidade que diz qual é o repositório e o branch. O Google confere esse documento e devolve um acesso que vale por pouco tempo. Só são aceitos este repositório, identificado pelo número, e o branch `main`. Não há chave para vazar, e um PR não consegue entrar.
+
+### O prazo do teste
+
+O teste gratuito termina por volta de **26/02/2027**. Sem o upgrade, o Google para os recursos e, depois de 30 dias, os apaga. A nuvem é reavaliada antes disso, na primeira semana de fevereiro ([ADR 0009](decisoes/0009-dbt-e-contrato-da-camada-final.md#revisão-25122026-a-nuvem-de-cada-uso)).
+
 ## Melhorias futuras
 
 - Criar um usuário próprio do projeto, com permissões limitadas, em vez de usar o usuário administrador `postgres`.

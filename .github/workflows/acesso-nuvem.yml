@@ -1,0 +1,95 @@
+name: Acesso à nuvem
+
+# Prova que o GitHub entra no Google Cloud sem chave, e só com as permissões da ADR 0010 (#146).
+# - Num PR: a entrada TEM DE SER RECUSADA, porque só o branch main é aceito.
+# - Na main, rodado à mão: entra, grava, consulta, apaga, e tem de ser barrado no que não lhe cabe.
+
+on:
+  pull_request:
+    paths: [".github/workflows/acesso-nuvem.yml", "infra/gcp/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write  # permite pedir ao GitHub a identidade desta execução
+
+env:
+  PROJETO: chuva-es-lab
+  REGIAO: us-central1
+  BUCKET: chuva-es-lab-dados
+  CONTA: github-coleta@chuva-es-lab.iam.gserviceaccount.com
+  PROVEDOR: projects/487068198128/locations/global/workloadIdentityPools/github/providers/chuva-es
+
+jobs:
+  recusado-fora-da-main:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Pedir acesso e exigir a recusa
+        run: |
+          publico="//iam.googleapis.com/${PROVEDOR}"
+          identidade="$(curl -sSf -G -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            --data-urlencode "audience=https:${publico}" "${ACTIONS_ID_TOKEN_REQUEST_URL}" | jq -r .value)"
+          echo "::add-mask::${identidade}"
+          jq -n --arg a "$publico" --arg t "$identidade" '{
+            audience: $a, subjectToken: $t,
+            grantType: "urn:ietf:params:oauth:grant-type:token-exchange",
+            requestedTokenType: "urn:ietf:params:oauth:token-type:access_token",
+            scope: "https://www.googleapis.com/auth/cloud-platform",
+            subjectTokenType: "urn:ietf:params:oauth:token-type:jwt"}' > pedido.json
+          codigo="$(curl -sS -o resposta.json -w '%{http_code}' -H 'Content-Type: application/json' \
+            -d @pedido.json https://sts.googleapis.com/v1/token)"
+          rm pedido.json
+          if [ "$codigo" = 200 ]; then
+            echo "::error::Um branch que não é o main conseguiu entrar."; exit 1
+          fi
+          # Só vale se a recusa for pela condição, e não por um erro de configuração.
+          echo "código ${codigo}: $(jq -r '.error_description // .error' resposta.json)"
+          grep -qi "attribute condition" resposta.json
+
+  permitido-na-main:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Entrar sem chave
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77  # v3.1.0
+        with:
+          project_id: ${{ env.PROJETO }}
+          workload_identity_provider: ${{ env.PROVEDOR }}
+          service_account: ${{ env.CONTA }}
+
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db  # v3.0.1
+
+      - name: O que tem de funcionar
+        run: |
+          set -euo pipefail
+          objeto="gs://${BUCKET}/_teste/acesso-${GITHUB_RUN_ID}.csv"
+          tabela="fontes._teste_acesso_${GITHUB_RUN_ID}"
+          printf 'municipio,chuva_mm\nVitória,12.5\nLinhares,3.0\n' > teste.csv
+          gcloud storage cp teste.csv "$objeto"
+          bq --location="$REGIAO" load --source_format=CSV --skip_leading_rows=1 \
+            "${PROJETO}:${tabela}" "$objeto" municipio:STRING,chuva_mm:FLOAT64
+          soma="$(bq --location="$REGIAO" --format=csv query --use_legacy_sql=false \
+            "SELECT SUM(chuva_mm) FROM \`${PROJETO}.${tabela}\`" | tail -1)"
+          bq rm -f -t "${PROJETO}:${tabela}"
+          gcloud storage rm "$objeto"
+          echo "soma lida: ${soma} (esperado: 15.5)"
+          [ "$soma" = "15.5" ]
+
+      - name: O que tem de falhar
+        run: |
+          deve_falhar() {
+            local nome="$1"; shift
+            if "$@" > saida.txt 2>&1; then echo "::error::Permitido demais: ${nome}"; exit 1; fi
+            if ! grep -Eqi "denied|permission|403" saida.txt; then
+              echo "::error::Falhou por outro motivo: ${nome}"; cat saida.txt; exit 1
+            fi
+            echo "barrado, como esperado: ${nome}"
+          }
+          deve_falhar "criar outro bucket" gcloud storage buckets create "gs://${PROJETO}-proibido" --location "$REGIAO"
+          deve_falhar "criar outro conjunto de dados" bq --location="$REGIAO" mk --dataset "${PROJETO}:proibido"
+          deve_falhar "listar as contas de serviço" gcloud iam service-accounts list

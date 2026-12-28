@@ -238,3 +238,6 @@ dbt/logs/
 dbt/dbt_packages/
 dbt/.user.yml
 logs/
+
+# credencial temporária criada pelo google-github-actions/auth
+gha-creds-*.json
