@@ -65,6 +65,14 @@ class Mirror:
         self.local = threading.local()
 
     def get(self, path, start=None, length=None):
+        """Conteúdo do arquivo, ou só o trecho de `length` bytes a partir de `start`."""
+        return self._request(path, start, length).content
+
+    def size(self, path):
+        """Tamanho do arquivo inteiro, lido no cabeçalho de um pedido de um byte."""
+        return int(self._request(path, 0, 1).headers['Content-Range'].rsplit('/', 1)[1])
+
+    def _request(self, path, start, length):
         if not hasattr(self.local, 'session'):
             self.local.session = requests.Session()
             self.local.session.headers['User-Agent'] = USER_AGENT
@@ -86,7 +94,7 @@ class Mirror:
                 response.raise_for_status()
                 if start is not None and (response.status_code != 206 or len(response.content) != length):
                     raise requests.RequestException('o trecho recebido não tem o tamanho pedido')
-                return response.content
+                return response
             except requests.RequestException as error:
                 reason = error
         raise RuntimeError(f'{path}: sem resposta depois de {self.attempts} tentativas ({reason})')
@@ -96,13 +104,29 @@ def run_file(run, folder, stream, name):
     return f'{run:%Y%m%d}/00z/{folder}/0p25/{stream}/{run:%Y%m%d}000000-{name}'
 
 
-def parse_index(content):
-    """Índice do arquivo → {(variável, prazo): (posição, tamanho)}, só dos campos de superfície."""
+def parse_index(content, size=None):
+    """Índice do arquivo → {(variável, prazo): (posição, tamanho)}, só dos campos de superfície.
+
+    Com `size`, o tamanho do arquivo de dados, corrige um defeito de publicação: desde 21/10/2026, os
+    arquivos de probabilidades do AIFS são dois blocos emendados (médias e desvios, depois
+    probabilidades), mas o índice conta as posições de cada bloco a partir do zero.
+    """
+    items = [json.loads(line) for line in content.decode('utf-8').splitlines()]
+    shift = 0
+    if size is not None:
+        ends = {'ep': 0, 'outros': 0}
+        for item in items:
+            block = 'ep' if item['type'] == 'ep' else 'outros'
+            ends[block] = max(ends[block], item['_offset'] + item['_length'])
+        if max(ends.values()) != size:
+            if sum(ends.values()) != size:
+                raise ValueError(f'o índice não corresponde ao arquivo de {size} bytes')
+            shift = ends['outros']
     entries = {}
-    for line in content.decode('utf-8').splitlines():
-        item = json.loads(line)
+    for item in items:
         if item.get('levtype') == 'sfc' and 'number' not in item:
-            entries[item['param'], item['step']] = (item['_offset'], item['_length'])
+            offset = item['_offset'] + (shift if item.get('type') == 'ep' else 0)
+            entries[item['param'], item['step']] = (offset, item['_length'])
     return entries
 
 
@@ -158,8 +182,11 @@ def fetch_model(mirror, pool, run, model):
         for limit in THRESHOLDS:
             wanted[limit, start] = (run_file(run, ensemble, 'enfo', name), f'tpg{limit}', period, period)
 
+    def read_index(file):
+        size = mirror.size(f'{file}.grib2') if file.endswith('-ep') else None
+        return parse_index(mirror.get(f'{file}.index'), size)
     files = sorted({item[0] for item in wanted.values()})
-    indexes = dict(zip(files, pool.map(lambda file: parse_index(mirror.get(f'{file}.index')), files), strict=True))
+    indexes = dict(zip(files, pool.map(read_index, files), strict=True))
 
     def fetch(item):
         file, variable, step, period = item

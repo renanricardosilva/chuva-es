@@ -53,13 +53,17 @@ class FakeMirror:
                             run, f'{start}-{start + 24}', 40 / limit, param)
         content, index = b'', []
         for (param, step), field in fields.items():
-            index.append(json.dumps({'levtype': 'sfc', 'param': param, 'step': step,
+            index.append(json.dumps({'type': 'fc' if param == 'tp' else 'ep', 'levtype': 'sfc', 'param': param, 'step': step,
                                      '_offset': len(content), '_length': len(field)}))
             content += field
         # Um membro do conjunto com o mesmo nome não pode ser confundido com o campo pedido
-        index.append(json.dumps({'levtype': 'sfc', 'param': 'tp', 'step': '12', 'number': '7',
+        index.append(json.dumps({'type': 'pf', 'levtype': 'sfc', 'param': 'tp', 'step': '12', 'number': '7',
                                  '_offset': 0, '_length': 1}))
         return content, '\n'.join(index).encode()
+
+    def size(self, path):
+        self.get(path, 0, 1)
+        return len(self.files[path.rsplit('.', 1)[0]][0])
 
     def get(self, path, start=None, length=None):
         base = path.rsplit('.', 1)[0]
@@ -167,3 +171,19 @@ def test_so_desiste_como_nao_publicado_se_faltar_nas_duas():
 def test_trecho_de_tamanho_errado_nao_passa():
     with pytest.raises(RuntimeError, match='tamanho pedido'):
         mirror_with({'google': (206, b'abc'), 'aws': (206, b'abc')}).get('x.grib2', 0, 10)
+
+
+def index_of(*items):
+    return '\n'.join(json.dumps({'levtype': 'sfc', 'param': param, 'step': '12-36', 'type': kind,
+                                 '_offset': offset, '_length': length})
+                     for kind, param, offset, length in items).encode()
+
+
+def test_indice_com_dois_blocos_emendados():
+    # Médias em 0-100 e probabilidades em 100-150, mas o índice recomeça do zero nas probabilidades
+    broken = index_of(('em', '2t', 0, 100), ('ep', 'tpg1', 0, 20), ('ep', 'tpg5', 20, 30))
+    assert ecmwf.parse_index(broken, 150)['tpg5', '12-36'] == (120, 30)
+    right = index_of(('em', '2t', 0, 100), ('ep', 'tpg1', 100, 20), ('ep', 'tpg5', 120, 30))
+    assert ecmwf.parse_index(right, 150)['tpg5', '12-36'] == (120, 30)
+    with pytest.raises(ValueError, match='não corresponde'):
+        ecmwf.parse_index(right, 999)
