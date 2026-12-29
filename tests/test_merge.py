@@ -9,6 +9,7 @@ import pytest
 
 from etl import coleta_merge as coleta
 from etl.merge_inpe import ES_CELLS, compare_days, file_name, month_url, parse_listing, read_day
+from etl.nuvem import LocalStore
 
 DAY = date(2026, 11, 15)
 SAMPLE = (Path(__file__).parent / 'dados' / file_name(DAY)).read_bytes()
@@ -44,7 +45,7 @@ class FakeInpe:
 
 @pytest.fixture
 def store(tmp_path):
-    return coleta.LocalStore(tmp_path)
+    return LocalStore(tmp_path)
 
 
 def run(store, inpe, limit=100):

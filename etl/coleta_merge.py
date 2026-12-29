@@ -11,7 +11,6 @@ Os dias que faltaram numa execução entram na seguinte, sem tratamento especial
 """
 import argparse
 import hashlib
-import io
 import logging
 import sys
 import tarfile
@@ -26,87 +25,21 @@ import requests
 
 from etl.merge_inpe import (COLUMNS, FIRST_DAY, PACKAGE_URL, compare_days, file_name, month_url,
                             parse_day, parse_listing, read_day)
+from etl.nuvem import open_destination
 
 USER_AGENT = 'chuva-es (projeto aberto; https://github.com/renanricardosilva/chuva-es)'
 MANIFEST = 'merge/manifesto.parquet'
 MANIFEST_COLUMNS = ['data', 'arquivo', 'origem', 'sha256', 'bytes', 'modificado_em', 'coletado_em',
                     'situacao', 'celulas_alteradas', 'maior_diferenca_mm']
 MAX_DELAY_DAYS = 3  # sem dia novo por mais tempo que isso, a execução termina com erro
+CREDIT = ('Chuva diária em grade: MERGE, CPTEC/INPE (Rozante et al., 2010), recortada para o ES pelo projeto '
+          'chuva-es. O dia D vai das 13h UTC da véspera às 12h UTC de D. Licença: CC BY-SA 4.0.')
+LAYOUT = {'partition': 'data', 'cluster': 'id_celula', 'description': CREDIT}
 log = logging.getLogger('coleta_merge')
 
 
 def month_path(year, month):
     return f'merge/es/{year}/merge_es_{year}-{month:02d}.parquet'
-
-
-# --- onde os arquivos ficam ---------------------------------------------------------------------
-
-class LocalStore:
-    """Pasta no computador, para testar sem a nuvem."""
-
-    def __init__(self, root):
-        self.root = Path(root)
-
-    def read(self, path):
-        target = self.root / path
-        return pd.read_parquet(target) if target.exists() else None
-
-    def write(self, path, frame):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        frame.to_parquet(target, index=False)
-
-
-class CloudStore:
-    """Bucket do Google Cloud Storage."""
-
-    def __init__(self, bucket):
-        from google.cloud import storage
-        self.bucket = storage.Client().bucket(bucket)
-
-    def read(self, path):
-        from google.cloud.exceptions import NotFound
-        try:
-            return pd.read_parquet(io.BytesIO(self.bucket.blob(path).download_as_bytes()))
-        except NotFound:
-            return None
-
-    def write(self, path, frame):
-        buffer = io.BytesIO()
-        frame.to_parquet(buffer, index=False)
-        self.bucket.blob(path).upload_from_string(buffer.getvalue(), 'application/octet-stream')
-
-
-class BigQueryTables:
-    """Tabelas do BigQuery, carregadas dos arquivos do bucket (a carga é gratuita)."""
-
-    def __init__(self, dataset, bucket):
-        from google.cloud import bigquery
-        self.bq = bigquery
-        self.dataset, self.bucket = dataset, bucket
-        self.client = bigquery.Client(project=dataset.split('.')[0])
-        self.location = self.client.get_dataset(dataset).location
-
-    def _load(self, table, uri, partitioned):
-        config = self.bq.LoadJobConfig(
-            source_format=self.bq.SourceFormat.PARQUET,
-            write_disposition=self.bq.WriteDisposition.WRITE_TRUNCATE)
-        if partitioned:
-            config.time_partitioning = self.bq.TimePartitioning(
-                type_=self.bq.TimePartitioningType.MONTH, field='data')
-            config.clustering_fields = ['id_celula']
-        self.client.load_table_from_uri(uri, f'{self.dataset}.{table}', job_config=config,
-                                        location=self.location).result()
-
-    def load_month(self, year, month):
-        """Troca só o mês que mudou."""
-        self._load(f'merge_diario${year}{month:02d}', f'gs://{self.bucket}/{month_path(year, month)}', True)
-
-    def load_all(self):
-        self._load('merge_diario', f'gs://{self.bucket}/merge/es/*.parquet', True)
-
-    def load_manifest(self):
-        self._load('merge_manifesto', f'gs://{self.bucket}/{MANIFEST}', False)
 
 
 # --- manifesto ----------------------------------------------------------------------------------
@@ -226,7 +159,7 @@ def save_month(store, tables, year, month, current, new_days):
         raise ValueError(f'{year}-{month:02d}: célula repetida no mesmo dia')
     store.write(month_path(year, month), frame)
     if tables:
-        tables.load_month(year, month)
+        tables.load('merge_diario', month_path(year, month), month=(year, month), **LAYOUT)
 
 
 def collect(store, tables, inpe, months, limit):
@@ -271,7 +204,7 @@ def collect(store, tables, inpe, months, limit):
             log.warning('limite de %d arquivos atingido: o resto fica para a próxima execução', limit)
             break
     if tables and downloaded:
-        tables.load_manifest()
+        tables.load('merge_manifesto', MANIFEST)
     return errors
 
 
@@ -301,10 +234,10 @@ def load_package(store, tables, inpe):
     for (year, month), days in sorted(months.items()):
         save_month(store, None, year, month, None, days)
     if tables:
-        tables.load_all()
+        tables.load('merge_diario', 'merge/es/*.parquet', **LAYOUT)
     append_manifest(store, read_manifest(store), sorted(rows, key=lambda row: row['data']))
     if tables:
-        tables.load_manifest()
+        tables.load('merge_manifesto', MANIFEST)
     log.info('pacote: %d dias em %d meses', len(rows), len(months))
 
 
@@ -329,15 +262,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s', stream=sys.stdout)
 
-    inpe, tables = Inpe(args.intervalo), None
-    if args.destino.startswith('gs://'):
-        bucket = args.destino.removeprefix('gs://').strip('/')
-        store = CloudStore(bucket)
-        tables = BigQueryTables(args.tabela, bucket) if args.tabela else None
-    elif args.tabela:
-        parser.error('--tabela exige um destino gs://')
-    else:
-        store = LocalStore(args.destino)
+    inpe = Inpe(args.intervalo)
+    store, tables = open_destination(args.destino, args.tabela)
 
     if args.pacote:
         load_package(store, tables, inpe)

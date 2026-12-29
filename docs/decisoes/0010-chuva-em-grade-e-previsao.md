@@ -36,7 +36,7 @@ O dia do MERGE vai das 10h da véspera às 9h da data, em Vitória. O das estaç
 
 O Centro Europeu publica um subconjunto das suas previsões como [dados abertos](https://www.ecmwf.int/en/forecasts/datasets/open-data): o IFS, modelo físico, e o AIFS, modelo de inteligência artificial, até 15 dias à frente. O projeto recorta a chuva prevista para o ES e guarda, em cada registro, o modelo, a data da rodada e o prazo.
 
-- **O servidor do ECMWF guarda só alguns dias**, mas a documentação informa que [as cópias na AWS, no Azure e no Google Cloud ficam por muito mais tempo](https://confluence.ecmwf.int/plugins/viewsource/viewpagesrc.action?pageId=737572140). *(Ainda não testado.)*
+- **O servidor do ECMWF guarda só alguns dias**, mas a documentação informa que [as cópias na AWS, no Azure e no Google Cloud ficam por muito mais tempo](https://confluence.ecmwf.int/plugins/viewsource/viewpagesrc.action?pageId=737572140). Conferido em 28/12/2026: a da AWS começa em janeiro de 2023 (ver a revisão de 29/12).
 - **Por isso a ordem muda:** primeiro buscar nas cópias as previsões da primavera de 2026, depois ligar a coleta diária (#151). Se as cópias não tiverem o período, fica só a coleta daqui para a frente.
 - **A previsão nunca é alterada.** O recorte e a média por município são do projeto, e isso é dito ao lado do número.
 
@@ -90,3 +90,19 @@ Conferido ao abrir os arquivos do MERGE, na #147:
 - **A chuva vem arredondada**, em passos de 0,0625 ou 0,125 mm, conforme o dia.
 - **O número de estações vem com o código de outra variável** (pressão ao nível do mar, em Pa), e a célula sem estação vem como ausente, e não como zero. A leitura trata os dois casos.
 - **Muitas células do recorte têm estação:** 128, 140 e 179 das 950, em três dias conferidos (2013 e 2026). A rede usada é bem maior que a do INMET. Isso é bom para a qualidade da grade e dificulta a validação independente (#149).
+
+## Revisão (29/12/2026): o que se guarda da previsão
+
+Decidido com o PO na #151, depois de abrir os arquivos do ECMWF:
+
+- **A incerteza entra pelas probabilidades oficiais.** O ECMWF já publica a chance de chover 1, 5, 10, 20 e 50 mm ou mais em 24 horas, calculada com as 50 simulações do conjunto. O projeto guarda esses números sem recalcular. As 50 simulações, com mais de 200 MB por rodada, ficam de fora: elas permitiriam calcular outros limites e a chance para a semana inteira, e as cópias em nuvem guardam o passado, caso seja preciso buscá-las.
+- **Só a rodada das 0h UTC**, completa por volta das 5h de Vitória, a tempo de um relatório da manhã.
+- **O dia previsto é o mesmo do MERGE.** Na rodada do dia R, a previsão de R+1 vai do prazo de 12 h ao de 36 h, e a última, de R+14, do de 324 h ao de 348 h. As probabilidades são publicadas nessas mesmas janelas, e a comparação dispensa ajuste.
+- **Grade de 0,25°** (cerca de 28 km), com 176 pontos em torno do ES. O IFS também é publicado em 0,1° desde 20/10/2026, mas a grade de 0,25° cobre a primavera inteira e serve aos dois modelos.
+- **A primeira rodada é a de 08/09/2026**, para que o primeiro dia da primavera (22/09) já tenha previsões de todos os prazos.
+- **Duas cópias, com o Google primeiro.** A da AWS recusou pedidos (erro 503) no primeiro teste, problema que outros usuários também relatam no fórum do ECMWF. A coleta usa a do Google e troca de cópia a cada falha.
+- **Um defeito do ECMWF é corrigido na leitura.** Desde 21/10/2026, os arquivos de probabilidades do AIFS são três blocos emendados (médias, desvios e probabilidades), e o índice conta cada um a partir do zero. A coleta reconhece o caso pelo tamanho do arquivo e procura onde o bloco das probabilidades começa. Como cada campo é conferido (rodada, variável e período), um deslocamento errado seria recusado. Os 113 dias de 08/09 a 29/12 foram verificados: o IFS não tem o problema.
+- **Uma rodada só entra completa**, com os dois modelos. O que falta é buscado na execução seguinte.
+- **A falha vira issue**, aberta para o responsável, nas duas coletas (MERGE e previsões).
+
+O horário não é garantido: o GitHub iniciou às 12h04 a primeira coleta automática do MERGE, marcada para 3h17. Nada se perde, porque cada execução retoma o que falta, mas um boletim com hora certa vai precisar de outro agendador.

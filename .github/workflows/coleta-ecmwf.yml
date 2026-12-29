@@ -1,0 +1,85 @@
+name: Coleta das previsões
+
+# Todo dia, guarda a previsão de chuva do ECMWF para o ES no Google Cloud, sem chave (ADR 0010, #151).
+# Num PR, roda os testes e coleta uma rodada de verdade, sem a nuvem.
+
+on:
+  schedule:
+    - cron: "23 8 * * *"   # 5h23 em Vitória: a rodada das 0h UTC costuma estar completa às 8h UTC
+    - cron: "23 14 * * *"  # segunda chance, para quando a primeira atrasa ou falha
+  workflow_dispatch:
+    inputs:
+      desde:
+        description: "Primeira rodada a conferir (AAAA-MM-DD); vazio: dez dias atrás"
+        default: ""
+  pull_request:
+    paths: ["etl/coleta_ecmwf.py", "etl/nuvem.py", "tests/**", "requirements-nuvem.txt",
+            ".github/workflows/coleta-ecmwf.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coleta-ecmwf-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  testes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements-nuvem.txt
+      - run: pip install -q -r requirements-nuvem.txt
+      - run: python -m pytest -q tests/test_ecmwf.py
+      - name: Uma rodada de verdade, da cópia do ECMWF para uma pasta
+        run: |
+          python -m etl.coleta_ecmwf --destino saida --desde 2026-11-15 --ate 2026-11-15
+          python -m etl.coleta_ecmwf --destino saida --desde 2026-12-28 --ate 2026-12-28
+          python - <<'FIM'
+          from pathlib import Path
+          import pandas as pd
+          d = pd.concat(map(pd.read_parquet, Path("saida/ecmwf/es").rglob("*.parquet")))
+          print(d.groupby(["rodada", "modelo", "data"])[[c for c in d if c.startswith(("chuva", "prob"))]]
+                .mean().round(1).to_string())
+          limites = [c for c in d if c.startswith("prob")]
+          print("probabilidade que aumenta com o limite:", int((d[limites].diff(axis=1).iloc[:, 1:] > 0.1).any(axis=1).sum()))
+          FIM
+
+  coletar:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      id-token: write  # identidade para entrar no Google Cloud sem chave
+      issues: write    # aviso de falha
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements-nuvem.txt
+      - run: pip install -q -r requirements-nuvem.txt
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77  # v3.1.0
+        with:
+          project_id: chuva-es-lab
+          workload_identity_provider: projects/487068198128/locations/global/workloadIdentityPools/github/providers/chuva-es
+          service_account: github-coleta@chuva-es-lab.iam.gserviceaccount.com
+      - name: Coletar
+        env:
+          DESDE: ${{ inputs.desde }}
+        run: |
+          python -m etl.coleta_ecmwf --destino gs://chuva-es-lab-dados --tabela chuva-es-lab.fontes \
+            ${DESDE:+--desde "$DESDE"}
+      - name: Avisar a falha
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/avisar_falha.sh "coleta das previsões"
