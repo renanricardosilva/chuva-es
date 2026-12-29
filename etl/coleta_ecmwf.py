@@ -19,6 +19,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
+from itertools import combinations
 
 import eccodes
 import numpy as np
@@ -104,29 +105,37 @@ def run_file(run, folder, stream, name):
     return f'{run:%Y%m%d}/00z/{folder}/0p25/{stream}/{run:%Y%m%d}000000-{name}'
 
 
-def parse_index(content, size=None):
-    """Índice do arquivo → {(variável, prazo): (posição, tamanho)}, só dos campos de superfície.
+def block_shift(items, size, read):
+    """Quanto somar às posições das probabilidades no índice, para achá-las no arquivo de dados.
 
-    Com `size`, o tamanho do arquivo de dados, corrige um defeito de publicação: desde 21/10/2026, os
-    arquivos de probabilidades do AIFS são blocos emendados (médias, desvios e, por último,
-    probabilidades), mas o índice conta as posições de cada bloco a partir do zero.
+    Quase sempre é zero. Mas, desde 21/10/2026, os arquivos de probabilidades do AIFS são três blocos
+    emendados, médias (em), desvios (es) e probabilidades (ep), e o índice conta as posições de cada
+    bloco a partir do zero. O começo do bloco é procurado nas combinações possíveis e confirmado no
+    próprio arquivo: ali tem de haver um campo GRIB com o tamanho que o índice informa.
     """
-    items = [json.loads(line) for line in content.decode('utf-8').splitlines()]
-    shift = 0
-    if size is not None:
-        ends = {}  # fim de cada bloco, pelo tipo do campo: em (média), es (desvio) e ep (probabilidade)
-        for item in items:
-            ends[item['type']] = max(ends.get(item['type'], 0), item['_offset'] + item['_length'])
-        if max(ends.values()) != size:
-            if sum(ends.values()) != size:
-                raise ValueError(f'o índice não corresponde ao arquivo de {size} bytes')
-            shift = size - ends['ep']
-    entries = {}
+    ends = {}
     for item in items:
-        if item.get('levtype') == 'sfc' and 'number' not in item:
-            offset = item['_offset'] + (shift if item.get('type') == 'ep' else 0)
-            entries[item['param'], item['step']] = (offset, item['_length'])
-    return entries
+        ends[item['type']] = max(ends.get(item['type'], 0), item['_offset'] + item['_length'])
+    if max(ends.values()) == size:
+        return 0
+    if sum(ends.values()) != size:
+        raise ValueError(f'o índice não corresponde ao arquivo de {size} bytes')
+    others = [end for kind, end in ends.items() if kind != 'ep']
+    last = max((item for item in items if item['type'] == 'ep'), key=lambda item: item['_offset'])
+    for count in range(len(others) + 1):
+        for before in combinations(others, count):
+            header = read(last['_offset'] + sum(before), 16)
+            if header[:4] == b'GRIB' and int.from_bytes(header[8:16]) == last['_length']:
+                return sum(before)
+    raise ValueError('as probabilidades não foram encontradas no arquivo')
+
+
+def parse_index(content, size=None, read=None):
+    """Índice do arquivo → {(variável, prazo): (posição, tamanho)}, só dos campos de superfície."""
+    items = [json.loads(line) for line in content.decode('utf-8').splitlines()]
+    shift = 0 if size is None else block_shift(items, size, read)
+    return {(item['param'], item['step']): (item['_offset'] + (shift if item['type'] == 'ep' else 0), item['_length'])
+            for item in items if item.get('levtype') == 'sfc' and 'number' not in item}
 
 
 def read_field(content, run, variable, period):
@@ -182,8 +191,11 @@ def fetch_model(mirror, pool, run, model):
             wanted[limit, start] = (run_file(run, ensemble, 'enfo', name), f'tpg{limit}', period, period)
 
     def read_index(file):
-        size = mirror.size(f'{file}.grib2') if file.endswith('-ep') else None
-        return parse_index(mirror.get(f'{file}.index'), size)
+        content = mirror.get(f'{file}.index')
+        if not file.endswith('-ep'):
+            return parse_index(content)
+        data = f'{file}.grib2'
+        return parse_index(content, mirror.size(data), lambda start, length: mirror.get(data, start, length))
     files = sorted({item[0] for item in wanted.values()})
     indexes = dict(zip(files, pool.map(read_index, files), strict=True))
 

@@ -180,10 +180,25 @@ def index_of(*items):
 
 
 def test_indice_com_blocos_emendados():
-    # Médias em 0-60, desvios em 60-100 e probabilidades em 100-150, mas o índice recomeça do zero em cada bloco
-    broken = index_of(('em', '2t', 0, 60), ('es', '2t', 0, 40), ('ep', 'tpg1', 0, 20), ('ep', 'tpg5', 20, 30))
-    assert ecmwf.parse_index(broken, 150)['tpg5', '12-36'] == (120, 30)
+    def message(length):
+        return b'GRIB' + bytes(4) + length.to_bytes(8) + bytes(length - 16)
+    blocks = {'em': [('2t', 60)], 'es': [('2t', 40)], 'ep': [('tpg1', 20), ('tpg5', 30)]}
+
+    def build(order):  # o índice de cada bloco começa do zero, em qualquer ordem no arquivo
+        content, items = b'', []
+        for kind in order:
+            offset = 0
+            for param, length in blocks[kind]:
+                items.append((kind, param, offset, length))
+                content, offset = content + message(length), offset + length
+        return content, index_of(*items)
+
+    for order in (('em', 'es', 'ep'), ('em', 'ep', 'es'), ('ep', 'em', 'es')):
+        content, index = build(order)
+        start, length = ecmwf.parse_index(index, len(content), lambda s, n: content[s:s + n])['tpg5', '12-36']
+        assert content[start:start + length] == message(30), order
+
     right = index_of(('em', '2t', 0, 100), ('ep', 'tpg1', 100, 20), ('ep', 'tpg5', 120, 30))
-    assert ecmwf.parse_index(right, 150)['tpg5', '12-36'] == (120, 30)
+    assert ecmwf.parse_index(right, 150, None)['tpg5', '12-36'] == (120, 30)
     with pytest.raises(ValueError, match='não corresponde'):
-        ecmwf.parse_index(right, 999)
+        ecmwf.parse_index(right, 999, None)
