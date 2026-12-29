@@ -13,15 +13,16 @@ jobs:
     steps:
       - run: |
           set +e
-          G=https://storage.googleapis.com/storage/v1/b/ecmwf-open-data/o
           A=https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com
-          echo "== Google: pastas"; curl -sS -G "$G" --data-urlencode "delimiter=/" --data-urlencode "maxResults=1000" -o g.json; jq -r '.prefixes[]?, .error.message?' g.json | sed -n '1,3p;$p'; jq '.prefixes|length' g.json
-          echo "== AWS: pastas"; curl -sS "$A/?list-type=2&delimiter=/&max-keys=1000" | grep -oE '<Prefix>[^<]+' | sed 's/<Prefix>//' > a.txt; sed -n '1,3p;$p' a.txt; wc -l < a.txt; grep -c '^2026' a.txt
-          for d in 20260925 20261001 20261115 20261225; do
-            echo "== $d Google"; curl -sS -G "$G" --data-urlencode "prefix=$d/00z/" --data-urlencode "maxResults=1000" --data-urlencode "fields=items(name,size),nextPageToken" | jq -r '.items[]?|"\(.size) \(.name)"' | grep -E -- '-(24|144|360)h-(oper|enfo)' | head -12
-            echo "== $d AWS"; for m in ifs aifs-single aifs-ens; do for s in oper enfo; do curl -sS "$A/?list-type=2&prefix=$d/00z/$m/0p25/$s/&max-keys=1000" | tr '<' '\n' | grep -E '^(Key|Size)>' | paste - - | grep -E -- '-(24|144|360)h-' | head -6; done; done
+          for u in ifs/0p25/oper/20261115000000-24h-oper-fc ifs/0p25/enfo/20261115000000-24h-enfo-ef aifs-single/0p25/oper/20261115000000-24h-oper-fc aifs-ens/0p25/enfo/20261115000000-24h-enfo-pf aifs-ens/0p25/enfo/20261115000000-24h-enfo-cf aifs-ens/0p25/enfo/20261115000000-360h-enfo-ep; do
+            curl -sS "$A/20261115/00z/$u.index" -o i.txt; echo "== $u"; wc -l < i.txt
+            jq -r 'select(.levtype=="sfc")|.param' i.txt | sort | uniq -c | tr '\n' ';'; echo
+            jq -c 'select((.param|test("tp|prec|rain|cp|ro";"i")))' i.txt | head -4
           done
-          echo "== indice"; curl -sS "$A/20261115/00z/ifs/0p25/oper/20261115000000-24h-oper-fc.index" | grep '"tp"'
-          curl -sS "$A/20261115/00z/aifs-single/0p25/oper/20261115000000-24h-oper-fc.index" | grep '"tp"'
-          curl -sS "$A/20261115/00z/ifs/0p25/enfo/20261115000000-24h-enfo-ef.index" | grep '"tp"' | head -3
-          curl -sS "$A/20261115/00z/ifs/0p25/enfo/20261115000000-24h-enfo-ef.index" | grep -c '"tp"'
+          echo "== passos ifs oper"; curl -sS "$A/?list-type=2&prefix=20261115/00z/ifs/0p25/oper/&max-keys=1000" | grep -oE '[0-9]+h-oper-fc.index' | grep -oE '^[0-9]+' | sort -n | tr '\n' ' '
+          echo "== passos aifs-single"; curl -sS "$A/?list-type=2&prefix=20261115/00z/aifs-single/0p25/oper/&max-keys=1000" | grep -oE '[0-9]+h-oper-fc.index' | grep -oE '^[0-9]+' | sort -n | tr '\n' ' '
+          echo "== resolucoes"; curl -sS "$A/?list-type=2&prefix=20261225/00z/ifs/&delimiter=/" | grep -oE '<Prefix>[^<]+'
+          echo "== chuva"
+          L=$(curl -sS "$A/20261115/00z/ifs/0p25/oper/20261115000000-24h-oper-fc.index" | jq -r 'select(.param=="tp")|"\(._offset)-\(._offset+._length-1)"' | head -1)
+          curl -sS -r "$L" "$A/20261115/00z/ifs/0p25/oper/20261115000000-24h-oper-fc.grib2" -o tp.grib2; ls -l tp.grib2
+          echo INICIO; base64 -w 2000 tp.grib2; echo FIM
