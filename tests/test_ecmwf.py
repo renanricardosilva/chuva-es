@@ -128,3 +128,42 @@ def test_rodada_incompleta_nao_entra(tmp_path):
     store = LocalStore(tmp_path)
     failures = ecmwf.collect(store, None, FakeMirror([RUN], broken='aifs-ens'), RUN, RUN, workers=1)
     assert RUN in failures and store.read(ecmwf.MANIFEST) is None
+
+
+class FakeSession:
+    """Responde conforme a cópia: {trecho do endereço: (código, conteúdo)}."""
+
+    def __init__(self, answers):
+        self.answers, self.headers, self.calls = answers, {}, []
+
+    def get(self, url, headers, timeout):
+        name = 'google' if 'googleapis' in url else 'aws'
+        self.calls.append(name)
+        response = ecmwf.requests.Response()
+        response.status_code, response._content = self.answers[name]
+        return response
+
+
+def mirror_with(answers):
+    mirror = ecmwf.Mirror(attempts=4, wait=0)
+    mirror.local.session = FakeSession(answers)
+    return mirror
+
+
+def test_troca_de_copia_quando_uma_recusa_ou_nao_tem():
+    for code in (503, 404):
+        mirror = mirror_with({'google': (code, b''), 'aws': (200, b'indice')})
+        assert mirror.get('x.index') == b'indice'
+        assert mirror.local.session.calls == ['google', 'aws']
+
+
+def test_so_desiste_como_nao_publicado_se_faltar_nas_duas():
+    with pytest.raises(ecmwf.NotPublished):
+        mirror_with({'google': (404, b''), 'aws': (404, b'')}).get('x.index')
+    with pytest.raises(RuntimeError, match='sem resposta'):
+        mirror_with({'google': (404, b''), 'aws': (503, b'')}).get('x.index')
+
+
+def test_trecho_de_tamanho_errado_nao_passa():
+    with pytest.raises(RuntimeError, match='tamanho pedido'):
+        mirror_with({'google': (206, b'abc'), 'aws': (206, b'abc')}).get('x.grib2', 0, 10)

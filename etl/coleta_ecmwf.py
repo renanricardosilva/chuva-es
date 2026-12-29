@@ -13,6 +13,7 @@ Os dias seguem a janela do MERGE, das 12h às 12h UTC: na rodada do dia R, o dia
 import argparse
 import json
 import logging
+import random
 import sys
 import threading
 import time
@@ -26,7 +27,9 @@ import requests
 
 from etl.nuvem import open_destination
 
-BASE_URL = 'https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com'  # cópia oficial na AWS, desde 2023
+# Cópias oficiais, com os mesmos arquivos. A da AWS responde 503 ("devagar") com frequência: é a reserva.
+MIRRORS = ('https://storage.googleapis.com/ecmwf-open-data',
+           'https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com')
 USER_AGENT = 'chuva-es (projeto aberto; https://github.com/renanricardosilva/chuva-es)'
 MANIFEST = 'ecmwf/manifesto.parquet'
 CREDIT = ('Previsão de chuva: ECMWF, dados abertos (IFS e AIFS, rodada das 0h UTC), CC BY 4.0, recortada para '
@@ -55,9 +58,9 @@ class NotPublished(Exception):
 
 
 class Mirror:
-    """Leitura da cópia, um trecho de arquivo por vez."""
+    """Leitura das cópias, um trecho de arquivo por vez. Cada nova tentativa troca de cópia."""
 
-    def __init__(self, attempts=5, wait=3):
+    def __init__(self, attempts=8, wait=2):
         self.attempts, self.wait = attempts, wait
         self.local = threading.local()
 
@@ -66,19 +69,26 @@ class Mirror:
             self.local.session = requests.Session()
             self.local.session.headers['User-Agent'] = USER_AGENT
         headers = {} if start is None else {'Range': f'bytes={start}-{start + length - 1}'}
-        reason = None
-        for attempt in range(1, self.attempts + 1):
+        reason, absent = None, set()
+        for attempt in range(self.attempts):
+            mirror = MIRRORS[attempt % len(MIRRORS)]
+            if mirror in absent:
+                continue
+            if attempt:
+                time.sleep(self.wait * attempt * random.uniform(0.5, 1.5))  # sem repetir todos juntos
             try:
-                response = self.local.session.get(f'{BASE_URL}/{path}', headers=headers, timeout=60)
+                response = self.local.session.get(f'{mirror}/{path}', headers=headers, timeout=60)
                 if response.status_code == 404:
-                    raise NotPublished(path)
-                response.raise_for_status()  # inclui o 503, que a AWS usa para pedir calma
+                    absent.add(mirror)
+                    if len(absent) == len(MIRRORS):
+                        raise NotPublished(path)
+                    continue
+                response.raise_for_status()
                 if start is not None and (response.status_code != 206 or len(response.content) != length):
                     raise requests.RequestException('o trecho recebido não tem o tamanho pedido')
                 return response.content
             except requests.RequestException as error:
                 reason = error
-                time.sleep(self.wait * attempt)
         raise RuntimeError(f'{path}: sem resposta depois de {self.attempts} tentativas ({reason})')
 
 
