@@ -179,9 +179,9 @@ def index_of(*items):
                      for kind, param, offset, length in items).encode()
 
 
-def test_indice_com_dois_blocos_emendados():
-    # Médias em 0-100 e probabilidades em 100-150, mas o índice recomeça do zero nas probabilidades
-    broken = index_of(('em', '2t', 0, 100), ('ep', 'tpg1', 0, 20), ('ep', 'tpg5', 20, 30))
+def test_indice_com_blocos_emendados():
+    # Médias em 0-60, desvios em 60-100 e probabilidades em 100-150, mas o índice recomeça do zero em cada bloco
+    broken = index_of(('em', '2t', 0, 60), ('es', '2t', 0, 40), ('ep', 'tpg1', 0, 20), ('ep', 'tpg5', 20, 30))
     assert ecmwf.parse_index(broken, 150)['tpg5', '12-36'] == (120, 30)
     right = index_of(('em', '2t', 0, 100), ('ep', 'tpg1', 100, 20), ('ep', 'tpg5', 120, 30))
     assert ecmwf.parse_index(right, 150)['tpg5', '12-36'] == (120, 30)

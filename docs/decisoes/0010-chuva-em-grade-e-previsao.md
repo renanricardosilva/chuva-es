@@ -101,7 +101,7 @@ Decidido com o PO na #151, depois de abrir os arquivos do ECMWF:
 - **Grade de 0,25°** (cerca de 28 km), com 176 pontos em torno do ES. O IFS também é publicado em 0,1° desde 20/10/2026, mas a grade de 0,25° cobre a primavera inteira e serve aos dois modelos.
 - **A primeira rodada é a de 08/09/2026**, para que o primeiro dia da primavera (22/09) já tenha previsões de todos os prazos.
 - **Duas cópias, com o Google primeiro.** A da AWS recusou pedidos (erro 503) no primeiro teste, problema que outros usuários também relatam no fórum do ECMWF. A coleta usa a do Google e troca de cópia a cada falha.
-- **Um defeito do ECMWF é corrigido na leitura.** Desde 21/10/2026, os arquivos de probabilidades do AIFS são dois blocos emendados, e o índice conta o segundo a partir do zero. A coleta reconhece o caso pelo tamanho do arquivo e desloca a posição. Como cada campo é conferido (rodada, variável e período), um deslocamento errado seria recusado. Os 113 dias de 08/09 a 29/12 foram verificados: o IFS não tem o problema.
+- **Um defeito do ECMWF é corrigido na leitura.** Desde 21/10/2026, os arquivos de probabilidades do AIFS são três blocos emendados (médias, desvios e probabilidades), e o índice conta cada um a partir do zero. A coleta reconhece o caso pelo tamanho do arquivo e desloca a posição. Como cada campo é conferido (rodada, variável e período), um deslocamento errado seria recusado. Os 113 dias de 08/09 a 29/12 foram verificados: o IFS não tem o problema.
 - **Uma rodada só entra completa**, com os dois modelos. O que falta é buscado na execução seguinte.
 - **A falha vira issue**, aberta para o responsável, nas duas coletas (MERGE e previsões).
 

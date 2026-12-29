@@ -108,20 +108,19 @@ def parse_index(content, size=None):
     """Índice do arquivo → {(variável, prazo): (posição, tamanho)}, só dos campos de superfície.
 
     Com `size`, o tamanho do arquivo de dados, corrige um defeito de publicação: desde 21/10/2026, os
-    arquivos de probabilidades do AIFS são dois blocos emendados (médias e desvios, depois
+    arquivos de probabilidades do AIFS são blocos emendados (médias, desvios e, por último,
     probabilidades), mas o índice conta as posições de cada bloco a partir do zero.
     """
     items = [json.loads(line) for line in content.decode('utf-8').splitlines()]
     shift = 0
     if size is not None:
-        ends = {'ep': 0, 'outros': 0}
+        ends = {}  # fim de cada bloco, pelo tipo do campo: em (média), es (desvio) e ep (probabilidade)
         for item in items:
-            block = 'ep' if item['type'] == 'ep' else 'outros'
-            ends[block] = max(ends[block], item['_offset'] + item['_length'])
+            ends[item['type']] = max(ends.get(item['type'], 0), item['_offset'] + item['_length'])
         if max(ends.values()) != size:
             if sum(ends.values()) != size:
                 raise ValueError(f'o índice não corresponde ao arquivo de {size} bytes')
-            shift = ends['outros']
+            shift = size - ends['ep']
     entries = {}
     for item in items:
         if item.get('levtype') == 'sfc' and 'number' not in item:
