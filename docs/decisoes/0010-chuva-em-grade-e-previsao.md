@@ -106,3 +106,13 @@ Decidido com o PO na #151, depois de abrir os arquivos do ECMWF:
 - **A falha vira issue**, aberta para o responsável, nas duas coletas (MERGE e previsões).
 
 O horário não é garantido: o GitHub iniciou às 12h04 a primeira coleta automática do MERGE, marcada para 3h17. Nada se perde, porque cada execução retoma o que falta, mas um boletim com hora certa vai precisar de outro agendador.
+
+## Revisão (29/12/2026): da célula ao município, à região e ao estado
+
+Decidido com o PO na #148:
+
+- **Município:** média das células que o tocam, cada uma com o peso da parte do município que ela cobre. Os pesos estão em [`data/reference/pesos_merge_municipio.csv`](../../data/reference/README.md#pesos_merge_municipiocsv).
+- **Microrregião, macrorregião e estado: média pela área**, ou seja, a média dos municípios com o peso da área de cada um. O número responde "quanto choveu, em média, sobre este território".
+- **É uma regra diferente da usada com as estações.** Na [ADR 0005](0005-media-estadual.md), as quatro macrorregiões pesam o mesmo, porque 13 estações não sustentam uma média pela área, e ela já previa a mudança com dados de satélite. A regra das estações não muda. Em 15/11/2026, a diferença foi de 2,9 mm (pela área) para 3,4 mm (média das macrorregiões), porque choveu mais na Metropolitana, a menor das quatro. Onde os dois números aparecerem, cada um diz a sua regra.
+- **Limite no litoral:** a célula da costa mistura terra e mar, e o valor dela é usado inteiro. Nos municípios pequenos, poucas células decidem o resultado: Piúma tem 3, e uma delas pesa 74%.
+- **Conferência à mão:** Piúma, em 18/12/2026: 15,875 × 0,2035 + 15,625 × 0,7442 + 11,5 × 0,0523 = 15,46 mm.

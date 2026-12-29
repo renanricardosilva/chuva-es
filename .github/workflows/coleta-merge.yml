@@ -16,7 +16,7 @@ on:
         description: "Meses a conferir (número ou todos)"
         default: "4"
   pull_request:
-    paths: ["etl/merge_inpe.py", "etl/coleta_merge.py", "etl/nuvem.py", "tests/**", "requirements-nuvem.txt",
+    paths: ["etl/merge_inpe.py", "etl/coleta_merge.py", "etl/nuvem.py", "tests/**", "data/reference/*.csv", "requirements-nuvem.txt",
             ".github/workflows/coleta-merge.yml"]
 
 permissions:
@@ -39,7 +39,7 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-nuvem.txt
       - run: pip install -q -r requirements-nuvem.txt
-      - run: python -m pytest -q tests/test_merge.py
+      - run: python -m pytest -q tests/test_merge.py tests/test_pesos.py
       - name: Coleta curta, do servidor de verdade para uma pasta
         run: |
           python -m etl.coleta_merge --destino saida --meses 1 --maximo 40

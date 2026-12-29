@@ -14,6 +14,16 @@ Relação dos 78 municípios do ES com a microrregião e a macrorregião de plan
   - a lei chama a mesma microrregião de "Central Sul" (Arts. 4º e 6º) e de "Centro Sul" (Anexo Único); adotou-se **Central Sul**, o nome dos artigos.
 - **Conferência:** 78 municípios, cada um em uma única microrregião; totais por microrregião iguais aos do mapa de microrregiões de planejamento do Idaf.
 
+## pesos_merge_municipio.csv
+
+Quanto cada célula da grade do MERGE pesa em cada município do ES ([ADR 0010](../../docs/decisoes/0010-chuva-em-grade-e-previsao.md)).
+
+- **Fontes:** Malha Municipal 2025 do IBGE e a grade de 0,1° do MERGE. Gerado por `python -m etl.pesos_municipios`.
+- **Colunas:** `cd_municipio`, `id_celula` (posição na grade completa do MERGE), `latitude` e `longitude` do centro da célula, `area_km2` (parte do município dentro da célula) e `peso` (essa área dividida pela do município; a soma por município é 1).
+- **Conteúdo:** 78 municípios, 470 células e 995 pares. De 3 células (Piúma) a 50 (Linhares).
+- **Conferência:** a área de cada município é igual à do IBGE, com diferença menor que 0,01 km². A exceção é Vitória, sem os 10,7 km² de Trindade e Martim Vaz.
+- **Quando refazer:** se o IBGE publicar uma malha nova ou se a grade do MERGE mudar.
+
 ## Índices do El Niño e da La Niña (não versionados)
 
 Os índices vêm de dois arquivos de texto do Climate Prediction Center (CPC/NOAA), lidos por `etl/load_indices.py` (ADR 0008):
