@@ -8,9 +8,11 @@ name: Catálogo de dados
 on:
   push:
     branches: [main]
-    paths: ["dbt/**", "sql/01_criar_tabelas.sql", "sql/02_variaveis.sql", "data/reference/*.csv", "requirements.txt", ".github/workflows/catalogo.yml"]
+    paths: ["dbt/**", "sql/01_criar_tabelas.sql", "sql/02_variaveis.sql", "sql/08_grade.sql", "data/reference/*.csv",
+            "etl/grade_publicada.py", "etl/publicar_grade.py", "etl/load_grid.py", "requirements.txt", ".github/workflows/catalogo.yml"]
   pull_request:
-    paths: ["dbt/**", "sql/01_criar_tabelas.sql", "sql/02_variaveis.sql", "data/reference/*.csv", "requirements.txt", ".github/workflows/catalogo.yml"]
+    paths: ["dbt/**", "sql/01_criar_tabelas.sql", "sql/02_variaveis.sql", "sql/08_grade.sql", "data/reference/*.csv",
+            "etl/grade_publicada.py", "etl/publicar_grade.py", "etl/load_grid.py", "requirements.txt", ".github/workflows/catalogo.yml"]
   workflow_dispatch:
 
 permissions:
@@ -67,6 +69,17 @@ jobs:
         run: |
           dbt build  # como no computador do projeto, sem a grade
           dbt build --vars '{grade: true}'
+
+      - name: Publicar e carregar a grade de exemplo
+        env:
+          PGPORT: 5432
+        run: |
+          python -m etl.publicar_grade --origem postgres --destino saida
+          psql -q -c "DROP TABLE marts.grade_chuva_diaria_regiao, marts.grade_climatologia_mensal_regiao, marts.grade_anomalia_mensal_regiao CASCADE"
+          python -m etl.load_grid --pasta saida
+          python -m etl.load_grid --pasta saida | tee segunda.txt
+          test "$(grep -c '(0 novas, 0 alteradas)' segunda.txt)" = 3  # a segunda carga não muda nada
+          cd dbt && dbt build --vars '{grade: true}' --quiet  # refaz as views derrubadas acima
 
       - name: Gerar o catálogo
         working-directory: dbt

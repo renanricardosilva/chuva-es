@@ -158,3 +158,11 @@ Decidido com o PO na #150: **o dbt roda no GitHub Actions**, depois de cada cole
 - **O mês em curso não tem diferença**, só a chuva acumulada: comparar meio mês com o normal do mês inteiro pareceria seca. O mês fecha quando o último dia chega e faltam no máximo 10% dos dias.
 - **Custo:** cada consulta que leria mais de 2 GB é recusada antes de rodar.
 - **Conferência:** com os novembros de 1998 a 2026, os modelos deram os números do [notebook 06](../../notebooks/06-merge-contra-estacoes.ipynb): 163,4 mm no estado, 9,2 mm abaixo do normal, e 43 municípios abaixo da média.
+
+**Do BigQuery ao contrato, por dados abertos.** Decidido com o PO na mesma data: depois dos testes, o workflow publica as três tabelas numa [release do GitHub](https://github.com/renanricardosilva/chuva-es/releases/tag/dados-grade), sempre no mesmo endereço, e o `etl/load_grid.py` as leva para o PostgreSQL.
+
+- **Por quê:** o computador do projeto carrega sem senha nem Google Cloud, e qualquer pessoa pode usar os dados. A alternativa era ler direto da nuvem, com dados privados e uma autenticação a mais.
+- **O erro vai ao lado do número**, na página da release e no `LEIA-ME.md` ([texto](../dados-abertos-grade.md)), com o crédito ao INPE e a licença CC BY-SA 4.0.
+- **Só o que passou nos testes é publicado.** Se um teste falha, ficam no ar os arquivos do dia anterior, e uma issue é aberta.
+- **O histórico não é guardado:** cada dia substitui o anterior. O que o INPE regravou fica registrado no manifesto da coleta.
+- **Os números saem com 3 casas decimais.**

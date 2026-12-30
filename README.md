@@ -187,6 +187,12 @@ $env:PGDATABASE = "ambiental_es_teste"
 dbt build --vars "{grade: true}" --select "+path:models/grade" "path:tests/grade"
 ```
 
+Quando os testes passam, as três tabelas são publicadas como **[dados abertos](https://github.com/renanricardosilva/chuva-es/releases/tag/dados-grade)** (CC BY-SA 4.0), com o [erro medido e o modo de usar](docs/dados-abertos-grade.md). Para levá-las ao contrato do seu PostgreSQL, sem senha da nuvem:
+
+```
+python -m etl.load_grid
+```
+
 Outro [workflow](.github/workflows/coleta-ecmwf.yml) guarda, todo dia, a previsão de chuva do ECMWF para os 14 dias seguintes, com as probabilidades calculadas pelo próprio centro. O projeto não faz previsão própria.
 
 Para testar no computador, sem a nuvem: os três primeiros dias do mês atual do MERGE e uma rodada de previsão.
@@ -280,7 +286,7 @@ Por isso, a grade serve para comparar municípios e regiões com o normal, e a e
 
 - **Destaques:**
   - [painel no Power BI](powerbi/) (prints no topo): chuva média de cada mês, meses mais chuvosos e mais secos e comparação entre as regiões, na página 1; chuva de cada ano contra a média, com a anomalia em destaque, na página 2;
-  - [camada final com o dbt](#camada-final-com-o-dbt): 23 modelos e 82 testes, um contrato de 6 tabelas para os produtos que leem o banco e o [catálogo com a linhagem](https://renanricardosilva.github.io/chuva-es/);
+  - [camada final com o dbt](#camada-final-com-o-dbt): modelos e testes para as estações (no PostgreSQL) e para a grade (no BigQuery), um contrato de 9 tabelas para os produtos que leem o banco e o [catálogo com a linhagem](https://renanricardosilva.github.io/chuva-es/);
   - [quanto confiar na chuva em grade](#quanto-confiar-na-chuva-em-grade): o MERGE, do CPTEC/INPE, contra as 13 estações do INMET, em 20 anos ([notebook 06](notebooks/06-merge-contra-estacoes.ipynb));
   - [climograma](#a-chuva-e-a-temperatura-ao-longo-do-ano): chuva e temperatura de cada mês e os meses secos, no estado e nas macrorregiões ([notebook 05](notebooks/05-climograma.ipynb));
   - [a chuva e o El Niño e a La Niña](#a-chuva-e-o-el-niño-e-a-la-niña): sinal coerente de primaveras e verões mais secos com El Niño, mas estatisticamente frágil em 20 anos ([notebook 03](notebooks/03-secas-chuvas-intensas-enso.ipynb), [ADR 0008](docs/decisoes/0008-analise-el-nino-la-nina.md));
