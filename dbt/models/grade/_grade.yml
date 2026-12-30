@@ -1,0 +1,227 @@
+# A chuva em grade do MERGE, do CPTEC/INPE (ADR 0010). Os modelos rodam no BigQuery (GitHub Actions, depois da
+# coleta diária) e são testados no PostgreSQL, com dados de exemplo, a cada PR.
+# Testes: "error" para o que torna o número errado; "warn" para o que é improvável e precisa ser conferido.
+version: 2
+
+sources:
+  - name: merge
+    description: >
+      Chuva diária em grade de 10 km do MERGE (CPTEC/INPE), recortada para o ES por etl/coleta_merge.py.
+      Crédito: MERGE, CPTEC/INPE (Rozante et al., 2010), CC BY-SA 4.0.
+    schema: fontes
+    tables:
+      - name: merge_diario
+        description: "Uma linha por célula e dia, desde 02/01/1998. O dia vai das 10h da véspera às 9h da data, em Vitória."
+        config:
+          # O dia chega na manhã seguinte. Sem isso, a coleta poderia terminar bem todo dia sem receber nada novo
+          loaded_at_field: "cast(data as timestamp)"
+          freshness:
+            warn_after: {count: 4, period: day}
+            error_after: {count: 7, period: day}
+
+models:
+  - name: stg_merge__diario
+    description: "A grade como o INPE publica, sem correção: uma linha por célula de 10 km e dia."
+    data_tests:
+      - combinacao_unica:
+          arguments: {colunas: [data, id_celula]}
+    columns:
+      - name: data
+        description: "{{ doc('data_merge') }}"
+        data_tests: [not_null]
+      - name: id_celula
+        description: "Célula da grade completa do MERGE: linha × 1001 + coluna."
+        data_tests: [not_null]
+      - name: chuva_mm
+        description: "Chuva do dia na célula, em mm."
+        data_tests:
+          - faixa_plausivel:
+              name: grade_chuva_da_celula_nao_negativa
+              arguments: {min_valor: 0}
+          # limite escolhido para conferência, não um recorde: acima disso, abrir o arquivo do INPE
+          - faixa_plausivel:
+              name: grade_chuva_da_celula_extrema
+              arguments: {max_valor: 400}
+              config: {severity: warn}
+      - name: n_pluviometros
+        description: "Pluviômetros que o INPE usou na célula, no dia. Zero: o valor veio do satélite e dos vizinhos."
+        data_tests: [not_null]
+
+  - name: int_grade_celulas_regiao
+    description: "As células que cobrem cada território e a área de cada uma dentro dele, nos quatro níveis."
+    data_tests:
+      - combinacao_unica:
+          arguments: {colunas: [nivel, regiao, id_celula]}
+    columns:
+      - name: nivel
+        description: "{{ doc('nivel_grade') }}"
+      - name: regiao
+        description: "{{ doc('regiao_grade') }}"
+        data_tests: [not_null]
+      - name: id_municipio
+        description: "{{ doc('id_municipio_grade') }}"
+      - name: id_celula
+        description: "Célula da grade do MERGE."
+      - name: area_km2
+        description: "Área do território dentro da célula, em km²."
+        data_tests:
+          - faixa_plausivel:
+              name: grade_area_nao_negativa
+              arguments: {min_valor: 0}
+
+  - name: int_grade_chuva_mensal_regiao
+    description: "A chuva do mês em cada território, com a marca de mês fechado."
+    data_tests:
+      - combinacao_unica:
+          arguments: {colunas: [nivel, regiao, mes]}
+
+  - name: grade_chuva_diaria_regiao
+    description: |
+      Uma linha por dia e território (município, microrregião, macrorregião e estado): quanto choveu, em média, sobre ele.
+
+      É uma **estimativa de satélite com pluviômetros**, e não uma medição no município. No ES, ela marca cerca de 20% a menos que as estações, ameniza os temporais e erra mais onde não há pluviômetro por perto (ADR 0010, revisão de 30/12/2026). Para o total num ponto ou para um recorde, use a estação.
+
+      - **Fonte:** MERGE, CPTEC/INPE (Rozante et al., 2010), agregada por este projeto. Licença: CC BY-SA 4.0.
+      - **Unidades:** mm; fração de 0 a 1.
+      - **Atualização:** diária. O INPE regrava dias antigos, e o valor pode mudar.
+    data_tests:
+      - combinacao_unica:
+          arguments: {colunas: [data, nivel, regiao]}
+    columns:
+      - name: data
+        description: "{{ doc('data_merge') }}"
+        data_tests: [not_null]
+      - name: nivel
+        description: "{{ doc('nivel_grade') }}"
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['município', 'microrregião', 'macrorregião', 'estado']}
+      - name: regiao
+        description: "{{ doc('regiao_grade') }}"
+        data_tests: [not_null]
+      - name: id_municipio
+        description: "{{ doc('id_municipio_grade') }}"
+      - name: chuva_mm
+        description: "Chuva média do dia sobre o território, em mm: média das células, com o peso da área de cada uma. É uma regra diferente da usada com as estações (ADR 0005)."
+        data_tests:
+          - not_null
+          - faixa_plausivel:
+              name: grade_chuva_diaria_extrema
+              arguments: {min_valor: 0, max_valor: 400}
+              config: {severity: warn}
+      - name: fracao_com_pluviometro
+        description: "{{ doc('fracao_com_pluviometro') }}"
+        data_tests:
+          - not_null
+          - faixa_plausivel:
+              name: grade_fracao_diaria_de_0_a_1
+              arguments: {min_valor: 0, max_valor: 1.000001}
+
+  - name: grade_climatologia_mensal_regiao
+    description: |
+      Uma linha por território e mês do calendário: o normal da grade, que é a média de **1998 a 2025**.
+
+      Não é a normal climatológica de 1991 a 2020, porque a série do MERGE começa em 1998. Compare com ela só a própria grade: as estações têm outra média, mais alta.
+
+      - **Fonte:** MERGE, CPTEC/INPE, agregada por este projeto. Licença: CC BY-SA 4.0.
+      - **Unidades:** mm; anos.
+      - **Atualização:** só muda quando o INPE regrava dias antigos.
+    data_tests:
+      - combinacao_unica:
+          arguments: {colunas: [nivel, regiao, mes_do_ano]}
+    columns:
+      - name: nivel
+        description: "{{ doc('nivel_grade') }}"
+      - name: regiao
+        description: "{{ doc('regiao_grade') }}"
+      - name: id_municipio
+        description: "{{ doc('id_municipio_grade') }}"
+      - name: mes_do_ano
+        description: "{{ doc('mes_do_ano') }}"
+      - name: chuva_media_mm
+        description: "Chuva média do mês, em mm."
+        data_tests:
+          - not_null
+          - faixa_plausivel:
+              name: grade_climatologia_plausivel
+              arguments: {min_valor: 0, max_valor: 600}
+      - name: desvio_padrao_mm
+        description: "Quanto o total do mês costuma variar de um ano para outro, em mm. Uma diferença menor que ele é comum."
+      - name: n_anos
+        description: "Anos usados na média: 28, na série completa."
+      - name: ano_inicio
+        description: "Primeiro ano usado."
+      - name: ano_fim
+        description: "Último ano usado."
+
+  - name: grade_anomalia_mensal_regiao
+    description: |
+      Uma linha por território e mês: quanto choveu e quanto isso fugiu do normal da grade (1998 a 2025).
+
+      **É a leitura mais segura da grade:** ela concorda com as estações sobre o mês ter ficado acima ou abaixo do normal em 88% dos meses (notebook 06). No mês em curso, `mes_fechado` é falso, a chuva é a acumulada até o último dia recebido, e a diferença fica nula.
+
+      - **Fonte:** MERGE, CPTEC/INPE, agregada por este projeto. Licença: CC BY-SA 4.0.
+      - **Unidades:** mm; razão (1 = normal); dias; fração de 0 a 1.
+      - **Atualização:** diária.
+    data_tests:
+      - combinacao_unica:
+          arguments: {colunas: [nivel, regiao, mes]}
+      - expressao_verdadeira:
+          name: grade_diferenca_so_em_mes_fechado
+          arguments: {expressao: "mes_fechado = (anomalia_mm is not null)"}
+    columns:
+      - name: nivel
+        description: "{{ doc('nivel_grade') }}"
+      - name: regiao
+        description: "{{ doc('regiao_grade') }}"
+      - name: id_municipio
+        description: "{{ doc('id_municipio_grade') }}"
+      - name: mes
+        description: "Mês, representado pelo dia 1. Soma os dias do MERGE: a chuva do último dia depois das 9h entra no mês seguinte."
+        data_tests: [not_null]
+      - name: ano
+        description: "Ano do mês."
+      - name: mes_do_ano
+        description: "{{ doc('mes_do_ano') }}"
+      - name: chuva_mm
+        description: "Chuva do mês, em mm. No mês em curso, a acumulada até o último dia recebido."
+        data_tests: [not_null]
+      - name: climatologia_mm
+        description: "Normal do mês inteiro, em mm: a média de 1998 a 2025."
+        data_tests: [not_null]
+      - name: anomalia_mm
+        description: "Chuva menos o normal, em mm. Nula no mês em curso."
+      - name: razao
+        description: "Chuva dividida pelo normal: 1 = normal, 0,8 = 20% abaixo. Nula no mês em curso. Para mostrar em porcentagem: `(razao - 1) * 100`."
+      - name: n_dias
+        description: "Dias do mês com dados."
+      - name: dias_do_mes
+        description: "Dias que o mês tem."
+      - name: mes_fechado
+        description: "Verdadeiro quando o último dia do mês já chegou e faltam no máximo 10% dos dias."
+        data_tests: [not_null]
+      - name: fracao_com_pluviometro
+        description: "Média, no mês, da fração diária. {{ doc('fracao_com_pluviometro') }}"
+
+unit_tests:
+  - name: chuva_do_territorio_e_media_pela_area
+    description: "Dois municípios de áreas diferentes: o maior pesa mais no estado, e a célula sem pluviômetro conta na fração."
+    model: grade_chuva_diaria_regiao
+    given:
+      - input: ref('stg_merge__diario')
+        rows:
+          - {data: 2026-12-18, id_celula: 1, chuva_mm: 10, n_pluviometros: 1}
+          - {data: 2026-12-18, id_celula: 2, chuva_mm: 20, n_pluviometros: 0}
+      - input: ref('int_grade_celulas_regiao')
+        rows:
+          - {nivel: município, regiao: Pequeno, id_municipio: 1, id_celula: 1, area_km2: 1}
+          - {nivel: município, regiao: Grande, id_municipio: 2, id_celula: 1, area_km2: 1}
+          - {nivel: município, regiao: Grande, id_municipio: 2, id_celula: 2, area_km2: 3}
+          - {nivel: estado, regiao: Espírito Santo, id_municipio: null, id_celula: 1, area_km2: 2}
+          - {nivel: estado, regiao: Espírito Santo, id_municipio: null, id_celula: 2, area_km2: 6}
+    expect:
+      rows:
+        - {data: 2026-12-18, nivel: município, regiao: Pequeno, id_municipio: 1, chuva_mm: 10, fracao_com_pluviometro: 1}
+        - {data: 2026-12-18, nivel: município, regiao: Grande, id_municipio: 2, chuva_mm: 17.5, fracao_com_pluviometro: 0.25}
+        - {data: 2026-12-18, nivel: estado, regiao: Espírito Santo, id_municipio: null, chuva_mm: 17.5, fracao_com_pluviometro: 0.25}

@@ -133,6 +133,10 @@ O projeto `chuva-es-lab` guarda e processa a chuva em grade ([ADR 0010](decisoes
 
 A cada execução, o GitHub emite um documento de identidade que diz qual é o repositório e o branch. O Google confere esse documento e devolve um acesso que vale por pouco tempo. Só são aceitos este repositório, identificado pelo número, e o branch `main`. Não há chave para vazar, e um PR não consegue entrar.
 
+### O dbt no BigQuery
+
+O destino `bigquery` do `dbt/profiles.yml` é usado só pelo GitHub Actions (`modelos-nuvem.yml`), com os pacotes do `requirements-dbt-nuvem.txt`. O teto de 2 GB por consulta (`maximum_bytes_billed`) está no próprio perfil. Para recalcular fora de hora, use o botão **Run workflow**, em Actions → Modelos da chuva em grade.
+
 ### O prazo do teste
 
 O teste gratuito termina por volta de **26/02/2027**. Sem o upgrade, o Google para os recursos e, depois de 30 dias, os apaga. A nuvem é reavaliada antes disso, na primeira semana de fevereiro ([ADR 0009](decisoes/0009-dbt-e-contrato-da-camada-final.md#revisão-25122026-a-nuvem-de-cada-uso)).

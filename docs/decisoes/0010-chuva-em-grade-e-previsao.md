@@ -145,3 +145,16 @@ A grade foi comparada com as 13 estações do INMET, de 2006 a 2026: 63.812 dias
 **Para que usar cada uma:** a grade, para comparar municípios e regiões com o normal e para lugares sem estação; a estação, para o total em mm num ponto, para temporais e para recordes.
 
 **Limites:** o INMET alimenta o MERGE, e o arquivo não diz que pluviômetro foi usado, então a comparação não é uma validação independente. O acerto nos municípios sem estação não foi medido. A diferença mistura o erro da grade com a escala, porque a estação mede um ponto, e a grade, um quadrado de 10 km.
+
+## Revisão (30/12/2026): os modelos da grade no BigQuery
+
+Decidido com o PO na #150: **o dbt roda no GitHub Actions**, depois de cada coleta do MERGE, com o acesso sem chave que já existe. Rodar no computador do projeto permitiria testar antes do merge, mas exigiria instalar e autenticar o Google Cloud nele e lembrar de rodar todo dia.
+
+- **Um projeto dbt, dois destinos.** No PostgreSQL rodam os modelos das estações; no BigQuery, os da grade. Cada destino liga só os seus, e o `dbt build` local não muda.
+- **O mesmo SQL nos dois bancos.** Como o acesso ao Google Cloud só vale na `main`, cada PR testa os modelos da grade no PostgreSQL, com dados de exemplo. O que só aparece no BigQuery de verdade é visto depois do merge, e a falha vira issue.
+- **Três tabelas**, nos quatro níveis (município, microrregião, macrorregião e estado): `grade_chuva_diaria_regiao`, `grade_climatologia_mensal_regiao` e `grade_anomalia_mensal_regiao`. O prefixo `grade_` evita misturá-las com as das estações, que têm outro dia, outra média e outro normal.
+- **Uma fórmula só:** a média das células pela área coberta, em todos os níveis.
+- **O grau de confiança vai junto.** `fracao_com_pluviometro` diz que parte do território teve pluviômetro usado pelo INPE no dia ou no mês.
+- **O mês em curso não tem diferença**, só a chuva acumulada: comparar meio mês com o normal do mês inteiro pareceria seca. O mês fecha quando o último dia chega e faltam no máximo 10% dos dias.
+- **Custo:** cada consulta que leria mais de 2 GB é recusada antes de rodar.
+- **Conferência:** com os novembros de 1998 a 2026, os modelos deram os números do [notebook 06](../../notebooks/06-merge-contra-estacoes.ipynb): 163,4 mm no estado, 9,2 mm abaixo do normal, e 43 municípios abaixo da média.

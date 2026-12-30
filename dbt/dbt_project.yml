@@ -1,4 +1,7 @@
-# Projeto dbt do banco ambiental_es (ADR 0009).
+# Projeto dbt do banco ambiental_es (ADR 0009), com dois destinos:
+#   dev      o PostgreSQL, com os modelos das estações
+#   bigquery o Google Cloud, com os modelos da chuva em grade (ADR 0010), rodado pelo GitHub Actions
+# Cada destino liga só os seus modelos. Para testar os da grade no PostgreSQL: --vars "{grade: true}"
 # Rode os comandos dentro desta pasta: o dbt usa o profiles.yml daqui.
 name: chuva_es
 version: "1.0.0"
@@ -8,8 +11,14 @@ model-paths: ["models"]
 docs-paths: ["models"]
 macro-paths: ["macros"]
 test-paths: ["tests"]
-seed-paths: ["seeds"]
+# data/reference guarda as tabelas versionadas do projeto; o BigQuery as recebe como seeds
+seed-paths: ["seeds", "../data/reference"]
 clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # O normal da grade (decisão do PO, ADR 0010, 30/12/2026)
+  grade_normal_inicio: 1998
+  grade_normal_fim: 2025
 
 flags:
   send_anonymous_usage_stats: false
@@ -18,6 +27,12 @@ flags:
 seeds:
   chuva_es:
     +schema: staging
+    valores_conferidos:
+      +enabled: "{{ target.type != 'bigquery' }}"
+    pesos_merge_municipio:
+      +enabled: "{{ var('grade', target.type == 'bigquery') }}"
+    regionalizacao_es:
+      +enabled: "{{ var('grade', target.type == 'bigquery') }}"
 
 models:
   chuva_es:
@@ -28,18 +43,53 @@ models:
     # Camada de entrada: uma view por fonte, só com nomes e tipos arrumados
     staging:
       +schema: staging
+      +enabled: "{{ target.type != 'bigquery' }}"
       +materialized: view
     # Etapas das regras (ADR 0004 a 0006); views, salvo a chuva mensal (ver o modelo)
     intermediate:
       +schema: intermediate
+      +enabled: "{{ target.type != 'bigquery' }}"
       +persist_docs: {relation: true, columns: true}
       +materialized: view
     # O contrato (ADR 0009, decisão 3): tabelas comuns, recriadas a cada dbt build.
     # O ANALYZE logo depois dá ao planejador as estatísticas de que ele precisa (ADR 0007, revisão de 12/12)
     marts:
       +schema: marts
+      +enabled: "{{ target.type != 'bigquery' }}"
       +access: public
       # grava as descrições no próprio banco (COMMENT ON), para quem consulta pelo psql ou pelo pgAdmin
       +persist_docs: {relation: true, columns: true}
       +materialized: table
       +post-hook: "analyze {{ this }}"
+    # A chuva em grade (ADR 0010): as mesmas camadas, ligadas no BigQuery
+    grade:
+      +enabled: "{{ var('grade', target.type == 'bigquery') }}"
+      staging:
+        +schema: staging
+        +materialized: view
+      intermediate:
+        +schema: intermediate
+        +materialized: view
+        +persist_docs: {relation: true, columns: true}
+      marts:
+        +schema: marts
+        +materialized: table
+        +access: public
+        +persist_docs: {relation: true, columns: true}
+
+data_tests:
+  chuva_es:
+    +enabled: "{{ target.type != 'bigquery' }}"
+    grade:
+      +enabled: "{{ var('grade', target.type == 'bigquery') }}"
+
+exposures:
+  chuva_es:
+    +enabled: "{{ target.type != 'bigquery' }}"
+
+sources:
+  chuva_es:
+    staging:
+      +enabled: "{{ target.type != 'bigquery' }}"
+    grade:
+      +enabled: "{{ var('grade', target.type == 'bigquery') }}"

@@ -4,7 +4,7 @@
 # (no Windows, %APPDATA%\postgresql\pgpass.conf), o mesmo arquivo que o QGIS usa.
 # Para usar o banco de teste: $env:PGDATABASE = "ambiental_es_teste"
 chuva_es:
-  target: dev
+  target: "{{ env_var('DBT_TARGET', 'dev') }}"
   outputs:
     dev:
       type: postgres
@@ -14,4 +14,17 @@ chuva_es:
       password: "{{ env_var('PGPASSWORD', '') }}"
       dbname: "{{ env_var('PGDATABASE', 'ambiental_es') }}"
       schema: staging
+      threads: 4
+    # O Google Cloud, usado só pelo GitHub Actions, sem chave: a identidade vem do google-github-actions/auth.
+    # Cada consulta que leria mais de 2 GB é recusada antes de rodar; a cota diária do projeto não é
+    # ajustável no teste gratuito (ADR 0010).
+    bigquery:
+      type: bigquery
+      method: oauth
+      project: chuva-es-lab
+      dataset: staging
+      location: us-central1
+      maximum_bytes_billed: 2000000000
+      job_execution_timeout_seconds: 300
+      job_retries: 1
       threads: 4

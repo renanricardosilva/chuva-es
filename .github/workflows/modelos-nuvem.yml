@@ -1,0 +1,68 @@
+name: Modelos da chuva em grade
+
+# Depois de cada coleta do MERGE (e quando os modelos mudam na main), recalcula no BigQuery a chuva por
+# município e região e testa o resultado (ADR 0010, #150). Entra no Google Cloud sem chave.
+# Nos PRs, os mesmos modelos são testados no PostgreSQL, com dados de exemplo, pelo catalogo.yml.
+
+on:
+  workflow_run:
+    workflows: ["Coleta do MERGE"]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths: ["dbt/**", "data/reference/*.csv", "requirements-dbt-nuvem.txt", ".github/workflows/modelos-nuvem.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: modelos-nuvem
+  cancel-in-progress: false
+
+jobs:
+  construir:
+    # O workflow_run também dispara quando a coleta falha ou é a de um PR: nesses casos, não há o que recalcular
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write  # identidade para entrar no Google Cloud sem chave
+      issues: write    # aviso de falha
+    env:
+      DBT_TARGET: bigquery
+    defaults:
+      run:
+        working-directory: dbt
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements-dbt-nuvem.txt
+      - run: pip install -q -r ../requirements-dbt-nuvem.txt
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77  # v3.1.0
+        with:
+          project_id: chuva-es-lab
+          workload_identity_provider: projects/487068198128/locations/global/workloadIdentityPools/github/providers/chuva-es
+          service_account: github-coleta@chuva-es-lab.iam.gserviceaccount.com
+      - name: Construir e testar os modelos
+        run: dbt build
+      - name: Conferir se a série está em dia
+        run: dbt source freshness
+      - name: Mostrar os últimos dias e meses do estado
+        run: |
+          dbt show --limit 7 --inline "select data, round(chuva_mm, 2) as chuva_mm, round(fracao_com_pluviometro, 2) as com_pluviometro from {{ ref('grade_chuva_diaria_regiao') }} where nivel = 'estado' order by data desc"
+          dbt show --limit 6 --inline "select mes, mes_fechado, round(chuva_mm, 1) as chuva_mm, round(climatologia_mm, 1) as normal_mm, round(anomalia_mm, 1) as diferenca_mm from {{ ref('grade_anomalia_mensal_regiao') }} where nivel = 'estado' order by mes desc"
+      - name: Avisar a falha
+        if: failure()
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/avisar_falha.sh "atualização dos modelos da grade"
