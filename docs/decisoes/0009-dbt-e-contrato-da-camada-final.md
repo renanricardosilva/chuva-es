@@ -47,6 +47,9 @@ A camada final é materializada como **tabela comum**, recriada a cada `dbt buil
 | `climograma_mensal_regiao` *(desde 26/12/2026)* | nível × região × mês do calendário | chuva e temperatura médias, mês seco, número de estações e de anos | mensal |
 | `anomalia_mensal_estacao` | estação × mês | chuva, média da estação, razão | mensal |
 | `anomalia_mensal_regiao` | nível × região × mês | chuva, média, razão, acumulado do ano e anomalia do acumulado | mensal |
+| `grade_chuva_diaria_regiao` *(desde 30/12/2026)* | nível × região × dia | chuva em grade (mm), fração da área com pluviômetro | diária, quando a carga é rodada |
+| `grade_climatologia_mensal_regiao` *(desde 30/12/2026)* | nível × região × mês do calendário | normal da grade, de 1998 a 2025 (mm), variação típica entre anos | diária, quando a carga é rodada |
+| `grade_anomalia_mensal_regiao` *(desde 30/12/2026)* | nível × região × mês | chuva em grade, normal, diferença em mm e em razão, mês fechado | diária, quando a carga é rodada |
 
 Regras do contrato:
 
@@ -104,3 +107,7 @@ O checklist do que já está pronto para o primeiro produto está em [prontidao-
 ## Revisão (26/12/2026): o climograma entra no contrato
 
 A tabela `climograma_mensal_regiao` (#127) é a sexta do contrato, com a chuva e a temperatura médias de cada mês. Tabela nova é compatível: a versão continua a 1, e nenhum consumidor precisa mudar. Ela ficou separada da `climatologia_mensal_regiao` para não alterar a tabela que o painel lê. As regras da temperatura estão na [revisão de 26/12/2026 da ADR 0004](0004-convencoes-de-agregacao.md#revisão-26122026-a-temperatura-e-o-climograma).
+
+## Revisão (30/12/2026): a chuva em grade entra no contrato
+
+As três tabelas `grade_*` (#150) trazem a chuva por município, com um nível a mais que as outras: `município`. Tabela nova é compatível, e a versão continua a 1. Elas têm outra origem: são calculadas e testadas no BigQuery e chegam prontas pelo `etl/load_grid.py`, e não pelo `dbt build` local. A carga confere de novo a chave, os territórios e os valores antes de trocar o conteúdo. O caminho está na [ADR 0010](0010-chuva-em-grade-e-previsao.md#revisão-30122026-os-modelos-da-grade-no-bigquery).

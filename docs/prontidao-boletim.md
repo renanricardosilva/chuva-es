@@ -7,6 +7,7 @@ O que o banco já entrega a um produto automatizado, o que falta e o que o bolet
 | Item | Situação | Onde |
 |---|---|---|
 | Contrato: 6 tabelas com forma estável | pronto | [ADR 0009](decisoes/0009-dbt-e-contrato-da-camada-final.md) |
+| Chuva diária por município e região, em grade (30/12/2026) | pronto: 3 tabelas `grade_*`, com `python -m etl.load_grid` | [ADR 0010](decisoes/0010-chuva-em-grade-e-previsao.md) |
 | Testes automáticos, que barram o dado errado antes do contrato | pronto | #119 |
 | Catálogo com dicionário e linhagem | pronto | [catálogo](https://renanricardosilva.github.io/chuva-es/) |
 | Registro de cada carga | pronto | [CHANGELOG dos dados](dados/CHANGELOG.md) |

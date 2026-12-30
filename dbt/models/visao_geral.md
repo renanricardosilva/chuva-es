@@ -7,7 +7,7 @@ O projeto está no [GitHub](https://github.com/renanricardosilva/chuva-es). As d
 
 ## Por onde começar
 
-**Quer usar os dados?** Leia só o esquema `marts`, no menu à esquerda (Projects → chuva_es → models → marts). É o contrato: 6 tabelas com forma estável.
+**Quer usar os dados?** Leia só o esquema `marts`, no menu à esquerda (Projects → chuva_es → models → marts). É o contrato: 9 tabelas com forma estável, 6 das estações, listadas aqui, e 3 da grade, logo abaixo.
 
 | Tabela | Responde a |
 |---|---|
@@ -18,7 +18,7 @@ O projeto está no [GitHub](https://github.com/renanricardosilva/chuva-es). As d
 | `anomalia_mensal_estacao` | quanto cada mês fugiu do normal, por estação |
 | `anomalia_mensal_regiao` | quanto cada mês e cada ano fugiram do normal, por região e no estado |
 
-**Quer a chuva por município?** As tabelas `grade_*` (models → grade → marts) trazem a chuva diária, o normal e a diferença nos 78 municípios, nas regiões e no estado, estimados pela grade do MERGE (CPTEC/INPE). Hoje elas existem só no Google Cloud, de onde nenhum produto lê; a entrada delas no contrato do PostgreSQL é a próxima etapa.
+**Quer a chuva por município?** As tabelas `grade_*` (models → grade → marts) trazem a chuva diária, o normal e a diferença nos 78 municípios, nas regiões e no estado, estimados pela grade do MERGE (CPTEC/INPE). São calculadas no Google Cloud, publicadas todo dia como [dados abertos](https://github.com/renanricardosilva/chuva-es/releases/tag/dados-grade) e carregadas no contrato do PostgreSQL pelo `etl/load_grid.py`.
 
 | Tabela | Responde a |
 |---|---|
