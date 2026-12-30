@@ -19,6 +19,8 @@ vars:
   # O normal da grade (decisão do PO, ADR 0010, 30/12/2026)
   grade_normal_inicio: 1998
   grade_normal_fim: 2025
+  # Dia com chuva: 1 mm ou mais, o limite dos índices ETCCDI
+  grade_dia_com_chuva_mm: 1
 
 flags:
   send_anonymous_usage_stats: false

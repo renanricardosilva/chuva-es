@@ -166,3 +166,13 @@ Decidido com o PO na #150: **o dbt roda no GitHub Actions**, depois de cada cole
 - **Só o que passou nos testes é publicado.** Se um teste falha, ficam no ar os arquivos do dia anterior, e uma issue é aberta.
 - **O histórico não é guardado:** cada dia substitui o anterior. O que o INPE regravou fica registrado no manifesto da coleta.
 - **Os números saem com 3 casas decimais.**
+
+## Revisão (30/12/2026): dias com chuva
+
+Ideia do PO na #167: o mesmo total pode cair em poucos dias ou se espalhar pelo mês. A tabela mensal ganha `dias_com_chuva`, `dias_com_chuva_normal` e `maior_chuva_dia_mm`. Coluna nova é compatível, e o contrato continua na versão 1.
+
+- **Dia com chuva:** 1 mm ou mais, em média, sobre o município. É o limite dos índices ETCCDI, já usado na [ADR 0008](0008-analise-el-nino-la-nina.md).
+- **Na região e no estado, a média dos municípios pela área.** A alternativa era contar os dias em que a média da região passou de 1 mm. Ela infla com o tamanho do território, porque sempre chove em algum canto: o estado teria 12,0 dias por mês, contra 8,7 na média dos municípios. Por isso o número da região pode ser quebrado, como 16,9.
+- **Comparação com as estações:** nos mesmos dias, em 12 municípios com estação, a grade conta 8,7 dias por mês no município, e a estação, 8,4 (correlação mensal de 0,89, com diferença média de 1,6 dia). A contagem é boa; a grade continua amenizando a chuva forte, e por isso não há coluna de dias de temporal.
+- **`maior_chuva_dia_mm` é a média do território**, e não o maior valor num ponto dele.
+- **Novembro de 2026:** no estado, 16,9 dias com chuva, contra 13,8 do normal, com o total 5% abaixo da média. Em Vitória, 18 dias contra 12,1, com o total igual ao normal. Em 64 dos 78 municípios choveu em mais dias que o normal, e em 36 deles o total ficou abaixo.

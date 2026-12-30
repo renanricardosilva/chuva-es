@@ -7,6 +7,7 @@ Quanto choveu em cada dia e em cada mês, desde 1998, nos 78 municípios, nas mi
 - **É uma estimativa, e não uma medição no município.** Os valores vêm do MERGE, do CPTEC/INPE, que combina satélite e pluviômetros numa grade de 10 km.
 - **Ela marca menos chuva que as estações:** cerca de 20% a menos em média, nas 13 estações do INMET no estado, de 2006 a 2026. A chuva forte é amenizada, e pode ter sido mais forte do que o número mostra.
 - **O uso mais seguro é a comparação com o normal.** A grade concorda com as estações sobre o mês ter ficado acima ou abaixo da média em 88% dos meses. Para o total num ponto ou para um recorde, use uma estação.
+- **Olhe o total e os dias com chuva juntos.** Um mês pode ter pouca chuva no total e chover em muitos dias, ou o contrário.
 - **Onde `fracao_com_pluviometro` é baixa, confie menos:** o valor veio quase todo do satélite.
 - **O dia vai das 10h da véspera às 9h da data**, no horário de Vitória. Não é o dia civil.
 - **Os números podem mudar:** o INPE regrava dias antigos.
@@ -32,6 +33,9 @@ CSV em UTF-8, com vírgula entre as colunas e ponto nos decimais. **Filtre sempr
 | `climatologia_mm`, `chuva_media_mm` | normal do mês, em mm |
 | `desvio_padrao_mm` | quanto o mês costuma variar de um ano para outro, em mm |
 | `anomalia_mm`, `razao` | chuva menos o normal; chuva dividida pelo normal. Vazias no mês em curso |
+| `dias_com_chuva` | dias com 1 mm ou mais. Nas regiões e no estado, média dos municípios pela área |
+| `dias_com_chuva_normal`, `dias_com_chuva_medio` | normal de dias com chuva no mês, média de 1998 a 2025 |
+| `maior_chuva_dia_mm` | chuva do dia mais chuvoso, na média do território, em mm |
 | `n_dias`, `dias_do_mes`, `mes_fechado` | dias com dados, dias do mês e se o mês já terminou |
 | `fracao_com_pluviometro` | parte da área com pluviômetro usado pelo INPE, de 0 a 1 |
 

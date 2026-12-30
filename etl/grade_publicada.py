@@ -19,7 +19,7 @@ TABLES = {
     'grade_climatologia_mensal_regiao': {
         'arquivo': 'grade_climatologia_mensal_regiao.csv',
         'colunas': ['nivel', 'regiao', 'id_municipio', 'mes_do_ano', 'chuva_media_mm', 'desvio_padrao_mm',
-                    'n_anos', 'ano_inicio', 'ano_fim'],
+                    'n_anos', 'ano_inicio', 'ano_fim', 'dias_com_chuva_medio'],
         'chave': ['nivel', 'regiao', 'mes_do_ano'],
         'valor': 'chuva_media_mm',
         'periodo': None,
@@ -27,7 +27,8 @@ TABLES = {
     'grade_anomalia_mensal_regiao': {
         'arquivo': 'grade_anomalia_mensal_regiao.csv',
         'colunas': ['nivel', 'regiao', 'id_municipio', 'mes', 'ano', 'mes_do_ano', 'chuva_mm', 'climatologia_mm',
-                    'anomalia_mm', 'razao', 'n_dias', 'dias_do_mes', 'mes_fechado', 'fracao_com_pluviometro'],
+                    'anomalia_mm', 'razao', 'n_dias', 'dias_do_mes', 'mes_fechado', 'fracao_com_pluviometro',
+                    'dias_com_chuva', 'dias_com_chuva_normal', 'maior_chuva_dia_mm'],
         'chave': ['nivel', 'regiao', 'mes'],
         'valor': 'chuva_mm',
         'periodo': 'mes',
