@@ -116,3 +116,32 @@ Decidido com o PO na #148:
 - **É uma regra diferente da usada com as estações.** Na [ADR 0005](0005-media-estadual.md), as quatro macrorregiões pesam o mesmo, porque 13 estações não sustentam uma média pela área, e ela já previa a mudança com dados de satélite. A regra das estações não muda. Em 15/11/2026, a diferença foi de 2,9 mm (pela área) para 3,4 mm (média das macrorregiões), porque choveu mais na Metropolitana, a menor das quatro. Onde os dois números aparecerem, cada um diz a sua regra.
 - **Limite no litoral:** a célula da costa mistura terra e mar, e o valor dela é usado inteiro. Nos municípios pequenos, poucas células decidem o resultado: Piúma tem 3, e uma delas pesa 74%.
 - **Conferência à mão:** Piúma, em 18/12/2026: 15,875 × 0,2035 + 15,625 × 0,7442 + 11,5 × 0,0523 = 15,46 mm.
+
+## Revisão (30/12/2026): quanto confiar na grade
+
+A grade foi comparada com as 13 estações do INMET, de 2006 a 2026: 63.812 dias e 1.918 meses, sempre com os mesmos dias dos dois lados ([notebook 06](../../notebooks/06-merge-contra-estacoes.ipynb), #149).
+
+![À esquerda, a chuva do mês na grade contra a da estação, com a grade 20% abaixo em média; à direita, a correlação diária cai de 0,92 com pluviômetro na célula para 0,76 sem nenhum por perto](../img/merge-contra-estacoes.png)
+
+| O que se mediu | Resultado |
+|---|---|
+| Janela do dia (13h UTC da véspera a 12h UTC da data) | confirmada: correlação de 0,89, contra 0,51 no dia do calendário |
+| Total de chuva | a grade marca 20% a menos, em média; sempre para menos, de 12% a 27% conforme a estação e de 8% a 33% conforme o ano |
+| Período do ano (dias) | 16% a menos de outubro a março; 28% a menos de abril a setembro |
+| Volume do mês | quase não muda: de 24% a menos nos meses mais secos a 17% nos mais chuvosos |
+| Chuva forte no dia | amenizada: dos dias com 50 mm ou mais na estação, a grade passa de 50 mm em 48% |
+| Dia com chuva (1 mm ou mais) | acha 86% deles; 11% dos dias chuvosos da grade foram secos na estação |
+| Mês acima ou abaixo do normal | concorda com a estação em 88% dos meses |
+| Sem pluviômetro por perto | correlação de 0,76 e 46% a menos de chuva (3.921 dias, quase todos de Linhares e Presidente Kennedy) |
+
+**Novembro de 2026.** Pela grade, choveram 163 mm no estado, 9 mm (5%) abaixo da média de 1998 a 2025. É um mês comum: a variação típica entre anos é de 77 mm, e com a média de 2007 a 2025 o sinal até se inverte (+3 mm). As estações deram 14% acima porque só 7 tinham dados suficientes. Nesses mesmos 7 pontos, e com a mesma regra, a grade dá 8% acima. Marilândia sozinha representou a Central: lá choveu 71% acima da média, e na região inteira, 9% abaixo.
+
+**Decisões do PO:**
+
+1. **O valor do INPE é publicado sem correção**, com o erro ao lado, e o destaque é a diferença em % do normal. Uma correção única erraria em quase todo lugar, porque o desvio muda com a estação e com o ano.
+2. **O normal da grade é a média de 1998 a 2025**, todos os anos completos. Não é a normal climatológica de 1991 a 2020, e todo número diz o período. Vale também para o mapa da primavera (#152), que previa 1998 a 2020.
+3. **Para a gestão, a classe da chuva importa mais que o milímetro.** Quando a grade for usada em classes no dia, ela leva o aviso de que a chuva pode ter sido mais forte, e a estação, onde houver, é a referência. As classes serão revistas com o retorno de quem lê.
+
+**Para que usar cada uma:** a grade, para comparar municípios e regiões com o normal e para lugares sem estação; a estação, para o total em mm num ponto, para temporais e para recordes.
+
+**Limites:** o INMET alimenta o MERGE, e o arquivo não diz que pluviômetro foi usado, então a comparação não é uma validação independente. O acerto nos municípios sem estação não foi medido. A diferença mistura o erro da grade com a escala, porque a estação mede um ponto, e a grade, um quadrado de 10 km.

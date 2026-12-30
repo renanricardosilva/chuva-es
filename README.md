@@ -228,6 +228,19 @@ As secas e as chuvas intensas no ES acompanham o El Niño e a La Niña? A análi
 
 O método está na [revisão da ADR 0004](docs/decisoes/0004-convencoes-de-agregacao.md#revisão-26122026-a-temperatura-e-o-climograma), e a análise, no [notebook 05](notebooks/05-climograma.ipynb).
 
+## Quanto confiar na chuva em grade
+
+![À esquerda, a chuva do mês na grade contra a da estação, com a grade 20% abaixo em média; à direita, a correlação diária cai de 0,92 com pluviômetro na célula para 0,76 sem nenhum por perto](docs/img/merge-contra-estacoes.png)
+
+*Cada ponto é um mês em uma das 13 estações do INMET, de 2006 a 2026, comparado com a célula de 10 km do MERGE (CPTEC/INPE) em que ela está.*
+
+- **A grade acompanha as estações, mas marca menos chuva:** 20% a menos em média, de 12% a 27% conforme a estação.
+- **Ela diz bem se o mês foi mais ou menos chuvoso que o normal:** concorda com a estação em 88% dos meses.
+- **Ela ameniza os temporais:** dos dias com 50 mm ou mais na estação, passa de 50 mm em menos da metade.
+- **Sem pluviômetro por perto, confie menos:** a correlação diária cai de 0,92 para 0,76.
+
+Por isso, a grade serve para comparar municípios e regiões com o normal, e a estação, para o total num ponto e para os recordes. A comparação não é independente, porque o INMET alimenta o MERGE. O método e os limites estão no [notebook 06](notebooks/06-merge-contra-estacoes.ipynb), e as decisões, na [ADR 0010](docs/decisoes/0010-chuva-em-grade-e-previsao.md#revisão-30122026-quanto-confiar-na-grade).
+
 ## Fonte dos dados
 
 - [INMET — dados históricos das estações automáticas](https://portal.inmet.gov.br/dadoshistoricos)
@@ -259,6 +272,7 @@ O método está na [revisão da ADR 0004](docs/decisoes/0004-convencoes-de-agreg
 - **Destaques:**
   - [painel no Power BI](powerbi/) (prints no topo): chuva média de cada mês, meses mais chuvosos e mais secos e comparação entre as regiões, na página 1; chuva de cada ano contra a média, com a anomalia em destaque, na página 2;
   - [camada final com o dbt](#camada-final-com-o-dbt): 23 modelos e 82 testes, um contrato de 6 tabelas para os produtos que leem o banco e o [catálogo com a linhagem](https://renanricardosilva.github.io/chuva-es/);
+  - [quanto confiar na chuva em grade](#quanto-confiar-na-chuva-em-grade): o MERGE, do CPTEC/INPE, contra as 13 estações do INMET, em 20 anos ([notebook 06](notebooks/06-merge-contra-estacoes.ipynb));
   - [climograma](#a-chuva-e-a-temperatura-ao-longo-do-ano): chuva e temperatura de cada mês e os meses secos, no estado e nas macrorregiões ([notebook 05](notebooks/05-climograma.ipynb));
   - [a chuva e o El Niño e a La Niña](#a-chuva-e-o-el-niño-e-a-la-niña): sinal coerente de primaveras e verões mais secos com El Niño, mas estatisticamente frágil em 20 anos ([notebook 03](notebooks/03-secas-chuvas-intensas-enso.ipynb), [ADR 0008](docs/decisoes/0008-analise-el-nino-la-nina.md));
   - [mapas no QGIS](#mapas-no-qgis): a rede de estações, a chuva média anual e a anomalia de 2015, com o mapa da anomalia parametrizado pelo ano;

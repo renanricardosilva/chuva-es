@@ -51,6 +51,17 @@ As medições horárias de chuva e temperatura vêm dos CSVs do portal de dados 
   5. atualize o painel no Power BI. Se ele não achar uma tabela nova de `marts` ("A chave não correspondia a nenhuma linha na tabela"), a lista de tabelas está guardada: no Power Query, use *Atualizar Visualização → Atualizar Tudo*;
   6. confira os números de referência antes e depois (consultas do `sql/validacao.sql`), atualize os que estão no README e acrescente a carga ao [CHANGELOG dos dados](../../docs/dados/CHANGELOG.md).
 
+## MERGE nas estações e em novembro (não versionados)
+
+O [notebook 06](../../notebooks/06-merge-contra-estacoes.ipynb) lê dois resultados de consultas no BigQuery, em `data/raw/merge/`:
+
+| Arquivo | Consulta | Linhas (30/12/2026) |
+|---|---|---|
+| `merge_nas_estacoes.csv` | [`sql/bigquery/merge_nas_estacoes.sql`](../../sql/bigquery/merge_nas_estacoes.sql) | 103.516 |
+| `merge_novembros.csv` | [`sql/bigquery/merge_novembros.sql`](../../sql/bigquery/merge_novembros.sql) | 27.550 |
+
+As consultas leem o projeto privado `chuva-es-lab`. Quem não tem acesso a ele monta antes a tabela `merge_diario`, com `etl/coleta_merge.py`. Os números podem mudar um pouco se o INPE regravar dias antigos.
+
 ## Malha municipal do IBGE (não versionada)
 
 As geometrias dos municípios vêm de `data/raw/ibge/ES_Municipios_2025.shp`, lido por `etl/load_municipalities.py`. Por ser dado bruto, o arquivo não fica no repositório. Para reproduzir a carga:
