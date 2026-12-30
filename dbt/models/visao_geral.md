@@ -18,6 +18,14 @@ O projeto está no [GitHub](https://github.com/renanricardosilva/chuva-es). As d
 | `anomalia_mensal_estacao` | quanto cada mês fugiu do normal, por estação |
 | `anomalia_mensal_regiao` | quanto cada mês e cada ano fugiram do normal, por região e no estado |
 
+**Quer a chuva por município?** As tabelas `grade_*` (models → grade → marts) trazem a chuva diária, o normal e a diferença nos 78 municípios, nas regiões e no estado, estimados pela grade do MERGE (CPTEC/INPE). Hoje elas existem só no Google Cloud, de onde nenhum produto lê; a entrada delas no contrato do PostgreSQL é a próxima etapa.
+
+| Tabela | Responde a |
+|---|---|
+| `grade_chuva_diaria_regiao` | quanto choveu em cada dia sobre cada município e região |
+| `grade_climatologia_mensal_regiao` | quanto costuma chover em cada mês (média de 1998 a 2025) |
+| `grade_anomalia_mensal_regiao` | quanto cada mês fugiu do normal da grade |
+
 **Quer saber de onde um número veio?** Abra a tabela e clique no botão verde do canto inferior direito para ver a **linhagem**.
 
 ## As camadas
@@ -29,6 +37,7 @@ O projeto está no [GitHub](https://github.com/renanricardosilva/chuva-es). As d
 
 ## Antes de usar
 
+- A grade e as estações são chuvas diferentes, com dias, regras de média e normais próprios. Não misture as tabelas `grade_*` com as outras: a grade marca cerca de 20% a menos (ADR 0010).
 - A rede é pequena: 13 estações do INMET na série, 11 delas com dados de 2026, e há microrregiões sem nenhuma.
 - A climatologia usa os anos disponíveis de cada estação (de 2006 em diante, mínimo de 5), e não a normal oficial de 30 anos.
 - O painel do Power BI lê o contrato e aparece na linhagem, em Exposures. Os mapas do QGIS ainda leem as views antigas (`vw_*`), que dão os mesmos resultados e ficam fora deste catálogo.

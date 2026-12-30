@@ -37,3 +37,23 @@ Nível territorial da linha: `estado`, `macrorregião` ou `microrregião`. **Fil
 {% docs regiao %}
 Nome da região no nível indicado. No nível `estado`, é sempre `Espírito Santo`. As regiões são as de planejamento da Lei Estadual 9.768/2011.
 {% enddocs %}
+
+{% docs data_merge %}
+Dia do MERGE: a chuva das 10h da véspera às 9h desta data, no horário de Vitória. **Não é o dia civil** usado nas tabelas das estações (ADR 0010).
+{% enddocs %}
+
+{% docs nivel_grade %}
+Nível territorial da linha: `município`, `microrregião`, `macrorregião` ou `estado`. **Filtre sempre por um nível**: somar ou tirar média de níveis diferentes conta a mesma chuva mais de uma vez.
+{% enddocs %}
+
+{% docs regiao_grade %}
+Nome do território no nível indicado. No nível `estado`, é sempre `Espírito Santo`. As ilhas oceânicas ficam de fora.
+{% enddocs %}
+
+{% docs id_municipio_grade %}
+Código IBGE do município, com 7 dígitos. Nulo nos outros níveis.
+{% enddocs %}
+
+{% docs fracao_com_pluviometro %}
+Fração da área do território cuja célula teve ao menos um pluviômetro usado pelo INPE, de 0 a 1. Perto de 0, o valor veio quase todo do satélite e merece menos confiança.
+{% enddocs %}

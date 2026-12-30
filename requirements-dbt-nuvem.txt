@@ -1,0 +1,4 @@
+# dbt no BigQuery, só para o GitHub Actions (ADR 0010). O computador do projeto usa o requirements.txt,
+# com o dbt-postgres. A versão do dbt-core é a mesma nos dois.
+dbt-core==1.12.8
+dbt-bigquery==1.12.5

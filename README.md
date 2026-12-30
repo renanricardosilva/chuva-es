@@ -178,6 +178,15 @@ O `dbt debug` confere a conexão; o `dbt build` cria os modelos e roda os testes
 
 Em construção (Sprint 9). Todo dia, um [workflow do GitHub Actions](.github/workflows/coleta-merge.yml) busca no servidor do INPE a chuva em grade de 10 km, recorta o ES e guarda a série no Google Cloud, sem chave de acesso. Ele também detecta os dias que o INPE regravou. As fontes, as licenças e os limites estão na [ADR 0010](docs/decisoes/0010-chuva-em-grade-e-previsao.md).
 
+Depois de cada coleta, um segundo [workflow](.github/workflows/modelos-nuvem.yml) roda o dbt no BigQuery e transforma as células em três tabelas por município, microrregião, macrorregião e estado, com testes: a chuva de cada dia, o normal de cada mês (média de 1998 a 2025) e a diferença. É o mesmo projeto da pasta `dbt/`: os modelos da grade ficam em `dbt/models/grade/` e só ligam no destino `bigquery`, então o `dbt build` do seu computador não muda. Para testá-los no PostgreSQL, com dados de exemplo, num banco descartável:
+
+```
+psql -U postgres -d ambiental_es_teste -f dbt/exemplo/merge_diario.sql
+cd dbt
+$env:PGDATABASE = "ambiental_es_teste"
+dbt build --vars "{grade: true}" --select "+path:models/grade" "path:tests/grade"
+```
+
 Outro [workflow](.github/workflows/coleta-ecmwf.yml) guarda, todo dia, a previsão de chuva do ECMWF para os 14 dias seguintes, com as probabilidades calculadas pelo próprio centro. O projeto não faz previsão própria.
 
 Para testar no computador, sem a nuvem: os três primeiros dias do mês atual do MERGE e uma rodada de previsão.

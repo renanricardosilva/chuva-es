@@ -2,14 +2,15 @@ name: Catálogo de dados
 
 # Em todo PR que mexe no banco ou no dbt: cria o banco vazio, constrói os modelos e gera o catálogo.
 # Na main: além disso, publica o catálogo no GitHub Pages.
-# O banco é descartável e não tem dados: o catálogo descreve a estrutura, não o conteúdo.
+# O banco é descartável: vazio nas estações e com dados de exemplo, inventados, na grade. O catálogo
+# descreve a estrutura, não o conteúdo.
 
 on:
   push:
     branches: [main]
-    paths: ["dbt/**", "sql/01_criar_tabelas.sql", "sql/02_variaveis.sql", "requirements.txt", ".github/workflows/catalogo.yml"]
+    paths: ["dbt/**", "sql/01_criar_tabelas.sql", "sql/02_variaveis.sql", "data/reference/*.csv", "requirements.txt", ".github/workflows/catalogo.yml"]
   pull_request:
-    paths: ["dbt/**", "sql/01_criar_tabelas.sql", "sql/02_variaveis.sql", "requirements.txt", ".github/workflows/catalogo.yml"]
+    paths: ["dbt/**", "sql/01_criar_tabelas.sql", "sql/02_variaveis.sql", "data/reference/*.csv", "requirements.txt", ".github/workflows/catalogo.yml"]
   workflow_dispatch:
 
 permissions:
@@ -49,6 +50,9 @@ jobs:
           psql -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS postgis"
           psql -v ON_ERROR_STOP=1 -f sql/01_criar_tabelas.sql -f sql/02_variaveis.sql
 
+      - name: Criar a grade de exemplo
+        run: psql -q -v ON_ERROR_STOP=1 -f dbt/exemplo/merge_diario.sql
+
       - name: Preparar o Python
         uses: actions/setup-python@v7
         with:
@@ -60,12 +64,14 @@ jobs:
 
       - name: Construir e testar os modelos
         working-directory: dbt
-        run: dbt build
+        run: |
+          dbt build  # como no computador do projeto, sem a grade
+          dbt build --vars '{grade: true}'
 
       - name: Gerar o catálogo
         working-directory: dbt
         run: |
-          dbt docs generate --static
+          dbt docs generate --static --vars '{grade: true}'
           mkdir -p ../site
           cp target/static_index.html ../site/index.html
 
