@@ -154,6 +154,13 @@ models:
         description: "Primeiro ano usado."
       - name: ano_fim
         description: "Último ano usado."
+      - name: dias_com_chuva_medio
+        description: "Média de dias com chuva no mês, de 1998 a 2025. {{ doc('dias_com_chuva') }}"
+        data_tests:
+          - not_null
+          - faixa_plausivel:
+              name: grade_dias_com_chuva_medio_de_0_a_31
+              arguments: {min_valor: 0, max_valor: 31.000001}
 
   - name: grade_anomalia_mensal_regiao
     description: |
@@ -170,6 +177,12 @@ models:
       - expressao_verdadeira:
           name: grade_diferenca_so_em_mes_fechado
           arguments: {expressao: "mes_fechado = (anomalia_mm is not null)"}
+      - expressao_verdadeira:
+          name: grade_dias_com_chuva_dentro_do_mes
+          arguments: {expressao: "dias_com_chuva >= 0 and dias_com_chuva <= n_dias + 0.000001"}
+      - expressao_verdadeira:
+          name: grade_maior_dia_nao_passa_do_mes
+          arguments: {expressao: "maior_chuva_dia_mm <= chuva_mm + 0.000001"}
     columns:
       - name: nivel
         description: "{{ doc('nivel_grade') }}"
@@ -203,8 +216,52 @@ models:
         data_tests: [not_null]
       - name: fracao_com_pluviometro
         description: "Média, no mês, da fração diária. {{ doc('fracao_com_pluviometro') }}"
+      - name: dias_com_chuva
+        description: "{{ doc('dias_com_chuva') }} No mês em curso, conta até o último dia recebido."
+        data_tests: [not_null]
+      - name: dias_com_chuva_normal
+        description: "Normal de dias com chuva no mês inteiro: a média de 1998 a 2025."
+        data_tests: [not_null]
+      - name: maior_chuva_dia_mm
+        description: "Chuva do dia mais chuvoso do mês, em mm, na média do território. A grade ameniza os temporais, e quanto maior o território, mais: num ponto dele, pode ter chovido bem mais."
+        data_tests: [not_null]
+
+  - name: int_grade_dias_com_chuva
+    description: "Dias com chuva em cada mês. {{ doc('dias_com_chuva') }}"
+    data_tests:
+      - combinacao_unica:
+          arguments: {colunas: [nivel, regiao, mes]}
 
 unit_tests:
+  - name: dias_com_chuva_da_regiao_e_media_dos_municipios
+    description: "Um município com 2 dias e outro, três vezes maior, com 1: a região tem 1,25, e não 3. 0,9 mm não conta; 1 mm conta."
+    model: int_grade_dias_com_chuva
+    given:
+      - input: ref('pesos_merge_municipio')
+        rows:
+          - {cd_municipio: 1, id_celula: 1, area_km2: 1}
+          - {cd_municipio: 2, id_celula: 1, area_km2: 1}
+          - {cd_municipio: 2, id_celula: 2, area_km2: 2}
+      - input: ref('regionalizacao_es')
+        rows:
+          - {cd_municipio: 1, nome_municipio: Pequeno, microrregiao: Micro, macrorregiao: Macro}
+          - {cd_municipio: 2, nome_municipio: Grande, microrregiao: Micro, macrorregiao: Macro}
+      - input: ref('grade_chuva_diaria_regiao')
+        rows:
+          - {data: 2026-11-01, nivel: município, id_municipio: 1, chuva_mm: 1}
+          - {data: 2026-11-02, nivel: município, id_municipio: 1, chuva_mm: 50}
+          - {data: 2026-11-03, nivel: município, id_municipio: 1, chuva_mm: 0.9}
+          - {data: 2026-11-01, nivel: município, id_municipio: 2, chuva_mm: 0}
+          - {data: 2026-11-02, nivel: município, id_municipio: 2, chuva_mm: 0.5}
+          - {data: 2026-11-03, nivel: município, id_municipio: 2, chuva_mm: 8}
+          - {data: 2026-11-03, nivel: estado, id_municipio: null, chuva_mm: 6}
+    expect:
+      rows:
+        - {nivel: município, regiao: Pequeno, mes: 2026-11-01, dias_com_chuva: 2}
+        - {nivel: município, regiao: Grande, mes: 2026-11-01, dias_com_chuva: 1}
+        - {nivel: microrregião, regiao: Micro, mes: 2026-11-01, dias_com_chuva: 1.25}
+        - {nivel: macrorregião, regiao: Macro, mes: 2026-11-01, dias_com_chuva: 1.25}
+        - {nivel: estado, regiao: Espírito Santo, mes: 2026-11-01, dias_com_chuva: 1.25}
   - name: chuva_do_territorio_e_media_pela_area
     description: "Dois municípios de áreas diferentes: o maior pesa mais no estado, e a célula sem pluviômetro conta na fração."
     model: grade_chuva_diaria_regiao

@@ -16,7 +16,10 @@ select
     m.n_dias,
     m.dias_do_mes,
     m.mes_fechado,
-    m.fracao_com_pluviometro
+    m.fracao_com_pluviometro,
+    m.dias_com_chuva,
+    c.dias_com_chuva_medio                                                       as dias_com_chuva_normal,
+    m.maior_chuva_dia_mm
 from {{ ref('int_grade_chuva_mensal_regiao') }} as m
 join {{ ref('grade_climatologia_mensal_regiao') }} as c
   on c.nivel = m.nivel

@@ -57,3 +57,7 @@ Código IBGE do município, com 7 dígitos. Nulo nos outros níveis.
 {% docs fracao_com_pluviometro %}
 Fração da área do território cuja célula teve ao menos um pluviômetro usado pelo INPE, de 0 a 1. Perto de 0, o valor veio quase todo do satélite e merece menos confiança.
 {% enddocs %}
+
+{% docs dias_com_chuva %}
+Dias em que choveu 1 mm ou mais, em média, sobre o município. Nas regiões e no estado, é a média dos municípios pela área: 12,5 quer dizer que, num lugar típico da região, choveu em 12 ou 13 dias.
+{% enddocs %}
