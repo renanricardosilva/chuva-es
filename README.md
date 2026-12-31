@@ -130,6 +130,7 @@ psql -U postgres -d ambiental_es -f sql/01_criar_tabelas.sql
 python -m etl.load_stations
 psql -U postgres -d ambiental_es -f sql/02_variaveis.sql
 psql -U postgres -d ambiental_es -f sql/03_estacoes_fora_do_catalogo.sql
+psql -U postgres -d ambiental_es -f sql/03b_trechos_suspeitos.sql
 python -m etl.load_municipalities
 python -m etl.load_measurements
 python -m etl.load_indices
@@ -138,7 +139,7 @@ psql -U postgres -d ambiental_es -f sql/05_views_espaciais.sql
 psql -U postgres -d ambiental_es -f sql/06_views_enso.sql
 ```
 
-**A ordem importa:** o `load_stations` cadastra a fonte INMET, de que o `03_estacoes_fora_do_catalogo.sql` precisa; o `load_municipalities` liga ao seu município todas as estações já cadastradas; e o `load_measurements` precisa das estações e das variáveis. O `load_indices` só precisa das tabelas. O `05_views_espaciais.sql` e o `06_views_enso.sql` vêm **sempre depois** do `04_views.sql`, que recria a view materializada da base e, com ela, apaga as views que dependem dela. Numa recarga dos dados, basta o `load_measurements`: ele mesmo atualiza a view materializada. Todos os passos são idempotentes: podem ser executados de novo sem duplicar dados. A carga das medições leva de 4 a 5 minutos. Rode os comandos um de cada vez, conferindo a saída de cada um: um erro no começo (uma senha digitada errada, por exemplo) faz os passos seguintes falharem em cascata. A receita foi testada pela última vez em 27/12/2026, num clone limpo deste repositório, com ambiente novo e banco vazio, do primeiro comando ao `dbt build` da seção seguinte. O conteúdo de 18 das 20 tabelas e *views* comparadas saiu idêntico ao do banco principal; as outras duas listam estações e diferem porque o banco principal também guarda as do projeto ar-saude-es ([revisão da Sprint 8](docs/revisoes/sprint-08.md#receita-do-readme)).
+**A ordem importa:** o `load_stations` cadastra a fonte INMET, de que o `03_estacoes_fora_do_catalogo.sql` precisa; o `load_municipalities` liga ao seu município todas as estações já cadastradas; e o `load_measurements` precisa das estações e das variáveis. O `load_indices` só precisa das tabelas. O `05_views_espaciais.sql` e o `06_views_enso.sql` vêm **sempre depois** do `04_views.sql`, que recria a view materializada da base e, com ela, apaga as views que dependem dela. Numa recarga dos dados, basta o `load_measurements`: ele mesmo atualiza a view materializada. O `03b_trechos_suspeitos.sql` vem **antes** do `04_views.sql`, que lê a lista dele. Todos os passos são idempotentes: podem ser executados de novo sem duplicar dados. A carga das medições leva de 4 a 5 minutos. Rode os comandos um de cada vez, conferindo a saída de cada um: um erro no começo (uma senha digitada errada, por exemplo) faz os passos seguintes falharem em cascata. A receita foi testada pela última vez em 27/12/2026, num clone limpo deste repositório, com ambiente novo e banco vazio, do primeiro comando ao `dbt build` da seção seguinte. O conteúdo de 18 das 20 tabelas e *views* comparadas saiu idêntico ao do banco principal; as outras duas listam estações e diferem porque o banco principal também guarda as do projeto ar-saude-es ([revisão da Sprint 8](docs/revisoes/sprint-08.md#receita-do-readme)).
 
 ### Camada final com o dbt
 
@@ -191,6 +192,12 @@ Quando os testes passam, as três tabelas são publicadas como **[dados abertos]
 
 ```
 python -m etl.load_grid
+```
+
+Com a grade no banco, dá para procurar pluviômetros que podem ter parado: estações que marcaram zero por muitos dias enquanto chovia em volta ([ADR 0006](docs/decisoes/0006-anomalias-regionais.md#revisão-31122026-zeros-suspeitos)). Rode depois de cada carga das medições:
+
+```
+python -m etl.zeros_suspeitos
 ```
 
 Outro [workflow](.github/workflows/coleta-ecmwf.yml) guarda, todo dia, a previsão de chuva do ECMWF para os 14 dias seguintes, com as probabilidades calculadas pelo próprio centro. O projeto não faz previsão própria.
