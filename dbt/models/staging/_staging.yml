@@ -31,3 +31,19 @@ models:
 
   - name: stg_ambiental__macrorregioes
     description: Macrorregiões de planejamento do ES.
+
+  - name: stg_ambiental__trechos_suspeitos
+    description: >
+      Trechos de zeros suspeitos na chuva, com o id da estação. A chuva dessas horas conta como sem registro
+      (ADR 0006, revisão de 31/12/2026).
+    data_tests:
+      - combinacao_unica:
+          arguments: {colunas: [id_estacao, inicio_utc]}
+    columns:
+      - name: id_estacao
+        description: Estação do trecho.
+        data_tests: [not_null]
+      - name: conclusao
+        description: "`defeito provável`, com apoio das vizinhas, ou `duvidoso`."
+      - name: motivo
+        description: O que a grade e as vizinhas mediram no mesmo período.

@@ -22,6 +22,11 @@ sources:
             warn_after: {count: 45, period: day}
             error_after: {count: 75, period: day}
 
+      - name: trecho_suspeito
+        description: >
+          Trechos em que a estação registrou zero por muitos dias enquanto chovia em volta, conferidos um a um.
+          A chuva dessas horas é tratada como ausente (ADR 0006). Mantida no sql/03b_trechos_suspeitos.sql.
+
       - name: f_indice_climatico
         description: >
           Valor de cada índice climático (RONI e ONI) por trimestre móvel. mes_central é o mês do meio
