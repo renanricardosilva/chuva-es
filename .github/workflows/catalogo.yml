@@ -8,10 +8,10 @@ name: Catálogo de dados
 on:
   push:
     branches: [main]
-    paths: ["dbt/**", "sql/01_criar_tabelas.sql", "sql/02_variaveis.sql", "sql/08_grade.sql", "data/reference/*.csv",
+    paths: ["dbt/**", "sql/01_criar_tabelas.sql", "sql/02_variaveis.sql", "sql/03b_trechos_suspeitos.sql", "sql/08_grade.sql", "data/reference/*.csv",
             "etl/grade_publicada.py", "etl/publicar_grade.py", "etl/load_grid.py", "requirements.txt", ".github/workflows/catalogo.yml"]
   pull_request:
-    paths: ["dbt/**", "sql/01_criar_tabelas.sql", "sql/02_variaveis.sql", "sql/08_grade.sql", "data/reference/*.csv",
+    paths: ["dbt/**", "sql/01_criar_tabelas.sql", "sql/02_variaveis.sql", "sql/03b_trechos_suspeitos.sql", "sql/08_grade.sql", "data/reference/*.csv",
             "etl/grade_publicada.py", "etl/publicar_grade.py", "etl/load_grid.py", "requirements.txt", ".github/workflows/catalogo.yml"]
   workflow_dispatch:
 
@@ -50,7 +50,7 @@ jobs:
       - name: Criar as tabelas de origem
         run: |
           psql -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS postgis"
-          psql -v ON_ERROR_STOP=1 -f sql/01_criar_tabelas.sql -f sql/02_variaveis.sql
+          psql -v ON_ERROR_STOP=1 -f sql/01_criar_tabelas.sql -f sql/02_variaveis.sql -f sql/03b_trechos_suspeitos.sql
 
       - name: Criar a grade de exemplo
         run: psql -q -v ON_ERROR_STOP=1 -f dbt/exemplo/merge_diario.sql

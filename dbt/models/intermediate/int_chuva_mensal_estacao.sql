@@ -5,6 +5,7 @@
     Materializada como TABELA, a exceção da camada intermediária: substitui a view materializada
     vw_chuva_mensal_estacao. Agregar as ~3,6 milhões de medições horárias uma vez por dbt build, em vez de
     a cada leitura, é o que mantém rápidos os quatro modelos que dependem dela.
+    As horas dos zeros suspeitos contam como sem registro (ADR 0006, revisão de 31/12/2026).
 #}
 {{
     config(
@@ -18,10 +19,13 @@ with mensal as (
     select
         m.id_estacao,
         date_trunc('month', m.data_hora_local)::date as mes,
-        sum(m.valor)   as total_mm,
-        count(m.valor) as horas_com_registro
+        sum(m.valor) filter (where s.id_estacao is null)   as total_mm,
+        count(m.valor) filter (where s.id_estacao is null) as horas_com_registro
     from {{ ref('stg_ambiental__medicoes') }} as m
     join {{ ref('stg_ambiental__variaveis') }} as v using (id_variavel)
+    left join {{ ref('stg_ambiental__trechos_suspeitos') }} as s
+           on s.id_estacao = m.id_estacao
+          and m.data_hora_utc between s.inicio_utc and s.fim_utc
     where v.codigo_variavel = 'precipitacao'
     group by m.id_estacao, mes
 ),

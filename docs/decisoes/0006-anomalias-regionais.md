@@ -1,7 +1,7 @@
 # 0006 — Série regional ano a ano pelo método das anomalias
 
 - **Data:** 2026-11-29
-- **Status:** aceita; complementada em 2026-12-01 pelo controle de qualidade (ver [Revisão](#revisão-01122026-controle-de-qualidade)), em 2026-12-03 pelo estado com uma macrorregião ausente (ver [Revisão](#revisão-03122026-estado-com-uma-macrorregião-ausente)) e em 2026-12-10 pela validação cruzada (ver [Revisão](#revisão-10122026-o-que-a-validação-cruzada-diz-sobre-a-média-pela-macrorregião))
+- **Status:** aceita; complementada em 2026-12-01 pelo controle de qualidade (ver [Revisão](#revisão-01122026-controle-de-qualidade)), em 2026-12-03 pelo estado com uma macrorregião ausente (ver [Revisão](#revisão-03122026-estado-com-uma-macrorregião-ausente)) e em 2026-12-10 pela validação cruzada (ver [Revisão](#revisão-10122026-o-que-a-validação-cruzada-diz-sobre-a-média-pela-macrorregião)); em 2026-12-31, pelos zeros suspeitos (ver [Revisão](#revisão-31122026-zeros-suspeitos))
 - **Relação:** complementa a [ADR 0004](0004-convencoes-de-agregacao.md) e a [ADR 0005](0005-media-estadual.md); base das views de anomalia (#58) e da página 2 do painel (histórias de usuário 1 e 3)
 
 ## Contexto
@@ -126,3 +126,58 @@ O experimento da #64 testou, na escala de uma estação, o método desta ADR: es
 ### Decisão
 
 Nada muda nas views do painel. Se a série regional passar a usar meses preenchidos, o preenchimento de cada estação seguirá a ponderação regional da ADR 0004, e não a média da macrorregião.
+
+## Revisão (31/12/2026): zeros suspeitos
+
+### O que motivou
+
+A estação de São Mateus registrou zero de chuva em todos os dias medidos de 24/04 a 24/06/2026, e o controle de qualidade não acusou: ele não julga meses secos, limite já escrito na revisão de 01/12. Um pluviômetro entupido também marca zero, e não falta de dado, então a completude do mês parecia perfeita (#153).
+
+**Conclusão sobre São Mateus: defeito provável.** No mesmo período, a grade do MERGE marcou 51 mm em 9 dias na célula da estação, que tinha pluviômetro, e Linhares registrou 33 mm em 8 dias. Antes e depois do trecho, a estação e a grade concordam.
+
+### Decisão
+
+1. **Regra.** Um trecho é suspeito quando a estação registra zero em 10 dias medidos ou mais, em sequência, e nesses dias a grade no município soma 20 mm ou mais, em 3 dias ou mais. Dias sem medição não quebram a sequência, desde que a estação tenha medido 75% dos dias.
+2. **Conferência.** O `etl/zeros_suspeitos.py` só aponta. Uma pessoa confere cada trecho com as estações mais próximas e o escreve no `sql/03b_trechos_suspeitos.sql`, com a conclusão e o motivo.
+3. **Tratamento (decisão do PO).** A chuva dessas horas é tratada como **ausente**. A medição original fica intacta em `f_medicao`, e o mês sai da conta pela regra de completude que já existe. A alternativa era só marcar os trechos e manter os zeros, o que deixaria as regiões mais secas do que foram.
+
+### O que a regra encontrou
+
+De 626 sequências de 10 dias ou mais com zero, em 20 anos, 7 são suspeitas:
+
+| Estação | Trecho | Grade | Conclusão |
+|---|---|---|---|
+| Alfredo Chaves | 02 a 12/02/2009 | 23 mm em 5 dias | duvidoso |
+| Nova Venécia | 27/08 a 27/09/2017 | 25 mm em 6 dias | duvidoso |
+| Santa Teresa (em Santa Leopoldina) | 05 a 18/01/2018 | 25 mm em 5 dias | defeito provável |
+| Alfredo Chaves | 22/11 a 09/12/2020 | 48 mm em 11 dias | defeito provável |
+| Nova Venécia | 08 a 19/02/2021 | 106 mm em 5 dias | defeito provável |
+| São Mateus | 24/04 a 24/06/2026 | 28 mm em 9 dias | defeito provável |
+| Alegre | 02 a 16/10/2026 | 70 mm em 5 dias | defeito provável |
+
+Nos dois duvidosos, as vizinhas não confirmam a chuva da grade: são os possíveis **falsos alarmes**. Pela decisão do PO, eles também saem, ao custo de dois meses.
+
+### Efeito
+
+Dez meses de estação passam a excluídos, e um, a baixa confiança. O que mais muda (razão da chuva pelo normal):
+
+| Região e mês | Antes | Depois |
+|---|---|---|
+| Sul, out/2026 | 0,92 | 1,39 |
+| Estado, out/2026 | 0,92 | 1,04 |
+| Norte, mai/2026 | 0,19 | 0,39 |
+| Norte, abr/2026 | 0,41 | 0,45 |
+| Norte, jun/2026 | 0,61 | 0,73 |
+| Norte, ano de 2021 | 0,95 | 1,05 |
+| Estado, 2026 até novembro | 1,18 | 1,20 |
+
+Em outubro de 2026, o sinal do estado se inverte: de 8% abaixo para 4% acima do normal. Nos outros anos, o acumulado muda até 0,02, porque o normal de alguns meses subiu um pouco.
+
+A análise do El Niño ([ADR 0008](0008-analise-el-nino-la-nina.md)) mantém a conclusão: no estado, a diferença entre as medianas das primaveras de El Niño e de La Niña continua em 44 pontos. O valor que mais muda é o verão de 2021 no Norte, de −32% para +1%.
+
+### Limites
+
+- **Os limites da regra foram escolhidos olhando os próprios dados**, e não vêm da literatura.
+- **A grade não é independente:** ela pode ter usado a própria estação com defeito, o que baixa a chuva estimada e pode esconder outros casos.
+- **Só pega o zero completo e longo.** Um pluviômetro que marca pouco, mas não zero, passa.
+- **Trechos curtos**, com menos de 10 dias, também passam.

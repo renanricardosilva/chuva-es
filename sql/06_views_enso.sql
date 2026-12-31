@@ -17,13 +17,21 @@ BEGIN
 END $$;
 
 CREATE MATERIALIZED VIEW vw_chuva_diaria_estacao AS
-WITH diaria AS (
+-- As horas dos zeros suspeitos (03b_trechos_suspeitos.sql) contam como sem registro (ADR 0006, revisão de 31/12/2026)
+WITH suspeitos AS (
+    SELECT e.id_estacao, t.inicio_utc, t.fim_utc
+    FROM trecho_suspeito AS t
+    JOIN dim_fonte   AS f ON f.sigla = t.sigla_fonte
+    JOIN dim_estacao AS e ON e.id_fonte = f.id_fonte AND e.codigo = t.codigo_estacao
+),
+diaria AS (
     SELECT m.id_estacao,
            (m.data_hora_utc AT TIME ZONE 'America/Sao_Paulo')::date AS dia,
-           sum(m.valor)   AS chuva_mm,
-           count(m.valor) AS horas_com_registro
+           sum(m.valor) FILTER (WHERE s.id_estacao IS NULL)   AS chuva_mm,
+           count(m.valor) FILTER (WHERE s.id_estacao IS NULL) AS horas_com_registro
     FROM f_medicao AS m
     JOIN dim_variavel AS v USING (id_variavel)
+    LEFT JOIN suspeitos AS s ON s.id_estacao = m.id_estacao AND m.data_hora_utc BETWEEN s.inicio_utc AND s.fim_utc
     WHERE v.codigo = 'precipitacao'
     GROUP BY m.id_estacao, dia
 ),
