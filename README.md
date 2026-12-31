@@ -248,7 +248,7 @@ O método está na [revisão da ADR 0004](docs/decisoes/0004-convencoes-de-agreg
 ![Dois mapas do ES por município, da primavera de 2026 contra a média de 1998 a 2025. À esquerda, a chuva: Norte 26% e Central 27% abaixo do normal, Metropolitana no normal e Sul 10% acima. À direita, os dias com chuva: as quatro regiões acima do normal, de 1,9 a 5 dias](docs/img/mapa-primavera-2026.png)
 
 - **No estado, choveu 12% menos que o normal, em 3 dias de chuva a mais.** Em 35 dos 78 municípios, foi assim: menos água, em mais dias.
-- **A virada foi em dezembro.** Até 30 de novembro, a chuva estava 6% acima do normal; de 1 a 21 de dezembro, caiu metade do esperado.
+- **A virada foi em dezembro.** Até 30 de novembro, a chuva estava 6% acima do normal; de 1 a 21 de dezembro, choveu só metade do esperado.
 - **Hachurado quer dizer "a conferir":** quatro municípios destoam dos vizinhos e do próprio histórico, e um pluviômetro com defeito pode ser a causa.
 
 É uma estimativa por satélite e pluviômetros, e não uma medição em cada município. Método, conferência com as estações e limites: [notebook 07](notebooks/07-mapa-primavera-2026.ipynb).
