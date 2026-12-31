@@ -273,6 +273,20 @@ O método está na [revisão da ADR 0004](docs/decisoes/0004-convencoes-de-agreg
 
 Por isso, a grade serve para comparar municípios e regiões com o normal, e a estação, para o total num ponto e para os recordes. A comparação não é independente, porque o INMET alimenta o MERGE. O método e os limites estão no [notebook 06](notebooks/06-merge-contra-estacoes.ipynb), e as decisões, na [ADR 0010](docs/decisoes/0010-chuva-em-grade-e-previsao.md#revisão-30122026-quanto-confiar-na-grade).
 
+## A previsão contra o que choveu
+
+![Dois gráficos do erro da previsão por dias de antecedência, em relação à média do período. Como publicada, a do AIFS fica abaixo da média até 7 dias, e a do IFS, só no dia seguinte. Descontado o exagero médio, o AIFS fica abaixo até 9 dias, e o IFS, até 8](docs/img/previsao-erro-por-prazo.png)
+
+*Macrorregiões do ES, de 22/09 a 30/12/2026. Previsão: ECMWF (IFS e AIFS, rodada das 0h UTC), CC BY 4.0, recortada e agregada para o ES por este projeto. Observado: MERGE, CPTEC/INPE.*
+
+**São só 100 dias, e eles não permitem concluir qual modelo é melhor no ES.** O que está pronto é o método, para repetir com mais dias. Neste período:
+
+- **A previsão anunciou chuva demais:** cerca de 31% a mais que a grade, na véspera. Parte disso pode ser da própria grade, que marca 20% a menos que as estações.
+- **O AIFS, de inteligência artificial, errou menos na quantidade** do que o IFS, o modelo físico. Em dizer se chove ou não no dia seguinte, os dois empataram.
+- **Só na véspera o ganho do AIFS sobre a média foi seguro.** Descontado o exagero, foi seguro até 6 dias.
+
+O projeto descreve o que os dados mostram e não emite previsão nem alerta. Previsto e observado lado a lado, método e limites: [notebook 08](notebooks/08-previsao-contra-observado.ipynb).
+
 ## Fonte dos dados
 
 - [INMET — dados históricos das estações automáticas](https://portal.inmet.gov.br/dadoshistoricos)
@@ -305,6 +319,7 @@ Por isso, a grade serve para comparar municípios e regiões com o normal, e a e
   - [painel no Power BI](powerbi/) (prints no topo): chuva média de cada mês, meses mais chuvosos e mais secos e comparação entre as regiões, na página 1; chuva de cada ano contra a média, com a anomalia em destaque, na página 2;
   - [camada final com o dbt](#camada-final-com-o-dbt): modelos e testes para as estações (no PostgreSQL) e para a grade (no BigQuery), um contrato de 9 tabelas para os produtos que leem o banco e o [catálogo com a linhagem](https://renanricardosilva.github.io/chuva-es/);
   - [a primavera de 2026](#a-primavera-de-2026-menos-chuva-em-mais-dias): dois mapas por município, do total e dos dias com chuva ([notebook 07](notebooks/07-mapa-primavera-2026.ipynb));
+  - [a previsão contra o que choveu](#a-previsão-contra-o-que-choveu): o IFS e o AIFS, do ECMWF, contra o MERGE, por macrorregião e antecedência, em 100 dias ([notebook 08](notebooks/08-previsao-contra-observado.ipynb));
   - [quanto confiar na chuva em grade](#quanto-confiar-na-chuva-em-grade): o MERGE, do CPTEC/INPE, contra as 13 estações do INMET, em 20 anos ([notebook 06](notebooks/06-merge-contra-estacoes.ipynb));
   - [climograma](#a-chuva-e-a-temperatura-ao-longo-do-ano): chuva e temperatura de cada mês e os meses secos, no estado e nas macrorregiões ([notebook 05](notebooks/05-climograma.ipynb));
   - [a chuva e o El Niño e a La Niña](#a-chuva-e-o-el-niño-e-a-la-niña): sinal coerente de primaveras e verões mais secos com El Niño, mas estatisticamente frágil em 20 anos ([notebook 03](notebooks/03-secas-chuvas-intensas-enso.ipynb), [ADR 0008](docs/decisoes/0008-analise-el-nino-la-nina.md));
