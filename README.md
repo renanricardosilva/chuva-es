@@ -243,6 +243,16 @@ As secas e as chuvas intensas no ES acompanham o El Niño e a La Niña? A análi
 
 O método está na [revisão da ADR 0004](docs/decisoes/0004-convencoes-de-agregacao.md#revisão-26122026-a-temperatura-e-o-climograma), e a análise, no [notebook 05](notebooks/05-climograma.ipynb).
 
+## A primavera de 2026: menos chuva, em mais dias
+
+![Dois mapas do ES por município, da primavera de 2026 contra a média de 1998 a 2025. À esquerda, a chuva: Norte 26% e Central 27% abaixo do normal, Metropolitana no normal e Sul 10% acima. À direita, os dias com chuva: as quatro regiões acima do normal, de 1,9 a 5 dias](docs/img/mapa-primavera-2026.png)
+
+- **No estado, choveu 12% menos que o normal, em 3 dias de chuva a mais.** Em 35 dos 78 municípios, foi assim: menos água, em mais dias.
+- **A virada foi em dezembro.** Até 30 de novembro, a chuva estava 6% acima do normal; de 1 a 21 de dezembro, caiu metade do esperado.
+- **Hachurado quer dizer "a conferir":** quatro municípios destoam dos vizinhos e do próprio histórico, e um pluviômetro com defeito pode ser a causa.
+
+É uma estimativa por satélite e pluviômetros, e não uma medição em cada município. Método, conferência com as estações e limites: [notebook 07](notebooks/07-mapa-primavera-2026.ipynb).
+
 ## Quanto confiar na chuva em grade
 
 ![À esquerda, a chuva do mês na grade contra a da estação, com a grade 20% abaixo em média; à direita, a correlação diária cai de 0,92 com pluviômetro na célula para 0,76 sem nenhum por perto](docs/img/merge-contra-estacoes.png)
@@ -287,6 +297,7 @@ Por isso, a grade serve para comparar municípios e regiões com o normal, e a e
 - **Destaques:**
   - [painel no Power BI](powerbi/) (prints no topo): chuva média de cada mês, meses mais chuvosos e mais secos e comparação entre as regiões, na página 1; chuva de cada ano contra a média, com a anomalia em destaque, na página 2;
   - [camada final com o dbt](#camada-final-com-o-dbt): modelos e testes para as estações (no PostgreSQL) e para a grade (no BigQuery), um contrato de 9 tabelas para os produtos que leem o banco e o [catálogo com a linhagem](https://renanricardosilva.github.io/chuva-es/);
+  - [a primavera de 2026](#a-primavera-de-2026-menos-chuva-em-mais-dias): dois mapas por município, do total e dos dias com chuva ([notebook 07](notebooks/07-mapa-primavera-2026.ipynb));
   - [quanto confiar na chuva em grade](#quanto-confiar-na-chuva-em-grade): o MERGE, do CPTEC/INPE, contra as 13 estações do INMET, em 20 anos ([notebook 06](notebooks/06-merge-contra-estacoes.ipynb));
   - [climograma](#a-chuva-e-a-temperatura-ao-longo-do-ano): chuva e temperatura de cada mês e os meses secos, no estado e nas macrorregiões ([notebook 05](notebooks/05-climograma.ipynb));
   - [a chuva e o El Niño e a La Niña](#a-chuva-e-o-el-niño-e-a-la-niña): sinal coerente de primaveras e verões mais secos com El Niño, mas estatisticamente frágil em 20 anos ([notebook 03](notebooks/03-secas-chuvas-intensas-enso.ipynb), [ADR 0008](docs/decisoes/0008-analise-el-nino-la-nina.md));
