@@ -28,6 +28,25 @@ A regra do painel é um eixo só. O climograma do [notebook 05](../../notebooks/
 
 Na revisão da figura, os traços do eixo da temperatura, soltos ao lado dos números, pareciam um **sinal de menos**: "−30". Nenhum teste automático acharia isso. Uma figura precisa ser lida por alguém que não a desenhou.
 
+## O mapa da primavera: duas perguntas, dois mapas
+
+O [notebook 07](../../notebooks/07-mapa-primavera-2026.ipynb) mostra, por município, a primavera de 2026 contra a média de 1998 a 2025, com a grade do capítulo 10. São dois mapas lado a lado: **quanto choveu** e **em quantos dias**. Juntos, eles contam o que nenhum contaria sozinho: no estado, choveu 12% menos, em mais dias.
+
+- **As mesmas cores nos dois**, do âmbar ao azul, com a mesma ideia: menos ou mais que o normal.
+- **A dúvida aparece no mapa.** Quatro municípios que destoam dos vizinhos e do próprio histórico estão hachurados: "a conferir". Escondê-los ou pintá-los como os outros seria pior.
+- **Toda marca tem legenda.** A primeira versão não explicava a hachura nem as linhas pretas e brancas.
+
+### Alguém de fora precisa ler
+
+Uma pessoa que não participou do desenho entendeu os mapas, as cores e as porcentagens, mas não o subtítulo:
+
+| Versão | Subtítulo |
+|---|---|
+| Antes | De 22/09 a 21/12, contra a média de 1998 a 2025. No estado: 353 mm (normal: 401) e 38 dias com chuva (normal: 34). |
+| Depois | No estado, em média, choveu 353 mm em 38 dias. O normal para a época são 401 mm em 34 dias. |
+
+Os números são os mesmos. Mudou a frase: uma ideia de cada vez, sem parênteses, e o período foi para o rodapé. Quem fez o mapa não via o problema, porque já sabia o que estava escrito.
+
 ## Os mapas no QGIS
 
 Três mapas ([ADR 0007](../decisoes/0007-mapas-no-qgis.md)):

@@ -17,6 +17,7 @@ A apostila não substitui os documentos técnicos. As decisões formais estão n
 | [7. Mapas e painel](07-mapas-e-painel.md) | QGIS e Power BI | Como os resultados viram mapas e painel, e as decisões de visualização |
 | [8. O método de trabalho](08-metodo-de-trabalho.md) | Scrum para uma pessoa | Sprints, planning poker, calibração, ADRs, previsões e segurança |
 | [9. A camada final](09-a-camada-final-com-dbt.md) | dbt, testes e catálogo | Como as regras viraram modelos testados, com um contrato para quem usa os dados (leia depois do capítulo 3) |
+| [10. A chuva de cada município](10-a-chuva-de-cada-municipio.md) | Grade, nuvem e previsão | O que é uma chuva estimada, quanto confiar nela, como ela chega sozinha todo dia e como se confere uma previsão |
 | [Glossário](glossario.md) | Termos | Definições curtas, em ordem alfabética |
 
 ## Como ler
@@ -33,3 +34,4 @@ A apostila é atualizada no fechamento de cada sprint (regra do [`docs/processo.
 |---|---|---|---|
 | 1ª | 19/12/2026 | 7 | Primeira edição, com todo o projeto até a Sprint 7: dados, banco, climatologia, preenchimento de falhas (com o teste de machine learning), El Niño e La Niña, mapas, painel e método |
 | 2ª | 27/12/2026 | 8 | Capítulo 9, novo (dbt, testes, contrato, catálogo e registro das cargas); climograma no capítulo 4; Rx5day no 6; painel lendo a camada final no 3 e no 7; tempo do PO e receita em clone limpo no 8; 10 termos no glossário |
+| 3ª | 01/01/2027 | 9 | Capítulo 10, novo (chuva em grade, coleta na nuvem, dados abertos e previsão contra observado); zeros suspeitos no capítulo 4; El Niño recalculado no 6; mapa da primavera e a leitura por alguém de fora no 7; 11 termos no glossário |

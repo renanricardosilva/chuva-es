@@ -16,11 +16,13 @@ O **dbt** (*data build tool*) transforma dados **dentro do banco**. Cada modelo 
 
 | Termo | O que é | No projeto |
 |---|---|---|
-| **Fonte** (*source*) | tabela que o dbt lê, mas não cria | as 9 tabelas carregadas pelo ETL |
-| **Modelo** (*model*) | um `SELECT` que vira view ou tabela | 23 |
+| **Fonte** (*source*) | tabela que o dbt lê, mas não cria | as 11 tabelas criadas pelos scripts SQL e pelo ETL |
+| **Modelo** (*model*) | um `SELECT` que vira view ou tabela | 24 |
 | **Seed** | CSV pequeno, versionado, que vira tabela | os valores extremos já conferidos |
-| **Teste** | consulta que procura linhas erradas; achar alguma é falhar | 82 |
+| **Teste** | consulta que procura linhas erradas; achar alguma é falhar | 84 |
 | **Exposure** | declaração de quem usa os dados | o painel e o notebook do climograma |
+
+São os números do PostgreSQL, na Sprint 9. Os modelos da chuva em grade usam o mesmo projeto e rodam na nuvem (capítulo 10).
 
 O `ref('modelo')` no lugar do nome da tabela é o que dá ao dbt o mapa das dependências, e com ele a ordem de execução e a **linhagem**.
 
@@ -78,7 +80,7 @@ O teste com um arquivo real achou outro defeito: na volta do horário de verão,
 
 ## Isso é DataOps?
 
-São práticas de **DataOps**: transformação versionada, testes automáticos, integração contínua, linhagem e registro de cargas. Faltam duas para fechar o ciclo: a carga agendada e os alertas.
+São práticas de **DataOps**: transformação versionada, testes automáticos, integração contínua, linhagem e registro de cargas. Faltavam duas para fechar o ciclo: a carga agendada e o aviso de falha. A chuva em grade já tem as duas desde a Sprint 9 (capítulo 10). A das estações continua manual, porque o INMET bloqueia scripts.
 
 > **Para fixar.** A carga de dezembro rodou, mas ninguém rodou o `dbt build`. O que o painel mostra depois de atualizado?
 >
