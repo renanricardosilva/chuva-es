@@ -181,3 +181,20 @@ A validade do período serve para **comparar anos** sem que as falhas pareçam s
 - SALLES, R. A. et al. Interferência dos fenômenos El Niño e La Niña no regime pluviométrico anual de Linhares, Espírito Santo. *SEAGRO: Anais de Semana Acadêmica do Curso de Agronomia do CCAE/UFES*, v. 2, n. 1, 2018. Disponível em: <https://periodicos.ufes.br/seagro/article/view/20714>.
 - UNIVERSIDADE FEDERAL DO ESPÍRITO SANTO. *Análise da influência do El Niño e La Niña na ocorrência de inundações no Estado do Espírito Santo*. Repositório institucional da UFES. Disponível em: <https://dspace4.ufes.br/items/4f3c8aee-55fe-4b4b-a973-0b880e9dff5d>.
 - WORLD METEOROLOGICAL ORGANIZATION. *El Niño/La Niña Update*, nov. 2026. Disponível em: <https://wmo.int/sites/default/files/2026-12/Factsheet-ENSO-Update-November-2026_en.pdf>.
+
+## Revisão (01/01/2027): a análise sem os zeros suspeitos
+
+O notebook 03 foi rodado de novo depois que os [zeros suspeitos](0006-anomalias-regionais.md#revisão-31122026-zeros-suspeitos) passaram a contar como chuva ausente (#153). Os dados vão até a mesma data, 30/11/2026, e a decisão de comunicação continua igual.
+
+| Medida | 18/12/2026 | 01/01/2027 |
+|---|---|---|
+| Estado, primavera: mediana de El Niño menos a de La Niña | −44 pontos | −44 pontos |
+| Estado, verão: Spearman do total | −0,40 | −0,42 |
+| Norte, verão: Spearman do total | −0,26 | −0,39 |
+| Sul, primavera: Spearman da maior sequência seca (CDD) | 0,46 | 0,60 |
+| Correlações com o sinal "mais seco" | 45 de 50 | 45 de 50 |
+| Testes que passam na correção | 0 | 0 |
+
+- **No estado, o sinal é praticamente o mesmo; em algumas regiões, ficou um pouco mais forte.** Nem tudo subiu: os dias de chuva forte na primavera do Sul ficaram um pouco mais fracos (de −0,45 para −0,44 em R20mm e de −0,24 para −0,17 em R50mm).
+- **O CDD da primavera no Sul entra entre os resultados mais robustos:** 0,57 com o ONI e 0,55 sem 2015/16. A razão é conhecida: em novembro e dezembro de 2020, ano de La Niña, o pluviômetro de Alfredo Chaves parou e criou um veranico que não existiu.
+- **Um recorde falso saiu:** a maior sequência seca da série era a de 2025/26, com 38 dias na média do estado. Ela vinha dos 62 dias de zero em São Mateus. Sem esse trecho, o ano não tem extremos válidos, e a amostra do estado cai de 11 para 10 anos hidrológicos.

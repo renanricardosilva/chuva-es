@@ -79,7 +79,7 @@ O [notebook 03](../../notebooks/03-secas-chuvas-intensas-enso.ipynb) mostrou ([r
 - Mas o **sinal é coerente**: 45 das 50 correlações apontam para "mais seco com El Niño" (menos chuva, menos dias de chuva forte, veranicos mais longos), na primavera e no verão. No estado, a mediana das primaveras de El Niño ficou 44 pontos percentuais abaixo da das de La Niña.
 - **A inversão entre a primavera e o verão não apareceu** nestes 20 anos.
 - **2015/16 pesa:** sem ele, a diferença da primavera no estado cai pela metade.
-- **Os mais robustos:** veranicos mais longos na primavera do Norte (ρ = 0,58) e menos dias acima de 50 mm no verão da Central (ρ = −0,63).
+- **Os mais robustos:** veranicos mais longos na primavera do Norte (ρ = 0,58) e do Sul (ρ = 0,60) e menos dias acima de 50 mm no verão da Central (ρ = −0,63).
 - **Ciclos:** o ano hidrológico mais seco foi 2015/16 (−47%), no meio de três anos secos seguidos (2014/15 a 2016/17, a crise hídrica).
 
 ## Como comunicar

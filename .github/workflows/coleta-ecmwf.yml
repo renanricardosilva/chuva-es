@@ -13,7 +13,7 @@ on:
         description: "Primeira rodada a conferir (AAAA-MM-DD); vazio: dez dias atrás"
         default: ""
   pull_request:
-    paths: ["etl/coleta_ecmwf.py", "etl/nuvem.py", "tests/**", "requirements-nuvem.txt",
+    paths: ["etl/coleta_ecmwf.py", "etl/verificacao_previsao.py", "etl/nuvem.py", "tests/**", "requirements-nuvem.txt",
             ".github/workflows/coleta-ecmwf.yml"]
 
 permissions:
@@ -36,7 +36,7 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-nuvem.txt
       - run: pip install -q -r requirements-nuvem.txt
-      - run: python -m pytest -q tests/test_ecmwf.py
+      - run: python -m pytest -q tests/test_ecmwf.py tests/test_verificacao_previsao.py
       - name: Uma rodada de verdade, da cópia do ECMWF para uma pasta
         run: |
           python -m etl.coleta_ecmwf --destino saida --desde 2026-11-15 --ate 2026-11-15

@@ -139,7 +139,7 @@ psql -U postgres -d ambiental_es -f sql/05_views_espaciais.sql
 psql -U postgres -d ambiental_es -f sql/06_views_enso.sql
 ```
 
-**A ordem importa:** o `load_stations` cadastra a fonte INMET, de que o `03_estacoes_fora_do_catalogo.sql` precisa; o `load_municipalities` liga ao seu município todas as estações já cadastradas; e o `load_measurements` precisa das estações e das variáveis. O `load_indices` só precisa das tabelas. O `05_views_espaciais.sql` e o `06_views_enso.sql` vêm **sempre depois** do `04_views.sql`, que recria a view materializada da base e, com ela, apaga as views que dependem dela. Numa recarga dos dados, basta o `load_measurements`: ele mesmo atualiza a view materializada. O `03b_trechos_suspeitos.sql` vem **antes** do `04_views.sql`, que lê a lista dele. Todos os passos são idempotentes: podem ser executados de novo sem duplicar dados. A carga das medições leva de 4 a 5 minutos. Rode os comandos um de cada vez, conferindo a saída de cada um: um erro no começo (uma senha digitada errada, por exemplo) faz os passos seguintes falharem em cascata. A receita foi testada pela última vez em 27/12/2026, num clone limpo deste repositório, com ambiente novo e banco vazio, do primeiro comando ao `dbt build` da seção seguinte. O conteúdo de 18 das 20 tabelas e *views* comparadas saiu idêntico ao do banco principal; as outras duas listam estações e diferem porque o banco principal também guarda as do projeto ar-saude-es ([revisão da Sprint 8](docs/revisoes/sprint-08.md#receita-do-readme)).
+**A ordem importa:** o `load_stations` cadastra a fonte INMET, de que o `03_estacoes_fora_do_catalogo.sql` precisa; o `load_municipalities` liga ao seu município todas as estações já cadastradas; e o `load_measurements` precisa das estações e das variáveis. O `load_indices` só precisa das tabelas. O `05_views_espaciais.sql` e o `06_views_enso.sql` vêm **sempre depois** do `04_views.sql`, que recria a view materializada da base e, com ela, apaga as views que dependem dela. Numa recarga dos dados, basta o `load_measurements`: ele mesmo atualiza a view materializada. O `03b_trechos_suspeitos.sql` vem **antes** do `04_views.sql`, que lê a lista dele. Todos os passos são idempotentes: podem ser executados de novo sem duplicar dados. A carga das medições leva de 4 a 5 minutos. Rode os comandos um de cada vez, conferindo a saída de cada um: um erro no começo (uma senha digitada errada, por exemplo) faz os passos seguintes falharem em cascata. A receita foi testada pela última vez em 01/01/2027, num clone limpo deste repositório, com ambiente novo e banco vazio, do primeiro comando ao `dbt build` da seção seguinte (109 testes, sem erro nem aviso), incluindo a carga da grade e o verificador de zeros suspeitos.
 
 ### Camada final com o dbt
 
@@ -210,7 +210,7 @@ python -m etl.coleta_merge --destino saida --meses 1 --maximo 3
 python -m etl.coleta_ecmwf --destino saida --desde 2026-12-28 --ate 2026-12-28
 ```
 
-Os testes rodam com `python -m pytest tests`.
+Os testes precisam do mesmo `requirements-nuvem.txt`, que traz o `pytest`, e rodam com `python -m pytest tests`.
 
 ## Mapas no QGIS
 
@@ -234,7 +234,7 @@ As secas e as chuvas intensas no ES acompanham o El Niño e a La Niña? A análi
 
 - **O sinal aponta para seca com El Niño.** As primaveras e os verões com El Niño tenderam a ter menos chuva, menos dias de chuva forte e veranicos mais longos: 45 das 50 correlações (5 variáveis, 5 regiões e 2 estações do ano) têm esse sinal. No estado, a mediana das primaveras de El Niño ficou 44 pontos percentuais abaixo da das primaveras de La Niña.
 - **Mas o sinal é estatisticamente frágil.** Nenhum teste passa na correção para múltiplos testes (Benjamini-Hochberg): com 5 primaveras e 5 verões de El Niño, 20 anos não bastam para afirmar. Parte do sinal vem da seca de 2015/16; sem ela, a diferença da primavera no estado cai pela metade.
-- **Os resultados mais robustos**, que se mantêm com o ONI e sem 2015/16: veranicos mais longos na primavera do Norte e menos dias de chuva acima de 50 mm no verão da Central.
+- **Os resultados mais robustos**, que se mantêm com o ONI e sem 2015/16: veranicos mais longos na primavera do Norte e do Sul e menos dias de chuva acima de 50 mm no verão da Central.
 - **Os ciclos:** o ano hidrológico (out a set) mais seco foi 2015/16 (−47%), no meio de três anos secos seguidos, de 2014/15 a 2016/17 (a crise hídrica); de 2008/09 a 2011/12, foram quatro anos chuvosos seguidos.
 - **Para a gestão:** é um sinal de atenção, e não uma previsão. A análise mostra o que aconteceu nos episódios de 2006 a 2026, e não o que vai acontecer no verão de 2026/27.
 
