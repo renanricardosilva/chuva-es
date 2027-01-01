@@ -45,7 +45,7 @@ Ao fim de cada sessão, cada issue trabalhada recebe um comentário: *"estimado 
 
 ## ADRs: decisões com memória
 
-Uma **ADR** (*Architecture Decision Record*) registra uma decisão com contexto, decisão, **alternativas descartadas** e consequências. Quando a decisão muda, ganha uma **revisão datada**, sem apagar o texto original. Assim, qualquer pessoa pode rever uma escolha com os mesmos critérios de quem a fez. O projeto tem 8 ADRs, da fonte de dados à análise do El Niño.
+Uma **ADR** (*Architecture Decision Record*) registra uma decisão com contexto, decisão, **alternativas descartadas** e consequências. Quando a decisão muda, ganha uma **revisão datada**, sem apagar o texto original. Assim, qualquer pessoa pode rever uma escolha com os mesmos critérios de quem a fez. O projeto tem 10 ADRs, da fonte de dados à chuva em grade e à previsão.
 
 Decisões de produto (objetivo, escopo, prioridade, aceite) são sempre do PO. O assistente apresenta opções, com prós, contras e uma recomendação, e espera.
 

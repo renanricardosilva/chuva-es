@@ -29,7 +29,7 @@ Estações falham, e de jeitos diferentes:
 
 - **Falha geral:** em 2020, quase toda a rede parou por meses.
 - **Falha só do pluviômetro:** a estação continua registrando temperatura, mas não chuva. Foi o caso de Santa Teresa em 2017–2018 e de Afonso Cláudio em 2026 (1.804 horas sem chuva e só 4 sem temperatura). A proporção entre as duas ausências é o sintoma.
-- **Zero falso:** o pluviômetro para, mas o equipamento grava **zero** em vez de ausência. É o tipo mais perigoso, porque parece seca. Foi o que aconteceu em Nova Venécia, em março de 2021. O controle de qualidade do capítulo 4 existe para isso.
+- **Zero falso:** o pluviômetro para, mas o equipamento grava **zero** em vez de ausência. É o tipo mais perigoso, porque parece seca. Foi o que aconteceu em Nova Venécia, em março de 2021. O controle de qualidade e a regra dos zeros suspeitos, no capítulo 4, existem para isso.
 
 A regra de ouro do projeto: **falta de dado não é seca**. Por isso as horas sem registro são gravadas como `NULL` (capítulo 3), e cada mês tem a sua completude medida (capítulo 4).
 

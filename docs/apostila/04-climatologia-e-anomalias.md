@@ -71,12 +71,25 @@ O zero falso (capítulo 2) não aparece olhando uma estação sozinha: zero de c
 - **suspeito acima:** razão > 2 e mais de 4 vezes a mediana;
 - sem julgamento com menos de 5 vizinhas ou em mês de média < 50 mm, quando a razão é instável.
 
-Em toda a série, **6 meses** foram marcados, todos em estações com falhas de pluviômetro já conhecidas, e ficam fora das médias regionais. A regra nasceu do zero falso de Nova Venécia em março de 2021: perder um mês é melhor que manter um zero falso.
+Na primeira análise da série, **6 meses** foram marcados, todos em estações com falhas de pluviômetro já conhecidas, e ficam fora das médias regionais (são 5 desde a Sprint 9, porque a regra dos zeros suspeitos, abaixo, já retira um deles). A regra nasceu do zero falso de Nova Venécia em março de 2021: perder um mês é melhor que manter um zero falso.
+
+## Zeros suspeitos: o pluviômetro que parecia seca
+
+Em 2026, a estação de São Mateus marcou zero por 62 dias seguidos, de abril a junho. O equipamento continuava gravando, então a completude parecia perfeita. E o controle acima não julga meses secos. O zero falso passou pelos dois.
+
+A solução veio da outra chuva do projeto, a grade do capítulo 10. Um trecho é **suspeito** quando a estação mede zero em 10 dias ou mais, em sequência, e a grade soma 20 mm ou mais no município, em pelo menos 3 desses dias ([ADR 0006](../decisoes/0006-anomalias-regionais.md#revisão-31122026-zeros-suspeitos)).
+
+- **A regra aponta, e uma pessoa confere.** De 626 sequências longas de zero em 20 anos, 7 foram apontadas: 5 são defeito provável, e 2 ficaram duvidosas.
+- **O dado original não é apagado.** A medição continua no banco, e a chuva daquele trecho conta como **ausente**.
+- **O efeito não é pequeno.** Em outubro de 2026, o Sul passou de 8% abaixo para 39% acima do normal, e o estado, de 8% abaixo para 4% acima.
+- **Um recorde caiu.** A maior sequência seca da série, 38 dias na média do estado em 2025/26, era o pluviômetro parado de São Mateus.
+
+A lição vale para qualquer sensor: **um zero pode ser uma medida ou um defeito, e olhando só para ele não dá para saber**. É preciso uma segunda fonte.
 
 ## Mediana, e não média, para comparar
 
 A **mediana** é o valor do meio quando os dados são ordenados. Ela resiste a extremos: um único temporal muda muito a média de um grupo pequeno, mas quase não muda a mediana. Por isso o controle de qualidade e a análise do El Niño (capítulo 6) usam medianas.
 
-> **Para fixar.** O estado estava +19% acima da média em 2026 até outubro. Novembro de 2026 foi 15% acima da média de novembro. O acumulado subiu ou desceu?
+> **Para fixar.** O estado estava 21% acima da média em 2026 até outubro. Novembro de 2026 foi 15% acima da média de novembro. O acumulado subiu ou desceu?
 >
-> *Resposta:* desceu, para +18%. Novembro ficou acima da média, mas abaixo do ritmo do ano (+19%), e por isso puxou o acumulado para baixo.
+> *Resposta:* desceu, para +20%. Novembro ficou acima da média, mas abaixo do ritmo do ano (+21%), e por isso puxou o acumulado para baixo.
